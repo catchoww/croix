@@ -47,6 +47,8 @@ Lieux : un site (falaise, site de bloc ou salle) contient des secteurs, qui cont
 
 **Carte** : un site se place de trois façons, qui se complètent : chercher son adresse, prendre la position du téléphone une fois sur place, puis ajuster l’épingle à la main (le parking, le pied des voies). Les sites placés apparaissent sur une carte, et « Y aller » ouvre l’itinéraire dans l’application de cartes du téléphone.
 
+**Pluie** : sur un site en extérieur placé sur la carte, la pluie des dernières 48 heures, heure par heure, et le temps écoulé depuis la dernière averse. Le grès de Fontainebleau est fragile mouillé : sur un site de bloc, l’app rappelle d’attendre qu’il ait séché. Les données viennent d’Open-Meteo.
+
 **Photos et topo** : jusqu’à six photos par ligne. La première sert de topo : on y trace la ligne au doigt, du départ à la sortie. Le tracé est stocké en points de 0 à 1 et simplifié, il tombe juste à toutes les tailles d’écran. Le téléphone réduit la photo avant l’envoi, le serveur la réencode et retire ses métadonnées EXIF, position GPS comprise.
 
 **Séance** : je choisis le site, puis j’ajoute les lignes tentées (recherche ou création à la volée). Une séance peut mélanger bloc et voie, comme souvent en salle : la discipline se choisit par ligne, et l’app propose celle du type de site (bloc pour un site de bloc, voie pour une falaise, la dernière utilisée en salle). En choisissant une ligne, je vois si je l’ai déjà essayée. Pour chaque ligne : nombre d’essais, enchaînée ou non, style, mode en voie, ressenti de cotation (plus facile, juste, plus dur).
@@ -65,7 +67,6 @@ La moulinette est exclue par défaut des vues voie, avec une case pour l’inclu
 
 ### Ensuite
 
-- Pluie des dernières 48 h sur le site via Open-Meteo : le grès de Fontainebleau est fragile mouillé, on ne grimpe pas dessus après la pluie.
 - Grandes voies (plusieurs longueurs, une cotation par longueur).
 - Profil public et partage d’une séance par lien. C’est là que la visibilité publique d’un site servira.
 - Import et export CSV du carnet.
@@ -260,6 +261,7 @@ Les couleurs et les polices sont déclarées dans `src/app/globals.css`. Le thè
 - Recharts pour les graphiques
 - Leaflet et les tuiles OpenStreetMap pour les cartes, Nominatim pour la recherche d’adresse
 - sharp pour réencoder les photos
+- Open-Meteo pour la pluie des sites
 - Vitest et Playwright
 - Docker, GitHub Actions
 
@@ -347,7 +349,7 @@ docker compose -f compose.prod.yaml run --rm migration npm run db:demo   # compt
 - **Semaine 3** : saisie de séance directement en local-first, et carnet.
 - **Semaine 4** : progression (pyramide, cotation max, volume).
 - **Semaines 5 et 6** : synchro complète (modifications, suppressions, refus, requalification), tests de bout en bout, compte démo.
-- **Semaine 7** : nouvelle interface (barre de navigation, accueil en tableau de bord), adresse et carte des sites, photos des lignes avec leur tracé, puis un thème sombre et une interface plus moderne.
+- **Semaine 7** : nouvelle interface (barre de navigation, accueil en tableau de bord), adresse et carte des sites, photos des lignes avec leur tracé, puis un thème sombre et une interface plus moderne, et la pluie des dernières 48 heures sur les sites.
 - **Ensuite** : captures, vidéo du parcours hors ligne (mode avion, séance, retour du réseau) et fiche sur le portfolio.
 
 Si le temps manque, on coupe dans cet ordre : la connexion GitHub, le filtre par période, le graphique de volume.
@@ -357,6 +359,7 @@ Si le temps manque, on coupe dans cet ordre : la connexion GitHub, le filtre par
 - **Topos** : les topos publiés sont protégés par le droit d’auteur. Pas d’import de guides, chacun saisit ses propres lignes.
 - **Sites sensibles** : certains sites ont des accès négociés ou des interdictions temporaires (nidification). Les sites sont privés et la position GPS reste facultative. Les photos perdent leurs métadonnées EXIF, position comprise, à l’envoi.
 - **Services d’OpenStreetMap** : les tuiles et Nominatim sont gratuits mais demandent un usage mesuré. Une recherche d’adresse ne part que sur demande, jamais pendant la frappe, et l’attribution reste visible sur chaque carte. Le texte cherché quitte l’app pour Nominatim, et « Y aller » ouvre Google Maps : rien ne part tant que le grimpeur ne le demande pas.
+- **Open-Meteo** : gratuit pour un usage non commercial, avec attribution (CC BY 4.0), affichée sous le graphique. C’est le serveur qui l’appelle, jamais le téléphone. Il envoie la position du site arrondie à un kilomètre environ, et garde la réponse une demi-heure : un même secteur ne coûte qu’un appel, et un échec n’est pas gardé. Si Open-Meteo ne répond pas, la page du site s’affiche sans la pluie.
 - **Cotations subjectives** : on garde la cotation officielle et le ressenti du grimpeur, sans modifier la première.
 - **Salles** : les lignes changent tous les quelques mois, d’où `retireeLe` plutôt qu’une suppression. Certaines salles cotent par couleur : la cotation y est facultative.
 - **iPhone** : une PWA installée n’y partage pas ses cookies avec Safari et n’a pas de Background Sync. La connexion et la synchro se testent aussi sur un vrai iPhone, pas seulement sur Android.
