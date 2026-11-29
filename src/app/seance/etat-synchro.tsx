@@ -33,7 +33,7 @@ export function EtatSynchro({ synchro }: { synchro: Synchro }) {
 
   return (
     <>
-      <div className="flex items-center gap-3 rounded-2xl border border-trait bg-surface py-2 pr-2 pl-4">
+      <div className="flex items-center gap-3 rounded-2xl bg-surface py-2 pr-2 pl-4">
         <span aria-hidden="true" className={`size-2 shrink-0 rounded-full ${couleursEtat[etat]}`} />
         <p className="flex-1 text-sm">{libellesEtat[etat]}</p>
         {enAttente.length > 0 && (
@@ -46,7 +46,7 @@ export function EtatSynchro({ synchro }: { synchro: Synchro }) {
         )}
         <button
           onClick={synchroniser}
-          className="bouton h-11 rounded-xl bg-accent-pale px-4 text-accent-fonce active:bg-trait"
+          className="bouton h-11 rounded-xl bg-accent-pale px-4 text-accent-fonce active:bg-accent-clair/40"
         >
           Envoyer
         </button>

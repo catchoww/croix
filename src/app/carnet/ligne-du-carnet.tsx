@@ -13,10 +13,10 @@ export function LigneDuCarnet({ entree }: { entree: EntreeDuCarnet }) {
   ].filter(Boolean);
 
   return (
-    <li className="border-b border-trait">
+    <li>
       <Link
         href={`/lignes/${entree.ligneId}`}
-        className="flex items-center gap-4 py-3 active:bg-trait"
+        className="flex items-center gap-4 px-4 py-3 active:bg-releve"
       >
         <TuileCotation cotation={entree.cotation} pleine={entree.croix} />
         <div className="min-w-0 flex-1">

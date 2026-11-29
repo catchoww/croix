@@ -92,7 +92,7 @@ export function ChampsLigne({
         defaut={valeurs?.cotation}
       />
 
-      <details open={detailsRemplis} className="group rounded-2xl border border-trait bg-surface">
+      <details open={detailsRemplis} className="group rounded-3xl bg-surface">
         <summary className="flex h-12 cursor-pointer list-none items-center justify-between px-4 text-gris [&::-webkit-details-marker]:hidden">
           Plus d’infos
           <Chevron className="size-5 transition-transform group-open:rotate-180" />

@@ -75,7 +75,7 @@ export function BoutonDeconnexion() {
       <button
         onClick={demander}
         disabled={enCours}
-        className="bouton h-11 shrink-0 rounded-xl px-3 font-normal text-gris active:bg-trait"
+        className="bouton h-11 shrink-0 rounded-xl px-3 font-normal text-gris active:bg-releve"
       >
         Se déconnecter
       </button>

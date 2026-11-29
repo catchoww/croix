@@ -64,6 +64,15 @@
   @apply flex items-center justify-center gap-2 font-medium outline-accent select-none focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-40;
 }
 
+/* Une liste rangée dans un bloc arrondi, séparée par des filets, comme les réglages d'un téléphone */
+@utility groupe {
+  @apply overflow-hidden rounded-3xl bg-surface;
+}
+
+@utility titre-page {
+  @apply font-chiffres text-5xl leading-none font-semibold tracking-tight;
+}
+
 /* Leaflet arrive avec ses propres couleurs : on les aligne sur le thème */
 .leaflet-container {
   background: var(--color-releve);

@@ -166,7 +166,7 @@ export function SaisieSeance({ id, synchro }: { id: string; synchro: Synchro }) 
   if (!lue || !vue) {
     return (
       <Cadre>
-        <h1 className="text-3xl font-medium tracking-tight">Séance introuvable</h1>
+        <h1 className="titre-page">Séance introuvable</h1>
         <p className="text-gris">
           Elle n’est pas sur ce téléphone. Si elle a été notée sur un autre appareil, elle arrivera
           à la prochaine synchronisation.
@@ -186,7 +186,7 @@ export function SaisieSeance({ id, synchro }: { id: string; synchro: Synchro }) 
     <Cadre>
       <header className="flex flex-col gap-4">
         <div>
-          <h1 className="text-3xl font-medium tracking-tight">{lue.site.nom}</h1>
+          <h1 className="titre-page">{lue.site.nom}</h1>
           <p className="text-gris first-letter:uppercase">{dateLongue(lue.seance.date)}</p>
         </div>
         {notees.length > 0 && (

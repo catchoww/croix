@@ -18,7 +18,7 @@ type Accueil = Awaited<ReturnType<typeof accueilDe>>;
 export default function Accueil() {
   return (
     <>
-      <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-10 px-5 pt-6 pb-32">
+      <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-8 px-5 pt-6 pb-32">
         <h1>
           <Marque petite />
         </h1>
@@ -86,7 +86,7 @@ function PremiersPas({ sites, seances }: { sites: number; seances: number }) {
       <h2 id="premiers-pas" className="font-chiffres text-5xl leading-none font-semibold">
         Ton carnet est vierge
       </h2>
-      <ol className="flex flex-col gap-5">
+      <ol className="flex flex-col gap-5 groupe p-5">
         {etapes.map((etape, index) => (
           <li key={etape.titre} className="flex gap-4">
             <span
@@ -137,10 +137,7 @@ function Niveau({ max }: { max: Accueil['max'] }) {
   if (disciplines.length === 0) return null;
 
   return (
-    <Link
-      href="/progression"
-      className="flex items-center gap-10 border-y border-trait py-4 active:bg-trait"
-    >
+    <Link href="/progression" className="flex items-center gap-8 groupe px-5 py-4 active:bg-releve">
       {disciplines.map((discipline) => (
         <p key={discipline} className="text-sm text-gris">
           <span className="block font-chiffres text-4xl leading-none font-semibold text-encre">
@@ -168,7 +165,7 @@ function DerniereSeance({ seance }: { seance: NonNullable<Accueil['derniereSeanc
       </h2>
       <Link
         href={`/seance?id=${seance.id}`}
-        className="flex items-center gap-4 rounded-2xl border border-trait bg-surface p-3 active:bg-releve"
+        className="flex items-center gap-4 groupe p-3 active:bg-releve"
       >
         <span className="flex size-12 shrink-0 flex-col items-center justify-center rounded-xl bg-accent-pale text-accent-fonce">
           <span className="font-chiffres text-2xl leading-none font-semibold">{jour.numero}</span>
@@ -198,7 +195,7 @@ function CroixRecentes({ croix }: { croix: Accueil['croixRecentes'] }) {
           Tout le carnet
         </Link>
       </div>
-      <ul className="border-t border-trait">
+      <ul className="divide-y divide-trait groupe">
         {croix.map((entree) => (
           <LigneDuCarnet key={entree.id} entree={entree} />
         ))}

@@ -83,7 +83,7 @@ export function FormulaireLigne({
       <button
         type="button"
         onClick={() => setOuvert(false)}
-        className="bouton h-12 rounded-2xl font-normal text-gris active:bg-trait"
+        className="bouton h-12 rounded-2xl font-normal text-gris active:bg-releve"
       >
         Fermer
       </button>

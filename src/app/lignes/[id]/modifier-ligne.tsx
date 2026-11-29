@@ -26,7 +26,7 @@ export function ModifierLigne(proprietes: Proprietes) {
             setOuvert(true);
             setModifiee(false);
           }}
-          className="bouton h-12 rounded-2xl border border-trait bg-surface active:bg-releve"
+          className="bouton h-12 rounded-2xl bg-surface active:bg-releve"
         >
           Modifier la ligne
         </button>
@@ -89,7 +89,7 @@ function Edition({
         <button
           type="button"
           onClick={() => onFermer(false)}
-          className="bouton h-14 flex-1 rounded-2xl border border-trait bg-surface text-lg active:bg-releve"
+          className="bouton h-14 flex-1 rounded-2xl bg-surface text-lg active:bg-releve"
         >
           Annuler
         </button>

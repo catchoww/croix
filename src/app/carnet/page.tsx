@@ -15,7 +15,7 @@ export default function Carnet({ searchParams }: PageProps<'/carnet'>) {
   return (
     <>
       <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-6 px-5 pt-8 pb-32">
-        <h1 className="text-3xl font-medium tracking-tight">Carnet</h1>
+        <h1 className="titre-page">Carnet</h1>
         <Suspense fallback={<p className="text-gris">Chargement du carnet…</p>}>
           <ContenuCarnet searchParams={searchParams} />
         </Suspense>
@@ -55,7 +55,7 @@ async function ContenuCarnet({
             : 'Aucune croix ne correspond à ces filtres.'}
         </p>
       ) : (
-        <ul className="border-t border-trait">
+        <ul className="divide-y divide-trait groupe">
           {affichees.map((entree) => (
             <LigneDuCarnet key={entree.id} entree={entree} />
           ))}

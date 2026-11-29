@@ -128,7 +128,7 @@ export function AjoutLigne({
       {trouvees.length === 0 ? (
         <p className="text-gris">Aucune ligne ne correspond.</p>
       ) : (
-        <ul className="border-t border-trait">
+        <ul className="divide-y divide-trait groupe">
           {trouvees.slice(0, LIMITE).map((ligne) => {
             const texte = details(ligne);
             return (
@@ -140,7 +140,7 @@ export function AjoutLigne({
                     onChoisir(ligne);
                     fermer();
                   }}
-                  className="flex w-full items-center gap-4 border-b border-trait py-3 text-left active:bg-trait"
+                  className="flex w-full items-center gap-4 px-4 py-3 text-left active:bg-releve"
                 >
                   <TuileCotation cotation={ligne.cotation} />
                   <span className="min-w-0 flex-1">
@@ -171,7 +171,7 @@ export function AjoutLigne({
       <button
         type="button"
         onClick={fermer}
-        className="bouton h-12 rounded-2xl font-normal text-gris active:bg-trait"
+        className="bouton h-12 rounded-2xl font-normal text-gris active:bg-releve"
       >
         Fermer
       </button>

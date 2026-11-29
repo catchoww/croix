@@ -70,7 +70,7 @@ async function ContenuLigne({ params }: { params: Promise<{ id: string }> }) {
       <header className="flex items-center gap-4">
         <TuileCotation cotation={ligne.cotation} pleine={Boolean(croix)} />
         <div className="min-w-0">
-          <h1 className="text-3xl font-medium tracking-tight">{ligne.nom}</h1>
+          <h1 className="titre-page">{ligne.nom}</h1>
           <p className="text-gris first-letter:uppercase">{description.join(' · ')}</p>
           {ligne.retireeLe && (
             <p className="mt-2 inline-block rounded-full bg-trait px-3 py-1 text-sm text-gris">
@@ -111,7 +111,7 @@ async function ContenuLigne({ params }: { params: Promise<{ id: string }> }) {
               : 'Pas encore essayée. Ajoute-la à ta prochaine séance.'}
           </p>
         ) : (
-          <ul className="border-t border-trait">
+          <ul className="divide-y divide-trait groupe">
             {tentatives.toReversed().map((tentative) => (
               <Passage
                 key={tentative.id}
@@ -145,7 +145,7 @@ async function ContenuLigne({ params }: { params: Promise<{ id: string }> }) {
           />
           <form action={basculerRetrait} className="flex flex-col gap-2">
             <input type="hidden" name="id" value={ligne.id} />
-            <button className="bouton h-12 rounded-2xl border border-trait bg-surface active:bg-releve">
+            <button className="bouton h-12 rounded-2xl bg-surface active:bg-releve">
               {ligne.retireeLe ? 'Remettre la ligne' : 'Retirer la ligne'}
             </button>
             <p className="text-sm text-gris">
@@ -184,7 +184,7 @@ function Passage({ tentative, statut }: { tentative: Tentative; statut?: string 
   ].filter(Boolean);
 
   return (
-    <li className="flex items-center gap-4 border-b border-trait py-3">
+    <li className="flex items-center gap-4 px-4 py-3">
       <div className="flex size-12 shrink-0 flex-col items-center justify-center rounded-xl bg-accent-pale text-accent-fonce">
         <span className="font-chiffres text-2xl leading-none font-semibold">{numero}</span>
         <span className="text-[11px] leading-tight">{mois}</span>

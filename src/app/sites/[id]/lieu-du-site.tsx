@@ -38,7 +38,7 @@ export function LieuDuSite({ site, lectureSeule }: { site: Site; lectureSeule: b
       <button
         type="button"
         onClick={() => setOuvert(true)}
-        className="bouton h-14 justify-start rounded-2xl border border-dashed border-gris-clair px-4 font-normal text-gris active:bg-trait"
+        className="bouton h-14 justify-start rounded-2xl border border-dashed border-gris-clair px-4 font-normal text-gris active:bg-releve"
       >
         <IconeSites className="size-5" />
         Ajouter l’adresse du site
@@ -73,7 +73,7 @@ export function LieuDuSite({ site, lectureSeule }: { site: Site; lectureSeule: b
             type="button"
             onClick={() => setOuvert(true)}
             aria-label="Modifier le lieu"
-            className="-mr-3 bouton h-11 shrink-0 rounded-xl px-3 font-normal text-gris active:bg-trait"
+            className="-mr-3 bouton h-11 shrink-0 rounded-xl px-3 font-normal text-gris active:bg-releve"
           >
             Modifier
           </button>
@@ -133,10 +133,7 @@ function Edition({ site, onFermer }: { site: Site; onFermer: () => void }) {
   }
 
   return (
-    <section
-      aria-label="Lieu du site"
-      className="flex flex-col gap-4 rounded-3xl border border-trait p-4"
-    >
+    <section aria-label="Lieu du site" className="flex flex-col gap-4 rounded-3xl bg-surface p-4">
       <form onSubmit={chercher} className="flex gap-2">
         <input
           value={adresse}
@@ -157,9 +154,9 @@ function Edition({ site, onFermer }: { site: Site; onFermer: () => void }) {
       </form>
 
       {resultats.length > 0 && (
-        <ul aria-label="Adresses trouvées" className="-mt-2 border-t border-trait">
+        <ul aria-label="Adresses trouvées" className="-mt-2 divide-y divide-trait groupe">
           {resultats.map((resultat) => (
-            <li key={`${resultat.lat},${resultat.lng}`} className="border-b border-trait">
+            <li key={`${resultat.lat},${resultat.lng}`}>
               <button
                 type="button"
                 onClick={() => {
@@ -167,7 +164,7 @@ function Edition({ site, onFermer }: { site: Site; onFermer: () => void }) {
                   setPoint({ lat: resultat.lat, lng: resultat.lng });
                   setResultats([]);
                 }}
-                className="w-full py-3 text-left active:bg-trait"
+                className="w-full px-4 py-3 text-left active:bg-releve"
               >
                 {resultat.adresse}
               </button>
@@ -231,7 +228,7 @@ function Edition({ site, onFermer }: { site: Site; onFermer: () => void }) {
           <button
             type="button"
             onClick={onFermer}
-            className="bouton h-12 flex-1 rounded-2xl border border-trait bg-surface active:bg-releve"
+            className="bouton h-12 flex-1 rounded-2xl bg-releve active:bg-gris-clair/50"
           >
             Annuler
           </button>

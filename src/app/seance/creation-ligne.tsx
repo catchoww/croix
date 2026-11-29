@@ -135,7 +135,7 @@ export function CreationLigne({
       <button
         type="button"
         onClick={onAnnuler}
-        className="bouton h-12 rounded-2xl font-normal text-gris active:bg-trait"
+        className="bouton h-12 rounded-2xl font-normal text-gris active:bg-releve"
       >
         {libelleAnnuler}
       </button>

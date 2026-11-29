@@ -90,7 +90,7 @@ export function FormulaireConnexion() {
       <button
         type="button"
         onClick={() => setCodeEnvoye(false)}
-        className="bouton h-12 rounded-2xl font-normal text-gris active:bg-trait"
+        className="bouton h-12 rounded-2xl font-normal text-gris active:bg-releve"
       >
         Changer d’adresse
       </button>
@@ -127,7 +127,7 @@ export function FormulaireConnexion() {
           type="button"
           onClick={entrerEnDemo}
           disabled={enCours}
-          className="bouton h-12 rounded-2xl border border-trait bg-surface active:bg-releve"
+          className="bouton h-12 rounded-2xl bg-surface active:bg-releve"
         >
           Voir le compte démo
         </button>

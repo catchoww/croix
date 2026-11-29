@@ -56,7 +56,7 @@ async function ContenuSite({ params }: { params: Promise<{ id: string }> }) {
     <>
       <header className="flex flex-col gap-1">
         {lectureSeule ? (
-          <h1 className="text-3xl font-medium tracking-tight">{site.nom}</h1>
+          <h1 className="titre-page">{site.nom}</h1>
         ) : (
           <NomModifiable
             id={site.id}
@@ -117,7 +117,7 @@ async function ContenuSite({ params }: { params: Promise<{ id: string }> }) {
             {proposees.length === 0 ? (
               <p className="text-gris">Pas encore de ligne ici.</p>
             ) : (
-              <ul className="border-t border-trait">
+              <ul className="divide-y divide-trait groupe">
                 {proposees.map((ligne) => (
                   <LigneDuSite key={ligne.id} ligne={ligne} salle={salle} />
                 ))}
@@ -133,7 +133,7 @@ async function ContenuSite({ params }: { params: Promise<{ id: string }> }) {
             {retirees.length > 1 ? `${retirees.length} lignes retirées` : '1 ligne retirée'}
             <Chevron className="size-5 transition-transform group-open:rotate-180" />
           </summary>
-          <ul className="border-t border-trait">
+          <ul className="divide-y divide-trait groupe">
             {retirees.map((ligne) => (
               <LigneDuSite key={ligne.id} ligne={ligne} salle={salle} />
             ))}
@@ -173,8 +173,11 @@ function LigneDuSite({ ligne, salle }: { ligne: Ligne; salle: boolean }) {
   const details = detailsLigne(ligne, { avecDiscipline: salle });
 
   return (
-    <li className="border-b border-trait">
-      <Link href={`/lignes/${ligne.id}`} className="flex items-center gap-4 py-3 active:bg-trait">
+    <li>
+      <Link
+        href={`/lignes/${ligne.id}`}
+        className="flex items-center gap-4 px-4 py-3 active:bg-releve"
+      >
         <TuileCotation cotation={ligne.cotation} />
         <div className="min-w-0 flex-1">
           <p className="truncate">{ligne.nom}</p>

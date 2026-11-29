@@ -37,7 +37,7 @@ export default function Progression({ searchParams }: PageProps<'/progression'>)
   return (
     <>
       <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-6 px-5 pt-8 pb-32">
-        <h1 className="text-3xl font-medium tracking-tight">Progression</h1>
+        <h1 className="titre-page">Progression</h1>
         <Suspense fallback={<p className="text-gris">Chargement de la progression…</p>}>
           <ContenuProgression searchParams={searchParams} />
         </Suspense>
@@ -82,10 +82,7 @@ async function ContenuProgression({
 
   return (
     <>
-      <nav
-        aria-label="Discipline"
-        className="flex gap-1 rounded-2xl border border-trait bg-surface p-1"
-      >
+      <nav aria-label="Discipline" className="flex gap-1 rounded-2xl bg-releve p-1">
         {disciplines.map((choix) => (
           <Link
             key={choix}
@@ -93,7 +90,7 @@ async function ContenuProgression({
             replace
             scroll={false}
             aria-current={choix === discipline ? 'page' : undefined}
-            className="bouton h-12 flex-1 rounded-xl font-normal text-gris aria-[current=page]:bg-accent-pale aria-[current=page]:font-medium aria-[current=page]:text-accent-fonce"
+            className="bouton h-12 flex-1 rounded-xl font-normal text-gris aria-[current=page]:bg-pastille aria-[current=page]:font-medium aria-[current=page]:text-encre aria-[current=page]:shadow-sm"
           >
             {libellesDiscipline[choix]}
           </Link>

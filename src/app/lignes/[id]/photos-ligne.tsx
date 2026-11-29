@@ -104,7 +104,7 @@ export function PhotosLigne({ ligneId, nom, photos, lectureSeule }: Proprietes) 
     if (lectureSeule) return null;
     return (
       <div className="flex flex-col gap-2">
-        <label className="flex cursor-pointer items-center gap-4 rounded-2xl border border-dashed border-gris-clair p-4 text-gris outline-accent active:bg-trait has-focus-visible:outline-2">
+        <label className="flex cursor-pointer items-center gap-4 rounded-2xl border border-dashed border-gris-clair p-4 text-gris outline-accent active:bg-releve has-focus-visible:outline-2">
           {champ}
           <IconePhoto className="size-7 shrink-0" />
           <span>
@@ -155,7 +155,7 @@ export function PhotosLigne({ ligneId, nom, photos, lectureSeule }: Proprietes) 
           ))}
           {peutAjouter && (
             <li>
-              <label className="flex aspect-square w-full cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-gris-clair text-xs text-gris outline-accent active:bg-trait has-focus-visible:outline-2">
+              <label className="flex aspect-square w-full cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-gris-clair text-xs text-gris outline-accent active:bg-releve has-focus-visible:outline-2">
                 {champ}
                 <IconePhoto className="size-6" />
                 {occupe ? 'Envoi…' : 'Ajouter'}
