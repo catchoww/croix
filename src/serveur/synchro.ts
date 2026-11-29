@@ -35,6 +35,12 @@ export async function traiterLot(utilisateurId: string, operations: unknown[]) {
   return resultats;
 }
 
+// Un compte en lecture seule reçoit un refus par opération : rien n'est enregistré, et le
+// téléphone range ces opérations avec les autres refus au lieu de les renvoyer sans fin
+export function refuserLot(operations: unknown[], raison: string): Resultat[] {
+  return operations.map((brute) => ({ id: idDe(brute), statut: 'refusee', raison }));
+}
+
 function idDe(brute: unknown) {
   const id = (brute as { id?: unknown } | null)?.id;
   return typeof id === 'string' ? id : null;

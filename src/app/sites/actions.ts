@@ -6,7 +6,7 @@ import { z } from 'zod';
 import { ligneSchema, nomSecteurGeneral, secteurSchema, siteSchema } from '@/domaine/schemas';
 import type { Resultat } from '@/domaine/synchro';
 import { prisma } from '@/lib/prisma';
-import { utilisateurConnecte } from '@/serveur/session';
+import { refusLectureSeule, utilisateurQuiEcrit } from '@/serveur/session';
 import { creerLigne, creerSecteur, traiter } from '@/serveur/synchro';
 
 export type EtatFormulaire = { erreur?: string; ajoute?: string; enregistre?: boolean };
@@ -30,7 +30,8 @@ export async function ajouterSite(
   _etat: EtatFormulaire,
   formData: FormData,
 ): Promise<EtatFormulaire> {
-  const utilisateur = await utilisateurConnecte();
+  const utilisateur = await utilisateurQuiEcrit();
+  if (!utilisateur) return { erreur: refusLectureSeule };
   const site = siteSchema.safeParse({
     id: crypto.randomUUID(),
     nom: formData.get('nom'),
@@ -52,7 +53,8 @@ export async function renommerSite(
   _etat: EtatFormulaire,
   formData: FormData,
 ): Promise<EtatFormulaire> {
-  const utilisateur = await utilisateurConnecte();
+  const utilisateur = await utilisateurQuiEcrit();
+  if (!utilisateur) return { erreur: refusLectureSeule };
   const id = idDe(formData);
   const existant =
     id &&
@@ -79,7 +81,8 @@ export async function renommerSite(
 }
 
 export async function supprimerSite(formData: FormData) {
-  const utilisateur = await utilisateurConnecte();
+  const utilisateur = await utilisateurQuiEcrit();
+  if (!utilisateur) return;
   const id = idDe(formData);
   if (id) {
     await traiter(utilisateur.id, {
@@ -142,7 +145,8 @@ export async function ajouterLigne(
   _etat: EtatFormulaire,
   formData: FormData,
 ): Promise<EtatFormulaire> {
-  const utilisateur = await utilisateurConnecte();
+  const utilisateur = await utilisateurQuiEcrit();
+  if (!utilisateur) return { erreur: refusLectureSeule };
   const ligne = ligneDuFormulaire(formData, crypto.randomUUID(), formData.get('discipline'));
   if (!ligne.success) return { erreur: ligne.error.issues[0].message };
 
@@ -163,7 +167,8 @@ export async function modifierLigne(
   _etat: EtatFormulaire,
   formData: FormData,
 ): Promise<EtatFormulaire> {
-  const utilisateur = await utilisateurConnecte();
+  const utilisateur = await utilisateurQuiEcrit();
+  if (!utilisateur) return { erreur: refusLectureSeule };
   const id = idDe(formData);
   const existante = id && (await ligneEnregistree(utilisateur.id, id));
   if (!existante) return { erreur: 'Ligne introuvable' };
@@ -186,7 +191,8 @@ export async function modifierLigne(
 
 // Une ligne démontée en salle reste dans l'historique : retirée, elle n'est plus proposée
 export async function basculerRetrait(formData: FormData) {
-  const utilisateur = await utilisateurConnecte();
+  const utilisateur = await utilisateurQuiEcrit();
+  if (!utilisateur) return;
   const id = idDe(formData);
   const existante = id && (await ligneEnregistree(utilisateur.id, id));
   if (!existante) return;
@@ -206,7 +212,8 @@ export async function basculerRetrait(formData: FormData) {
 }
 
 export async function supprimerLigne(formData: FormData) {
-  const utilisateur = await utilisateurConnecte();
+  const utilisateur = await utilisateurQuiEcrit();
+  if (!utilisateur) return;
   const id = idDe(formData);
   const existante = id && (await ligneEnregistree(utilisateur.id, id));
   if (!existante) redirect('/sites');
@@ -224,7 +231,8 @@ export async function ajouterSecteur(
   _etat: EtatFormulaire,
   formData: FormData,
 ): Promise<EtatFormulaire> {
-  const utilisateur = await utilisateurConnecte();
+  const utilisateur = await utilisateurQuiEcrit();
+  if (!utilisateur) return { erreur: refusLectureSeule };
   const secteur = secteurSchema.safeParse({
     id: crypto.randomUUID(),
     siteId: formData.get('siteId'),
@@ -249,7 +257,8 @@ export async function renommerSecteur(
   _etat: EtatFormulaire,
   formData: FormData,
 ): Promise<EtatFormulaire> {
-  const utilisateur = await utilisateurConnecte();
+  const utilisateur = await utilisateurQuiEcrit();
+  if (!utilisateur) return { erreur: refusLectureSeule };
   const id = idDe(formData);
   const existant =
     id &&
@@ -276,7 +285,8 @@ export async function renommerSecteur(
 }
 
 export async function supprimerSecteur(formData: FormData) {
-  const utilisateur = await utilisateurConnecte();
+  const utilisateur = await utilisateurQuiEcrit();
+  if (!utilisateur) return;
   const id = idDe(formData);
   if (!id) return;
   await traiter(utilisateur.id, {
