@@ -17,13 +17,13 @@ Pitch pour le portfolio, une fois le projet en ligne :
 
 ## Vocabulaire
 
-| | Bloc | Voie |
-|---|---|---|
-| Ce qu’on grimpe | un bloc (un « problème »), quelques mètres, sans corde, au-dessus de crash pads | une voie, souvent 15 à 35 m, encordé, en mousquetonnant des dégaines jusqu’au relais |
-| Échelle | Fontainebleau, en majuscules : 5+, 6A, 6B+, 7A | française, en minuscules : 5c, 6a, 6b+, 7a |
-| Styles d’enchaînement | flash, après travail | à vue, flash, après travail |
-| Mode | sans objet | en tête, en moulinette |
-| Infos utiles | hauteur, départ assis, circuit (couleur et numéro, comme à Bleau) | hauteur, nombre de dégaines |
+|                       | Bloc                                                                            | Voie                                                                                 |
+| --------------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| Ce qu’on grimpe       | un bloc (un « problème »), quelques mètres, sans corde, au-dessus de crash pads | une voie, souvent 15 à 35 m, encordé, en mousquetonnant des dégaines jusqu’au relais |
+| Échelle               | Fontainebleau, en majuscules : 5+, 6A, 6B+, 7A                                  | française, en minuscules : 5c, 6a, 6b+, 7a                                           |
+| Styles d’enchaînement | flash, après travail                                                            | à vue, flash, après travail                                                          |
+| Mode                  | sans objet                                                                      | en tête, en moulinette                                                               |
+| Infos utiles          | hauteur, départ assis, circuit (couleur et numéro, comme à Bleau)               | hauteur, nombre de dégaines                                                          |
 
 - **À vue** : réussie au premier essai, sans aucune information préalable (voie seulement : en bloc, on regroupe à vue et flash sous « flash »).
 - **Flash** : réussie au premier essai, en ayant vu quelqu’un la grimper ou avec des conseils.
@@ -68,22 +68,22 @@ La moulinette est exclue par défaut des vues voie, avec une case pour l’inclu
 
 ## Règles métier
 
-| Règle | Où elle est vérifiée |
-|---|---|
-| La cotation appartient à l’échelle de la discipline (6A+ pour un bloc, 6a+ pour une voie) | schéma Zod partagé client et serveur |
-| La cotation est obligatoire, sauf pour une ligne de salle | Zod |
-| À vue n’existe qu’en voie | schéma Zod de la tentative, construit selon la discipline de la ligne |
-| Le mode (tête ou moulinette) est obligatoire en voie, absent en bloc | schéma Zod de la tentative, construit selon la discipline de la ligne |
-| Le style est renseigné si et seulement si la ligne est enchaînée | Zod |
-| Plus d’un essai pour réussir donne forcément « après travail » | Zod |
-| À vue et flash exigent un seul essai et aucune tentative antérieure sur cette ligne | fonction du domaine appelée par les Server Actions et par `/api/sync`, avec tests unitaires |
-| Une tentative est antérieure si sa séance a une date plus ancienne, ou la même date et a été créée avant | même fonction |
-| Un flash reçu par la synchro qui viole cette règle (essai raté saisi ailleurs, séance plus ancienne saisie après coup) est requalifié en après travail, et l’interface le signale | `/api/sync`, avec tests unitaires |
-| Une ligne n’apparaît qu’une fois par séance | contrainte d’unicité sur `(seanceId, ligneId)` |
-| Une tentative envoyée deux fois par la synchro n’est enregistrée qu’une fois | identifiant généré côté client, création ignorée s’il existe déjà |
-| Chacun ne lit et n’écrit que ses propres données | chaque Server Action et chaque opération de `/api/sync` |
-| Seule la première croix d’une ligne compte dans la pyramide et la cotation max | calcul de la progression, avec tests unitaires |
-| Une ligne démontée ou disparue reste dans le carnet mais n’est plus proposée en séance | champ `retireeLe` |
+| Règle                                                                                                                                                                             | Où elle est vérifiée                                                                        |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| La cotation appartient à l’échelle de la discipline (6A+ pour un bloc, 6a+ pour une voie)                                                                                         | schéma Zod partagé client et serveur                                                        |
+| La cotation est obligatoire, sauf pour une ligne de salle                                                                                                                         | Zod                                                                                         |
+| À vue n’existe qu’en voie                                                                                                                                                         | schéma Zod de la tentative, construit selon la discipline de la ligne                       |
+| Le mode (tête ou moulinette) est obligatoire en voie, absent en bloc                                                                                                              | schéma Zod de la tentative, construit selon la discipline de la ligne                       |
+| Le style est renseigné si et seulement si la ligne est enchaînée                                                                                                                  | Zod                                                                                         |
+| Plus d’un essai pour réussir donne forcément « après travail »                                                                                                                    | Zod                                                                                         |
+| À vue et flash exigent un seul essai et aucune tentative antérieure sur cette ligne                                                                                               | fonction du domaine appelée par les Server Actions et par `/api/sync`, avec tests unitaires |
+| Une tentative est antérieure si sa séance a une date plus ancienne, ou la même date et a été créée avant                                                                          | même fonction                                                                               |
+| Un flash reçu par la synchro qui viole cette règle (essai raté saisi ailleurs, séance plus ancienne saisie après coup) est requalifié en après travail, et l’interface le signale | `/api/sync`, avec tests unitaires                                                           |
+| Une ligne n’apparaît qu’une fois par séance                                                                                                                                       | contrainte d’unicité sur `(seanceId, ligneId)`                                              |
+| Une tentative envoyée deux fois par la synchro n’est enregistrée qu’une fois                                                                                                      | identifiant généré côté client, création ignorée s’il existe déjà                           |
+| Chacun ne lit et n’écrit que ses propres données                                                                                                                                  | chaque Server Action et chaque opération de `/api/sync`                                     |
+| Seule la première croix d’une ligne compte dans la pyramide et la cotation max                                                                                                    | calcul de la progression, avec tests unitaires                                              |
+| Une ligne démontée ou disparue reste dans le carnet mais n’est plus proposée en séance                                                                                            | champ `retireeLe`                                                                           |
 
 Chaque cotation est stockée avec son rang numérique dans son échelle, pour trier et calculer la pyramide. Les rangs avancent de 10 en 10, pour pouvoir glisser une cotation intermédiaire (6b/6b+) sans tout renuméroter. Il n’y a pas de conversion entre bloc et voie : les deux échelles ne mesurent pas la même chose.
 
@@ -173,8 +173,8 @@ La saisie de séance est local-first : elle écrit toujours d’abord sur le té
 
 ```ts
 type Operation = {
-  type: "site" | "secteur" | "ligne" | "seance" | "tentative";
-  action: "creer" | "modifier" | "supprimer";
+  type: 'site' | 'secteur' | 'ligne' | 'seance' | 'tentative';
+  action: 'creer' | 'modifier' | 'supprimer';
   id: string;
   donnees?: unknown;
   modifieLe: string;
@@ -184,7 +184,7 @@ type Lot = { version: number; operations: Operation[] };
 
 type Reponse = {
   id: string;
-  statut: "ok" | "deja_recu" | "requalifiee" | "refusee";
+  statut: 'ok' | 'deja_recu' | 'requalifiee' | 'refusee';
   raison?: string;
 }[];
 ```
@@ -203,16 +203,16 @@ L’API Background Sync n’existe pas sur Safari, d’où la synchro déclench�
 
 ## Écrans et routes
 
-| Route | Contenu |
-|---|---|
-| `/` | dernière séance, croix récentes, état de la synchro, raccourci « nouvelle séance » |
-| `/connexion` | code par e-mail, GitHub, compte démo |
-| `/seance` | nouvelle séance : choix du site, lu dans IndexedDB pour marcher hors ligne |
-| `/seance?id=<uuid>` | saisie d’une séance : grosses cibles (+1 essai, enchaînée, style), utilisables d’une main, mains pleines de magnésie, et lisibles en plein soleil |
-| `/carnet` | toutes les croix et répétitions, filtres dans l’URL pour pouvoir partager une vue |
-| `/progression` | onglets bloc et voie : pyramide, cotation max, volume |
-| `/sites`, `/sites/[id]`, `/lignes/[id]` | lieux, secteurs, historique d’une ligne |
-| `/api/sync` | point d’entrée de la synchronisation |
+| Route                                   | Contenu                                                                                                                                           |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/`                                     | dernière séance, croix récentes, état de la synchro, raccourci « nouvelle séance »                                                                |
+| `/connexion`                            | code par e-mail, GitHub, compte démo                                                                                                              |
+| `/seance`                               | nouvelle séance : choix du site, lu dans IndexedDB pour marcher hors ligne                                                                        |
+| `/seance?id=<uuid>`                     | saisie d’une séance : grosses cibles (+1 essai, enchaînée, style), utilisables d’une main, mains pleines de magnésie, et lisibles en plein soleil |
+| `/carnet`                               | toutes les croix et répétitions, filtres dans l’URL pour pouvoir partager une vue                                                                 |
+| `/progression`                          | onglets bloc et voie : pyramide, cotation max, volume                                                                                             |
+| `/sites`, `/sites/[id]`, `/lignes/[id]` | lieux, secteurs, historique d’une ligne                                                                                                           |
+| `/api/sync`                             | point d’entrée de la synchronisation                                                                                                              |
 
 Lecture en Server Components, écriture en Server Actions validées par Zod. `/seance` fait exception : c’est une page statique en cache, rendue côté client depuis IndexedDB, qui écrit dans la file et passe par `/api/sync`, avec ou sans réseau. Hors ligne, les autres pages affichent leur dernière version en cache, si elles ont déjà été consultées.
 
