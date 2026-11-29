@@ -60,7 +60,7 @@ export async function renommerSite(
     id &&
     (await prisma.site.findFirst({
       where: { id, utilisateurId: utilisateur.id, supprimeLe: null },
-      select: { id: true, type: true, lat: true, lng: true },
+      select: { id: true, type: true, adresse: true, lat: true, lng: true },
     }));
   if (!existant) return { erreur: 'Site introuvable' };
   const site = siteSchema.safeParse({ ...existant, nom: formData.get('nom') });
