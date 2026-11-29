@@ -9,6 +9,10 @@ const nextConfig: NextConfig = {
   // en bas, le badge de développement cacherait l'onglet Accueil de la barre de navigation
   devIndicators: { position: 'top-right' },
   cacheComponents: true,
+  experimental: {
+    // une photo réduite par le téléphone pèse moins d'un Mo, mais le serveur accepte l'originale
+    serverActions: { bodySizeLimit: '9mb' },
+  },
   partialPrefetching: true,
   turbopack: {
     rules: {
