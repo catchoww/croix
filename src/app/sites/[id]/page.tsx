@@ -5,7 +5,8 @@ import { z } from 'zod';
 import { siteDe } from '@/serveur/lieux';
 import { utilisateurConnecte } from '@/serveur/session';
 import { Chiffre } from '../../chiffre';
-import { libellesDiscipline, libellesType } from '../../libelles';
+import { detailsLigne } from '../../details-ligne';
+import { libellesType } from '../../libelles';
 import { Retour } from '../../retour';
 import { TuileCotation } from '../../tuile-cotation';
 import { FormulaireLigne } from './formulaire-ligne';
@@ -87,13 +88,7 @@ async function ContenuSite({ params }: { params: Promise<{ id: string }> }) {
 }
 
 function LigneDuSite({ ligne, salle }: { ligne: Ligne; salle: boolean }) {
-  const details = [
-    salle && libellesDiscipline[ligne.discipline],
-    ligne.departAssis && 'départ assis',
-    ligne.circuitCouleur && `circuit ${ligne.circuitCouleur} ${ligne.circuitNumero ?? ''}`.trim(),
-    ligne.degaines && `${ligne.degaines} dégaines`,
-    ligne.hauteur && `${ligne.hauteur} m`,
-  ].filter(Boolean);
+  const details = detailsLigne(ligne, { avecDiscipline: salle });
 
   return (
     <li className="flex items-center gap-4 border-b border-trait py-3">
