@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { estEnAttente, lireFile, type OperationEnAttente } from './base';
+import { ecarter, estEnAttente, lireFile, type OperationEnAttente } from './base';
 import { synchroniser, type EtatSynchro } from './synchro';
 
 const DELAI_INITIAL = 5_000;
@@ -50,11 +50,18 @@ export function useSynchro() {
 
   const relancer = useCallback(() => lancerMaintenant.current(), []);
 
+  const ecarterAvis = useCallback(async (numero: number) => {
+    await ecarter(numero);
+    setFile(await lireFile());
+  }, []);
+
   return {
     etat,
     versionDonnees,
     enAttente: file.filter(estEnAttente),
     refusees: file.filter((operation) => operation.refusee),
+    requalifiees: file.filter((operation) => operation.requalifiee),
+    ecarter: ecarterAvis,
     synchroniser: relancer,
   };
 }

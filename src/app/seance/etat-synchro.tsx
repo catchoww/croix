@@ -1,5 +1,7 @@
 'use client';
 
+import type { ReactNode } from 'react';
+import type { OperationEnAttente } from '@/hors-ligne/base';
 import type { Synchro } from '@/hors-ligne/use-synchro';
 
 const libellesEtat = {
@@ -18,8 +20,16 @@ const couleursEtat = {
   erreur: 'bg-erreur',
 };
 
+const refus: Record<OperationEnAttente['type'], string> = {
+  site: 'site refusé',
+  secteur: 'secteur refusé',
+  ligne: 'ligne refusée',
+  seance: 'séance refusée',
+  tentative: 'tentative refusée',
+};
+
 export function EtatSynchro({ synchro }: { synchro: Synchro }) {
-  const { etat, enAttente, refusees, synchroniser } = synchro;
+  const { etat, enAttente, refusees, requalifiees, synchroniser, ecarter } = synchro;
 
   return (
     <>
@@ -41,15 +51,47 @@ export function EtatSynchro({ synchro }: { synchro: Synchro }) {
           Envoyer
         </button>
       </div>
-      {refusees.length > 0 && (
-        <ul className="flex flex-col gap-1 rounded-2xl bg-erreur-pale p-4 text-sm text-erreur">
+      {(requalifiees.length > 0 || refusees.length > 0) && (
+        <ul className="flex flex-col gap-2">
+          {requalifiees.map((operation) => (
+            <Avis
+              key={operation.numero}
+              couleurs="bg-accent-pale text-accent-fonce"
+              onOk={() => ecarter(operation.numero)}
+            >
+              Croix requalifiée : {operation.requalifiee}
+            </Avis>
+          ))}
           {refusees.map((operation) => (
-            <li key={operation.numero}>
-              À corriger : {operation.type} refusé, {operation.refusee}
-            </li>
+            <Avis
+              key={operation.numero}
+              couleurs="bg-erreur-pale text-erreur"
+              onOk={() => ecarter(operation.numero)}
+            >
+              À corriger : {refus[operation.type]}, {operation.refusee}
+            </Avis>
           ))}
         </ul>
       )}
     </>
+  );
+}
+
+function Avis({
+  couleurs,
+  onOk,
+  children,
+}: {
+  couleurs: string;
+  onOk: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <li className={`flex items-center gap-3 rounded-2xl py-2 pr-2 pl-4 text-sm ${couleurs}`}>
+      <p className="flex-1">{children}</p>
+      <button onClick={onOk} className="bouton h-11 shrink-0 rounded-xl bg-white/70 px-4">
+        OK
+      </button>
+    </li>
   );
 }

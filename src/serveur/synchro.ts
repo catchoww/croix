@@ -267,12 +267,13 @@ async function requalifier(utilisateurId: string, ligneId: string, id: string): 
         }),
       ),
   );
+  const ligne = await prisma.ligne.findUnique({ where: { id: ligneId }, select: { nom: true } });
   return {
     id,
     statut: 'requalifiee',
     raison: ids.includes(id)
-      ? 'Ligne déjà essayée avant, la croix passe en après travail'
-      : 'Ta croix suivante sur cette ligne passe en après travail',
+      ? `${ligne?.nom} avait déjà été essayée, la croix passe en après travail`
+      : `ta croix suivante sur ${ligne?.nom} passe en après travail`,
   };
 }
 

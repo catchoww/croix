@@ -19,7 +19,12 @@ export type NouvelleLigne = z.infer<ReturnType<typeof ligneSchema>>;
 export type NouvelleSeance = z.infer<typeof seanceSchema>;
 export type SeanceLocale = NouvelleSeance & { creeLe: string };
 export type TentativeLocale = Donnees['tentatives'][number];
-export type OperationEnAttente = Operation & { numero: number; refusee?: string };
+// refusée ou requalifiée, l'opération sort de l'envoi et reste affichée jusqu'à ce qu'on l'écarte
+export type OperationEnAttente = Operation & {
+  numero: number;
+  refusee?: string;
+  requalifiee?: string;
+};
 
 interface BaseCroix extends DBSchema {
   sites: { key: string; value: SiteLocal };
@@ -209,7 +214,7 @@ export async function lireSeance(id: string) {
 export type SeanceLue = NonNullable<Awaited<ReturnType<typeof lireSeance>>>;
 
 export function estEnAttente(operation: OperationEnAttente) {
-  return !operation.refusee;
+  return !operation.refusee && !operation.requalifiee;
 }
 
 // Ce qui attend dans la file est plus récent que la copie du serveur : le téléphone garde sa version.
@@ -248,9 +253,15 @@ export async function appliquerResultats(
     if (!resultat) return;
     if (resultat.statut === 'refusee') {
       tx.store.put({ ...operation, refusee: resultat.raison ?? 'Refusée par le serveur' });
+    } else if (resultat.statut === 'requalifiee') {
+      tx.store.put({ ...operation, requalifiee: resultat.raison ?? 'Croix requalifiée' });
     } else {
       tx.store.delete(operation.numero);
     }
   });
   await tx.done;
+}
+
+export async function ecarter(numero: number) {
+  await (await ouvrir()).delete('file', numero);
 }
