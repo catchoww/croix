@@ -1,0 +1,11 @@
+# Seul ce qui sert au build entre dans l'image : ni .env, ni node_modules, ni .next
+*
+!package.json
+!package-lock.json
+!next.config.ts
+!tsconfig.json
+!prisma.config.ts
+!prisma
+!public
+!src
+src/generated
