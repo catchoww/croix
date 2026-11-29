@@ -1,6 +1,5 @@
 'use client';
 
-import Link from 'next/link';
 import { useEffect, useState, type FormEvent } from 'react';
 import { typesSite, type TypeSite } from '@/domaine/schemas';
 import {
@@ -12,8 +11,9 @@ import {
   type SiteLocal,
 } from '@/hors-ligne/base';
 import { useSynchro } from '@/hors-ligne/use-synchro';
-
-const libellesType: Record<TypeSite, string> = { FALAISE: 'Falaise', BLOC: 'Bloc', SALLE: 'Salle' };
+import { Chevron } from '../chevron';
+import { libellesType } from '../libelles';
+import { Retour } from '../retour';
 
 const libellesEtat = {
   'en-cours': 'Envoi en cours…',
@@ -46,23 +46,6 @@ function jourDe(date: string) {
     mois: jour.toLocaleDateString('fr-FR', { month: 'short' }),
     semaine: jour.toLocaleDateString('fr-FR', { weekday: 'long' }),
   };
-}
-
-function Chevron({ className }: { className: string }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      aria-hidden="true"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={className}
-    >
-      <path d="m6 9 6 6 6-6" />
-    </svg>
-  );
 }
 
 export function SeanceHorsLigne() {
@@ -115,13 +98,7 @@ export function SeanceHorsLigne() {
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-10 px-5 pt-4 pb-10">
       <header className="flex flex-col gap-4">
-        <Link
-          href="/"
-          className="-ml-2 flex h-11 items-center gap-1 self-start rounded-xl pr-3 pl-1 text-gris active:bg-trait"
-        >
-          <Chevron className="size-5 rotate-90" />
-          Accueil
-        </Link>
+        <Retour href="/">Accueil</Retour>
         <h1 className="text-3xl font-medium tracking-tight">Séance</h1>
         <div className="flex items-center gap-3 rounded-2xl border border-trait bg-white py-2 pr-2 pl-4">
           <span
