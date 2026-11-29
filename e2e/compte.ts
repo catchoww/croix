@@ -105,3 +105,36 @@ export async function tentativesEnBase() {
     orderBy: [{ seance: { date: 'asc' } }, { ligne: { nom: 'asc' } }],
   });
 }
+
+// Une séance déjà sur le serveur, avec des notes qui ne doivent pas sortir du compte
+export async function creerSeanceE2e(notes: string) {
+  const utilisateur = await utilisateurE2e();
+  const site = await prisma.site.findFirstOrThrow({
+    where: { utilisateurId: utilisateur.id, nom: nomSiteE2e },
+    select: { id: true, secteurs: { select: { lignes: { select: { id: true, nom: true } } } } },
+  });
+  const lignes = site.secteurs.flatMap((secteur) => secteur.lignes);
+  const ligne = (nom: string) => lignes.find((l) => l.nom === nom)!.id;
+  const { id } = await prisma.seance.create({
+    data: {
+      id: randomUUID(),
+      utilisateurId: utilisateur.id,
+      siteId: site.id,
+      date: new Date('2026-11-21'),
+      notes,
+      tentatives: {
+        create: [
+          {
+            id: randomUUID(),
+            ligneId: ligne('La Fissure'),
+            essais: 1,
+            enchainee: true,
+            style: 'FLASH',
+          },
+          { id: randomUUID(), ligneId: ligne('Le Toit'), essais: 4, enchainee: false },
+        ],
+      },
+    },
+  });
+  return id;
+}
