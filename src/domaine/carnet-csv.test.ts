@@ -19,6 +19,7 @@ const passage: Passage = {
   ligne: 'La Baleine',
   discipline: 'BLOC',
   cotation: '5+',
+  longueurs: [],
   essais: 1,
   enchainee: true,
   style: 'FLASH',
@@ -30,7 +31,7 @@ describe('exporterCarnet', () => {
   it('écrit une ligne par passage, avec des mots lisibles dans un tableur', () => {
     const csv = exporterCarnet([passage]);
     expect(csv.split('\r\n')[1]).toBe(
-      '2026-11-22;Rochers des Granges;bloc;Le Cirque;La Baleine;bloc;5+;1;oui;flash;;juste',
+      '2026-11-22;Rochers des Granges;bloc;Le Cirque;La Baleine;bloc;5+;;1;oui;flash;;juste',
     );
   });
 
@@ -46,11 +47,13 @@ describe('exporterCarnet', () => {
       mode: 'MOULINETTE',
       ressenti: null,
     };
-    const analyse = analyserImport(exporterCarnet([passage, voie]), limite);
+    const grandeVoie: Passage = { ...voie, cotation: '6b', longueurs: ['6a', '6b', '5c'] };
+    const analyse = analyserImport(exporterCarnet([passage, voie, grandeVoie]), limite);
     expect(analyse).toEqual({
       passages: [
         { ...passage, numero: 2 },
         { ...voie, numero: 3 },
+        { ...grandeVoie, numero: 4 },
       ],
       erreurs: [],
     });
@@ -74,6 +77,7 @@ describe('analyserImport', () => {
           ligne: 'Marie-Rose',
           discipline: 'BLOC',
           cotation: null,
+          longueurs: [],
           essais: 1,
           enchainee: true,
           style: 'APRES_TRAVAIL',
@@ -160,6 +164,44 @@ describe('analyserImport', () => {
       { ligne: 9, message: 'nom du site manquant' },
       { ligne: 10, message: 'discipline inconnue « trad », bloc ou voie' },
     ]);
+  });
+
+  describe('grandes voies', () => {
+    const avecLongueurs = (...lignes: string[]) =>
+      analyserImport(
+        ['date;site;ligne;discipline;cotation;longueurs', ...lignes].join('\n'),
+        limite,
+      );
+
+    it('lit les longueurs du bas vers le haut et leur rend la casse de l’échelle', () => {
+      const analyse = avecLongueurs('2026-11-22;Presles;Les Vires;voie;6B;6a 6B, 5c/5a');
+      expect(analyse).toMatchObject({
+        passages: [{ cotation: '6b', longueurs: ['6a', '6b', '5c', '5a'] }],
+      });
+    });
+
+    it('prend la longueur la plus dure quand la cotation manque', () => {
+      const analyse = avecLongueurs('2026-11-22;Presles;Les Vires;voie;;5c 6a+ 6a');
+      expect(analyse).toMatchObject({ passages: [{ cotation: '6a+' }] });
+    });
+
+    it('dit ce qui ne va pas dans les longueurs', () => {
+      const analyse = avecLongueurs(
+        '2026-11-22;Presles;Les Vires;voie;6a;6a',
+        '2026-11-22;Presles;Les Vires;voie;6a;6a 6b',
+        '2026-11-22;Presles;Les Vires;voie;;6a 6Z',
+        '2026-11-22;Cuvier;Marie-Rose;bloc;6A;6a 6b',
+      );
+      expect('erreurs' in analyse && analyse.erreurs).toEqual([
+        { ligne: 2, message: 'une grande voie a au moins deux longueurs' },
+        {
+          ligne: 3,
+          message: 'cotation 6a pour une grande voie dont la longueur la plus dure est en 6b',
+        },
+        { ligne: 4, message: 'cotation de longueur inconnue « 6Z »' },
+        { ligne: 5, message: 'un bloc n’a pas de longueurs' },
+      ]);
+    });
   });
 
   it('refuse le 31 février', () => {

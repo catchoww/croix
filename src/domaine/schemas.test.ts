@@ -65,6 +65,44 @@ describe('ligneSchema', () => {
     ]);
   });
 
+  describe('grande voie', () => {
+    const grande = { ...voie, cotation: '6b', longueurs: ['6a', '6b', '5c'] };
+
+    it('accepte des longueurs et la cotation de la plus dure', () => {
+      expect(ligneSchema('FALAISE').parse(grande)).toMatchObject({ longueurs: ['6a', '6b', '5c'] });
+    });
+
+    it('refuse une cotation qui n’est pas celle de la longueur la plus dure', () => {
+      const resultat = ligneSchema('FALAISE').safeParse({ ...grande, cotation: '6a' });
+      expect(resultat.error?.issues.map((issue) => issue.message)).toEqual([
+        'Une grande voie prend la cotation de sa longueur la plus dure',
+      ]);
+    });
+
+    it('refuse une seule longueur', () => {
+      const resultat = ligneSchema('FALAISE').safeParse({
+        ...voie,
+        cotation: '6a',
+        longueurs: ['6a'],
+      });
+      expect(resultat.error?.issues.map((issue) => issue.message)).toEqual([
+        'Une grande voie a au moins deux longueurs',
+      ]);
+    });
+
+    it('refuse une longueur cotée en bloc', () => {
+      expect(ligneSchema('FALAISE').safeParse({ ...grande, longueurs: ['6a', '6B'] }).success).toBe(
+        false,
+      );
+    });
+
+    it('laisse les longueurs absentes quand le téléphone ne les envoie pas', () => {
+      expect(ligneSchema('FALAISE').parse({ ...voie, cotation: '6a' })).not.toHaveProperty(
+        'longueurs',
+      );
+    });
+  });
+
   it('ignore les champs de bloc sur une voie', () => {
     const ligne = ligneSchema('FALAISE').parse({ ...voie, cotation: '7a', departAssis: true });
     expect(ligne).not.toHaveProperty('departAssis');

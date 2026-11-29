@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cotationDuRang, cotationsBloc, cotationsVoie, rang } from './cotations';
+import { cotationDuRang, cotationsBloc, cotationsVoie, laPlusDure, rang } from './cotations';
 
 describe('rang', () => {
   it('suit l’ordre de l’échelle bloc', () => {
@@ -44,5 +44,16 @@ describe('cotationDuRang', () => {
 
   it('ne trouve rien entre deux rangs', () => {
     expect(cotationDuRang('BLOC', rang('BLOC', '7A')! + 5)).toBeUndefined();
+  });
+});
+
+describe('laPlusDure', () => {
+  it('trouve la cotation la plus dure, où qu’elle soit', () => {
+    expect(laPlusDure('VOIE', ['6a', '6b+', '5c', '6b'])).toBe('6b+');
+    expect(laPlusDure('BLOC', ['7A', '6C+'])).toBe('7A');
+  });
+
+  it('ne trouve rien dans une liste vide', () => {
+    expect(laPlusDure('VOIE', [])).toBeUndefined();
   });
 });
