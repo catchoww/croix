@@ -13,15 +13,16 @@ export default function Accueil() {
         <Marque />
       </h1>
       <p className="text-gris">Ton carnet de bloc et de voie.</p>
-      <div className="mt-auto grid grid-cols-2 gap-3">
+      <div className="mt-auto grid grid-cols-3 gap-3">
         {[
           ['/carnet', 'Carnet'],
+          ['/progression', 'Progression'],
           ['/sites', 'Sites'],
         ].map(([href, libelle]) => (
           <Link
             key={href}
             href={href}
-            className="bouton h-14 rounded-2xl border border-trait bg-white text-lg active:bg-craie"
+            className="bouton h-14 rounded-2xl border border-trait bg-white active:bg-craie"
           >
             {libelle}
           </Link>

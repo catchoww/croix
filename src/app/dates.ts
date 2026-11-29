@@ -29,3 +29,12 @@ export function dateLongue(date: string) {
     month: 'long',
   });
 }
+
+// mois au format AAAA-MM : le 15 à midi tombe dans le bon mois quel que soit le fuseau
+export function moisCourt(mois: string) {
+  return midi(`${mois}-15`).toLocaleDateString('fr-FR', { month: 'short' });
+}
+
+export function moisLong(mois: string) {
+  return midi(`${mois}-15`).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+}
