@@ -16,6 +16,7 @@ model Utilisateur {
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
   sites         Site[]
+  seances       Seance[]
 }
 
 enum TypeSite {
@@ -42,6 +43,7 @@ model Site {
   modifieLe     DateTime    @updatedAt
   supprimeLe    DateTime?
   secteurs      Secteur[]
+  seances       Seance[]
 
   @@index([utilisateurId])
 }
@@ -84,4 +86,19 @@ model Ligne {
   supprimeLe     DateTime?
 
   @@index([secteurId])
+}
+
+model Seance {
+  id            String      @id @db.Uuid
+  utilisateurId String
+  utilisateur   Utilisateur @relation(fields: [utilisateurId], references: [id], onDelete: Cascade)
+  siteId        String      @db.Uuid
+  site          Site        @relation(fields: [siteId], references: [id])
+  date          DateTime    @db.Date
+  notes         String?
+  creeLe        DateTime    @default(now())
+  modifieLe     DateTime    @updatedAt
+  supprimeLe    DateTime?
+
+  @@index([utilisateurId, date])
 }
