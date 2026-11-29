@@ -15,4 +15,32 @@ model Utilisateur {
   image         String?
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
+  sites         Site[]
+}
+
+enum TypeSite {
+  FALAISE
+  BLOC
+  SALLE
+}
+
+enum Visibilite {
+  PRIVE
+  PUBLIC
+}
+
+model Site {
+  id            String      @id @db.Uuid
+  utilisateurId String
+  utilisateur   Utilisateur @relation(fields: [utilisateurId], references: [id], onDelete: Cascade)
+  nom           String
+  type          TypeSite
+  lat           Float?
+  lng           Float?
+  visibilite    Visibilite  @default(PRIVE)
+  creeLe        DateTime    @default(now())
+  modifieLe     DateTime    @updatedAt
+  supprimeLe    DateTime?
+
+  @@index([utilisateurId])
 }
