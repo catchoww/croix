@@ -12,6 +12,7 @@
     "prepare": "husky",
     "postinstall": "prisma generate",
     "db:migrate": "prisma migrate dev",
+    "db:demo": "tsx prisma/demo.ts",
     "test": "vitest run",
     "test:watch": "vitest"
   },
@@ -49,6 +50,7 @@
     "prisma": "7.10.1",
     "serwist": "9.6.0",
     "tailwindcss": "4.3.3",
+    "tsx": "4.23.15",
     "typescript": "^5",
     "vitest": "5.1.2"
   },
