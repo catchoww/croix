@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import { z } from 'zod';
 import { chronologique } from '@/domaine/historique';
+import { traceSchema } from '@/domaine/photos';
 import { nomSecteurGeneral } from '@/domaine/schemas';
 import { ligneDe } from '@/serveur/lieux';
 import { utilisateurConnecte } from '@/serveur/session';
@@ -16,6 +17,7 @@ import { Retour } from '../../retour';
 import { basculerRetrait, supprimerLigne } from '../../sites/actions';
 import { TuileCotation } from '../../tuile-cotation';
 import { ModifierLigne } from './modifier-ligne';
+import { PhotosLigne } from './photos-ligne';
 
 export const metadata: Metadata = { title: 'Ligne · Croix' };
 
@@ -77,6 +79,16 @@ async function ContenuLigne({ params }: { params: Promise<{ id: string }> }) {
           )}
         </div>
       </header>
+
+      <PhotosLigne
+        ligneId={ligne.id}
+        nom={ligne.nom}
+        photos={ligne.photos.map((photo) => ({
+          ...photo,
+          trace: traceSchema.safeParse(photo.trace).data ?? null,
+        }))}
+        lectureSeule={utilisateur.lectureSeule}
+      />
 
       <div className="flex gap-8">
         <Chiffre
