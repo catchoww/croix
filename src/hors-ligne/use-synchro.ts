@@ -58,3 +58,5 @@ export function useSynchro() {
     synchroniser: relancer,
   };
 }
+
+export type Synchro = ReturnType<typeof useSynchro>;
