@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { nomSecteurGeneral } from '@/domaine/schemas';
 import { siteDe } from '@/serveur/lieux';
 import { utilisateurConnecte } from '@/serveur/session';
+import { BarreNavigation } from '../../barre-navigation';
 import { Chevron } from '../../chevron';
 import { Chiffre } from '../../chiffre';
 import { detailsLigne } from '../../details-ligne';
@@ -24,12 +25,15 @@ type Ligne = Site['secteurs'][number]['lignes'][number];
 
 export default function PageSite({ params }: PageProps<'/sites/[id]'>) {
   return (
-    <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-8 px-5 pt-4 pb-10">
-      <Retour href="/sites">Sites</Retour>
-      <Suspense fallback={<p className="text-gris">Chargement du site…</p>}>
-        <ContenuSite params={params} />
-      </Suspense>
-    </main>
+    <>
+      <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-8 px-5 pt-4 pb-32">
+        <Retour href="/sites">Sites</Retour>
+        <Suspense fallback={<p className="text-gris">Chargement du site…</p>}>
+          <ContenuSite params={params} />
+        </Suspense>
+      </main>
+      <BarreNavigation ecran="sites" />
+    </>
   );
 }
 

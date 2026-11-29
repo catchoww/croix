@@ -6,6 +6,7 @@ import { chronologique } from '@/domaine/historique';
 import { nomSecteurGeneral } from '@/domaine/schemas';
 import { ligneDe } from '@/serveur/lieux';
 import { utilisateurConnecte } from '@/serveur/session';
+import { BarreNavigation } from '../../barre-navigation';
 import { Chiffre } from '../../chiffre';
 import { Confirmation } from '../../confirmation';
 import { dateCourte, jourDe } from '../../dates';
@@ -28,11 +29,14 @@ const jour = (date: Date) => date.toISOString().slice(0, 10);
 
 export default function PageLigne({ params }: PageProps<'/lignes/[id]'>) {
   return (
-    <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-8 px-5 pt-4 pb-10">
-      <Suspense fallback={<p className="text-gris">Chargement de la ligne…</p>}>
-        <ContenuLigne params={params} />
-      </Suspense>
-    </main>
+    <>
+      <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-8 px-5 pt-4 pb-32">
+        <Suspense fallback={<p className="text-gris">Chargement de la ligne…</p>}>
+          <ContenuLigne params={params} />
+        </Suspense>
+      </main>
+      <BarreNavigation ecran="sites" />
+    </>
   );
 }
 

@@ -12,10 +12,10 @@ import {
 } from '@/domaine/progression';
 import { tentativesDe } from '@/serveur/progression';
 import { utilisateurConnecte } from '@/serveur/session';
+import { BarreNavigation } from '../barre-navigation';
 import { Chiffre } from '../chiffre';
 import { dateCourte, dateLongue, moisCourt, moisLong } from '../dates';
 import { libellesDiscipline } from '../libelles';
-import { Retour } from '../retour';
 import { CaseMoulinette } from './case-moulinette';
 import { Legende, Section, Tableau } from './elements';
 import { GraphiqueMax, GraphiqueVolume, type PointMax, type PointVolume } from './graphiques';
@@ -35,13 +35,15 @@ const jour = (date: Date) => date.toISOString().slice(0, 10);
 
 export default function Progression({ searchParams }: PageProps<'/progression'>) {
   return (
-    <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-6 px-5 pt-4 pb-10">
-      <Retour href="/">Accueil</Retour>
-      <h1 className="text-3xl font-medium tracking-tight">Progression</h1>
-      <Suspense fallback={<p className="text-gris">Chargement de la progression…</p>}>
-        <ContenuProgression searchParams={searchParams} />
-      </Suspense>
-    </main>
+    <>
+      <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-6 px-5 pt-8 pb-32">
+        <h1 className="text-3xl font-medium tracking-tight">Progression</h1>
+        <Suspense fallback={<p className="text-gris">Chargement de la progression…</p>}>
+          <ContenuProgression searchParams={searchParams} />
+        </Suspense>
+      </main>
+      <BarreNavigation ecran="progression" />
+    </>
   );
 }
 

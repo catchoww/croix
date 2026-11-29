@@ -5,10 +5,10 @@ import { filtrerCarnet, filtresSchema } from '@/domaine/carnet';
 import { carnetDe, type EntreeDuCarnet } from '@/serveur/carnet';
 import { sitesDe } from '@/serveur/lieux';
 import { utilisateurConnecte } from '@/serveur/session';
+import { BarreNavigation } from '../barre-navigation';
 import { Chiffre } from '../chiffre';
 import { dateCourte } from '../dates';
 import { libellesStyle } from '../libelles';
-import { Retour } from '../retour';
 import { TuileCotation } from '../tuile-cotation';
 import { FiltresCarnet } from './filtres-carnet';
 
@@ -16,13 +16,15 @@ export const metadata: Metadata = { title: 'Carnet · Croix' };
 
 export default function Carnet({ searchParams }: PageProps<'/carnet'>) {
   return (
-    <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-6 px-5 pt-4 pb-10">
-      <Retour href="/">Accueil</Retour>
-      <h1 className="text-3xl font-medium tracking-tight">Carnet</h1>
-      <Suspense fallback={<p className="text-gris">Chargement du carnet…</p>}>
-        <ContenuCarnet searchParams={searchParams} />
-      </Suspense>
-    </main>
+    <>
+      <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-6 px-5 pt-8 pb-32">
+        <h1 className="text-3xl font-medium tracking-tight">Carnet</h1>
+        <Suspense fallback={<p className="text-gris">Chargement du carnet…</p>}>
+          <ContenuCarnet searchParams={searchParams} />
+        </Suspense>
+      </main>
+      <BarreNavigation ecran="carnet" />
+    </>
   );
 }
 
