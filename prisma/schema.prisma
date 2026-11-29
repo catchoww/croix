@@ -54,6 +54,34 @@ model Secteur {
   creeLe     DateTime  @default(now())
   modifieLe  DateTime  @updatedAt
   supprimeLe DateTime?
+  lignes     Ligne[]
 
   @@index([siteId])
+}
+
+enum Discipline {
+  BLOC
+  VOIE
+}
+
+model Ligne {
+  id             String     @id @db.Uuid
+  secteurId      String     @db.Uuid
+  secteur        Secteur    @relation(fields: [secteurId], references: [id], onDelete: Cascade)
+  discipline     Discipline
+  nom            String
+  // 6B+ en bloc, 6b+ en voie ; vide pour une salle qui cote par couleur
+  cotation       String?
+  rang           Int?
+  hauteur        Int?
+  departAssis    Boolean    @default(false)
+  circuitCouleur String?
+  circuitNumero  String?
+  degaines       Int?
+  retireeLe      DateTime?
+  creeLe         DateTime   @default(now())
+  modifieLe      DateTime   @updatedAt
+  supprimeLe     DateTime?
+
+  @@index([secteurId])
 }
