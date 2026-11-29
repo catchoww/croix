@@ -1,28 +1,27 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { Suspense } from 'react';
 import { filtrerCarnet, filtresSchema } from '@/domaine/carnet';
-import { carnetDe, type EntreeDuCarnet } from '@/serveur/carnet';
+import { carnetDe } from '@/serveur/carnet';
 import { sitesDe } from '@/serveur/lieux';
 import { utilisateurConnecte } from '@/serveur/session';
+import { BarreNavigation } from '../barre-navigation';
 import { Chiffre } from '../chiffre';
-import { dateCourte } from '../dates';
-import { libellesStyle } from '../libelles';
-import { Retour } from '../retour';
-import { TuileCotation } from '../tuile-cotation';
 import { FiltresCarnet } from './filtres-carnet';
+import { LigneDuCarnet } from './ligne-du-carnet';
 
 export const metadata: Metadata = { title: 'Carnet · Croix' };
 
 export default function Carnet({ searchParams }: PageProps<'/carnet'>) {
   return (
-    <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-6 px-5 pt-4 pb-10">
-      <Retour href="/">Accueil</Retour>
-      <h1 className="text-3xl font-medium tracking-tight">Carnet</h1>
-      <Suspense fallback={<p className="text-gris">Chargement du carnet…</p>}>
-        <ContenuCarnet searchParams={searchParams} />
-      </Suspense>
-    </main>
+    <>
+      <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-6 px-5 pt-8 pb-32">
+        <h1 className="text-3xl font-medium tracking-tight">Carnet</h1>
+        <Suspense fallback={<p className="text-gris">Chargement du carnet…</p>}>
+          <ContenuCarnet searchParams={searchParams} />
+        </Suspense>
+      </main>
+      <BarreNavigation ecran="carnet" />
+    </>
   );
 }
 
@@ -58,40 +57,10 @@ async function ContenuCarnet({
       ) : (
         <ul className="border-t border-trait">
           {affichees.map((entree) => (
-            <Entree key={entree.id} entree={entree} />
+            <LigneDuCarnet key={entree.id} entree={entree} />
           ))}
         </ul>
       )}
     </>
-  );
-}
-
-function Entree({ entree }: { entree: EntreeDuCarnet }) {
-  const details = [
-    entree.site,
-    entree.style && libellesStyle[entree.style].toLowerCase(),
-    `${entree.essais} ${entree.essais > 1 ? 'essais' : 'essai'}`,
-    entree.mode === 'MOULINETTE' && 'moulinette',
-  ].filter(Boolean);
-
-  return (
-    <li className="border-b border-trait">
-      <Link
-        href={`/lignes/${entree.ligneId}`}
-        className="flex items-center gap-4 py-3 active:bg-trait"
-      >
-        <TuileCotation cotation={entree.cotation} pleine={entree.croix} />
-        <div className="min-w-0 flex-1">
-          <p className="truncate">{entree.nom}</p>
-          <p className="truncate text-sm text-gris">{details.join(' · ')}</p>
-        </div>
-        <div className="shrink-0 text-right">
-          <p className="font-chiffres text-lg leading-tight font-semibold">
-            {dateCourte(entree.date.toISOString().slice(0, 10))}
-          </p>
-          {!entree.croix && <p className="text-xs text-gris">répétition</p>}
-        </div>
-      </Link>
-    </li>
   );
 }

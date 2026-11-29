@@ -35,6 +35,10 @@ export function moisCourt(mois: string) {
   return midi(`${mois}-15`).toLocaleDateString('fr-FR', { month: 'short' });
 }
 
+export function nomDuMois(mois: string) {
+  return midi(`${mois}-15`).toLocaleDateString('fr-FR', { month: 'long' });
+}
+
 export function moisLong(mois: string) {
   return midi(`${mois}-15`).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
 }

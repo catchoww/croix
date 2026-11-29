@@ -1,0 +1,56 @@
+import type { ReactNode } from 'react';
+
+function Icone({ className, children }: { className?: string; children: ReactNode }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+    >
+      {children}
+    </svg>
+  );
+}
+
+export function IconeAccueil({ className }: { className?: string }) {
+  return (
+    <Icone className={className}>
+      <path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z" />
+    </Icone>
+  );
+}
+
+// un carnet ouvert sur une croix
+export function IconeCarnet({ className }: { className?: string }) {
+  return (
+    <Icone className={className}>
+      <rect x="5" y="3" width="14" height="18" rx="2" />
+      <path d="M9 3v18M12.5 9.5l3.5 3.5m0-3.5-3.5 3.5" />
+    </Icone>
+  );
+}
+
+// la pyramide des croix
+export function IconeProgression({ className }: { className?: string }) {
+  return (
+    <Icone className={className}>
+      <rect x="3.5" y="15.5" width="17" height="4.5" rx="1" />
+      <rect x="6.5" y="10" width="11" height="4.5" rx="1" />
+      <rect x="9.5" y="4.5" width="5" height="4.5" rx="1" />
+    </Icone>
+  );
+}
+
+export function IconeSites({ className }: { className?: string }) {
+  return (
+    <Icone className={className}>
+      <path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z" />
+      <circle cx="12" cy="10" r="2.3" />
+    </Icone>
+  );
+}

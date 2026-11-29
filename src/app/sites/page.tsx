@@ -3,24 +3,24 @@ import Link from 'next/link';
 import { Suspense } from 'react';
 import { sitesDe } from '@/serveur/lieux';
 import { utilisateurConnecte } from '@/serveur/session';
+import { BarreNavigation } from '../barre-navigation';
 import { Chevron } from '../chevron';
 import { libellesType } from '../libelles';
-import { Retour } from '../retour';
 import { FormulaireSite } from './formulaire-site';
 
 export const metadata: Metadata = { title: 'Sites · Croix' };
 
 export default function Sites() {
   return (
-    <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-10 px-5 pt-4 pb-10">
-      <header className="flex flex-col gap-4">
-        <Retour href="/">Accueil</Retour>
+    <>
+      <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-10 px-5 pt-8 pb-32">
         <h1 className="text-3xl font-medium tracking-tight">Sites</h1>
-      </header>
-      <Suspense fallback={<p className="text-gris">Chargement des sites…</p>}>
-        <ListeSites />
-      </Suspense>
-    </main>
+        <Suspense fallback={<p className="text-gris">Chargement des sites…</p>}>
+          <ListeSites />
+        </Suspense>
+      </main>
+      <BarreNavigation ecran="sites" />
+    </>
   );
 }
 
