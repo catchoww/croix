@@ -38,6 +38,18 @@ export function FormulaireConnexion() {
     router.refresh();
   }
 
+  async function entrerEnDemo() {
+    setEnCours(true);
+    const { error } = await authClient.$fetch('/demo', { method: 'POST' });
+    setEnCours(false);
+    if (error) {
+      setErreur('Le compte démo n’est pas disponible pour le moment.');
+      return;
+    }
+    router.replace('/');
+    router.refresh();
+  }
+
   return codeEnvoye ? (
     <form onSubmit={seConnecter} className="flex flex-col gap-4">
       <p className="text-gris">
@@ -77,30 +89,43 @@ export function FormulaireConnexion() {
       </button>
     </form>
   ) : (
-    <form onSubmit={demanderCode} className="flex flex-col gap-4">
-      <label className="flex flex-col gap-2 text-sm text-gris">
-        Adresse e-mail
-        <input
-          type="email"
-          value={email}
-          onChange={(event) => setEmail(event.target.value)}
-          autoComplete="email"
-          placeholder="toi@exemple.fr"
-          required
-          className="h-14 champ text-lg"
-        />
-      </label>
-      {erreur && (
-        <p role="alert" className="text-sm text-erreur">
-          {erreur}
-        </p>
-      )}
-      <button
-        disabled={enCours}
-        className="bouton h-14 rounded-2xl bg-accent text-lg text-white active:bg-accent-fonce"
-      >
-        {enCours ? 'Envoi du code…' : 'Recevoir un code'}
-      </button>
-    </form>
+    <>
+      <form onSubmit={demanderCode} className="flex flex-col gap-4">
+        <label className="flex flex-col gap-2 text-sm text-gris">
+          Adresse e-mail
+          <input
+            type="email"
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+            autoComplete="email"
+            placeholder="toi@exemple.fr"
+            required
+            className="h-14 champ text-lg"
+          />
+        </label>
+        {erreur && (
+          <p role="alert" className="text-sm text-erreur">
+            {erreur}
+          </p>
+        )}
+        <button
+          disabled={enCours}
+          className="bouton h-14 rounded-2xl bg-accent text-lg text-white active:bg-accent-fonce"
+        >
+          {enCours ? 'Envoi du code…' : 'Recevoir un code'}
+        </button>
+      </form>
+      <div className="flex flex-col gap-2 border-t border-trait pt-8">
+        <button
+          type="button"
+          onClick={entrerEnDemo}
+          disabled={enCours}
+          className="bouton h-12 rounded-2xl border border-trait bg-white active:bg-craie"
+        >
+          Voir le compte démo
+        </button>
+        <p className="text-center text-sm text-gris">Huit mois de séances, en lecture seule.</p>
+      </div>
+    </>
   );
 }
