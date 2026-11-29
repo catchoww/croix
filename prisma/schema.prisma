@@ -41,6 +41,19 @@ model Site {
   creeLe        DateTime    @default(now())
   modifieLe     DateTime    @updatedAt
   supprimeLe    DateTime?
+  secteurs      Secteur[]
 
   @@index([utilisateurId])
+}
+
+model Secteur {
+  id         String    @id @db.Uuid
+  siteId     String    @db.Uuid
+  site       Site      @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  nom        String
+  creeLe     DateTime  @default(now())
+  modifieLe  DateTime  @updatedAt
+  supprimeLe DateTime?
+
+  @@index([siteId])
 }
