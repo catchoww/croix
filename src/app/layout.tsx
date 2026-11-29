@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { Geist, Geist_Mono } from 'next/font/google';
 import './globals.css';
 
@@ -15,6 +15,11 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: 'Croix',
   description: 'Carnet de grimpe, bloc et voie',
+  appleWebApp: { capable: true, title: 'Croix', statusBarStyle: 'black-translucent' },
+};
+
+export const viewport: Viewport = {
+  themeColor: '#1c1917',
 };
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
