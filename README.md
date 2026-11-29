@@ -55,6 +55,8 @@ Lieux : un site (falaise, site de bloc ou salle) contient des secteurs, qui cont
 
 **Carnet** : toutes mes croix et répétitions, filtrables par discipline, site, plage de cotations, style et période.
 
+**Carnet en CSV** : depuis les réglages de l’accueil, tout le carnet s’exporte en un fichier, une ligne par passage (date, site, secteur, ligne, cotation, essais, style…), séparé par des points-virgules pour s’ouvrir tel quel dans un tableur réglé en français. Le même format s’importe : sites, secteurs, lignes et séances manquants sont créés, un passage déjà noté n’est pas ajouté deux fois, et chaque ligne fautive est signalée avec son numéro sans bloquer les autres. L’import passe par les opérations de la synchro, donc par les mêmes règles : un flash sur une ligne déjà essayée redevient après travail.
+
 **Progression**, une vue par discipline :
 
 - pyramide des croix par cotation (flash et à vue d’une couleur, après travail d’une autre), où chaque ligne compte une fois ;
@@ -69,7 +71,6 @@ La moulinette est exclue par défaut des vues voie, avec une case pour l’inclu
 
 - Grandes voies (plusieurs longueurs, une cotation par longueur).
 - Profil public et partage d’une séance par lien. C’est là que la visibilité publique d’un site servira.
-- Import et export CSV du carnet.
 
 ## Règles métier
 
@@ -231,6 +232,7 @@ L’API Background Sync n’existe pas sur Safari, d’où la synchro déclench�
 | `/sites`, `/sites/[id]`, `/lignes/[id]` | carte des sites, adresse et secteurs d’un site, photos, tracé et historique d’une ligne                                                           |
 | `/api/sync`                             | point d’entrée de la synchronisation                                                                                                              |
 | `/api/photos/[id]`                      | une photo, ou sa miniature avec `?miniature`, servie seulement à son propriétaire                                                                 |
+| `/api/carnet`                           | le carnet en CSV, en téléchargement                                                                                                               |
 
 Lecture en Server Components, écriture en Server Actions validées par Zod. `/seance` fait exception : c’est une page statique en cache, rendue côté client depuis IndexedDB, qui écrit dans la file et passe par `/api/sync`, avec ou sans réseau. Hors ligne, les autres pages affichent leur dernière version en cache, si elles ont déjà été consultées.
 
@@ -303,10 +305,12 @@ npm start
 
 ## Tests et CI
 
-- **Vitest** : échelles de cotation (ordre, rang, validation), règles de style, règle d’historique (y compris une séance saisie après coup), calcul de la pyramide (répétitions exclues), traitement d’un lot de synchro (doublon, ordre, refus, requalification, propriétaire).
+- **Vitest** : échelles de cotation (ordre, rang, validation), règles de style, règle d’historique (y compris une séance saisie après coup), calcul de la pyramide (répétitions exclues), traitement d’un lot de synchro (doublon, ordre, refus, requalification, propriétaire), lecture et écriture du CSV (guillemets, séparateurs, formules désamorcées, aller-retour).
 - **Playwright**, contre un build de production, car le service worker ne tourne pas en dev :
   - passer hors ligne, créer une séance avec deux tentatives, revenir en ligne, vérifier que le carnet contient les deux croix et aucune en double ;
-  - laisser un envoi à `/api/sync` arriver au serveur mais couper sa réponse, laisser l’app renvoyer le lot, vérifier qu’il n’y a toujours aucun doublon.
+  - laisser un envoi à `/api/sync` arriver au serveur mais couper sa réponse, laisser l’app renvoyer le lot, vérifier qu’il n’y a toujours aucun doublon ;
+  - importer un carnet en CSV, vérifier la requalification d’un flash, l’exporter puis le réimporter sans qu’aucun passage ne s’ajoute ;
+  - importer un fichier avec des fautes et vérifier que seules les lignes valides entrent.
 - **Connexion dans les tests** : une session créée directement en base, son cookie posé par Playwright. Aucun mode de connexion de test n’existe en production.
 - **GitHub Actions** sur chaque push : lint, formatage, `tsc --noEmit`, Vitest, build, puis Playwright contre ce build avec un PostgreSQL en service.
 
@@ -349,7 +353,7 @@ docker compose -f compose.prod.yaml run --rm migration npm run db:demo   # compt
 - **Semaine 3** : saisie de séance directement en local-first, et carnet.
 - **Semaine 4** : progression (pyramide, cotation max, volume).
 - **Semaines 5 et 6** : synchro complète (modifications, suppressions, refus, requalification), tests de bout en bout, compte démo.
-- **Semaine 7** : nouvelle interface (barre de navigation, accueil en tableau de bord), adresse et carte des sites, photos des lignes avec leur tracé, puis un thème sombre et une interface plus moderne, et la pluie des dernières 48 heures sur les sites.
+- **Semaine 7** : nouvelle interface (barre de navigation, accueil en tableau de bord), adresse et carte des sites, photos des lignes avec leur tracé, puis un thème sombre et une interface plus moderne, la pluie des dernières 48 heures sur les sites, et l’export et l’import du carnet en CSV.
 - **Ensuite** : captures, vidéo du parcours hors ligne (mode avion, séance, retour du réseau) et fiche sur le portfolio.
 
 Si le temps manque, on coupe dans cet ordre : la connexion GitHub, le filtre par période, le graphique de volume.
@@ -360,6 +364,7 @@ Si le temps manque, on coupe dans cet ordre : la connexion GitHub, le filtre par
 - **Sites sensibles** : certains sites ont des accès négociés ou des interdictions temporaires (nidification). Les sites sont privés et la position GPS reste facultative. Les photos perdent leurs métadonnées EXIF, position comprise, à l’envoi.
 - **Services d’OpenStreetMap** : les tuiles et Nominatim sont gratuits mais demandent un usage mesuré. Une recherche d’adresse ne part que sur demande, jamais pendant la frappe, et l’attribution reste visible sur chaque carte. Le texte cherché quitte l’app pour Nominatim, et « Y aller » ouvre Google Maps : rien ne part tant que le grimpeur ne le demande pas.
 - **Open-Meteo** : gratuit pour un usage non commercial, avec attribution (CC BY 4.0), affichée sous le graphique. C’est le serveur qui l’appelle, jamais le téléphone. Il envoie la position du site arrondie à un kilomètre environ, et garde la réponse une demi-heure : un même secteur ne coûte qu’un appel, et un échec n’est pas gardé. Si Open-Meteo ne répond pas, la page du site s’affiche sans la pluie.
+- **Fichiers CSV** : un nom de ligne qui commence par `=`, `+`, `-` ou `@` serait exécuté comme une formule par le tableur qui ouvre l’export. Ces cellules partent précédées d’une apostrophe, retirée à l’import : le fichier revient à l’identique. L’import est limité à 2 Mo et 3 000 lignes, et refusé au compte démo.
 - **Cotations subjectives** : on garde la cotation officielle et le ressenti du grimpeur, sans modifier la première.
 - **Salles** : les lignes changent tous les quelques mois, d’où `retireeLe` plutôt qu’une suppression. Certaines salles cotent par couleur : la cotation y est facultative.
 - **iPhone** : une PWA installée n’y partage pas ses cookies avec Safari et n’a pas de Background Sync. La connexion et la synchro se testent aussi sur un vrai iPhone, pas seulement sur Android.

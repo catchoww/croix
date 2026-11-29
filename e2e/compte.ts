@@ -5,6 +5,7 @@ import { prisma } from '@/lib/prisma';
 
 // Un compte réservé aux tests de bout en bout, recréé à chaque lancement
 export const emailE2e = 'e2e@croix.test';
+export const nomSiteE2e = 'Rocher d’essai';
 export const lignesE2e = [
   { nom: 'La Fissure', cotation: '6A' },
   { nom: 'Le Toit', cotation: '6B' },
@@ -32,7 +33,7 @@ export async function preparerCompte() {
     data: {
       id: randomUUID(),
       utilisateurId: utilisateur.id,
-      nom: 'Rocher d’essai',
+      nom: nomSiteE2e,
       type: 'BLOC',
       secteurs: {
         create: {
@@ -70,5 +71,37 @@ export async function seancesEnBase() {
         orderBy: { ligne: { nom: 'asc' } },
       },
     },
+  });
+}
+
+// Retire les sites et les lignes qu'un test a ajoutés, pour que les suivants retrouvent le compte
+// tel que preparerCompte l'a laissé
+export async function remettreLesLieux() {
+  const utilisateur = await utilisateurE2e();
+  await viderSeances();
+  await prisma.$transaction([
+    prisma.site.deleteMany({
+      where: { utilisateurId: utilisateur.id, nom: { not: nomSiteE2e } },
+    }),
+    prisma.ligne.deleteMany({
+      where: {
+        secteur: { site: { utilisateurId: utilisateur.id } },
+        nom: { notIn: lignesE2e.map((ligne) => ligne.nom) },
+      },
+    }),
+  ]);
+}
+
+export async function tentativesEnBase() {
+  const utilisateur = await utilisateurE2e();
+  return prisma.tentative.findMany({
+    where: { seance: { utilisateurId: utilisateur.id } },
+    select: {
+      enchainee: true,
+      style: true,
+      seance: { select: { date: true, site: { select: { nom: true } } } },
+      ligne: { select: { nom: true } },
+    },
+    orderBy: [{ seance: { date: 'asc' } }, { ligne: { nom: 'asc' } }],
   });
 }
