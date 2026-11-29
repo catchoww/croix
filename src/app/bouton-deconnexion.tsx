@@ -12,7 +12,10 @@ export function BoutonDeconnexion() {
   }
 
   return (
-    <button onClick={seDeconnecter} className="h-12 rounded-xl border-2 border-stone-800 px-4">
+    <button
+      onClick={seDeconnecter}
+      className="bouton h-11 shrink-0 rounded-xl px-3 font-normal text-gris active:bg-trait"
+    >
       Se déconnecter
     </button>
   );
