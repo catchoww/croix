@@ -249,6 +249,7 @@ cp .env.example .env   # puis donner une valeur à BETTER_AUTH_SECRET : openssl 
 docker compose up -d   # PostgreSQL sur le port 5433, Mailpit sur 1025 et 8025
 npm install
 npx prisma migrate deploy
+npm run db:demo        # facultatif : le compte démo et ses huit mois de séances
 npm run dev
 ```
 
@@ -268,10 +269,12 @@ npm start
 | `npm start`            | sert le build de production                   |
 | `npm test`             | lance les tests Vitest une fois               |
 | `npm run test:watch`   | relance les tests à chaque modification       |
+| `npm run test:e2e`     | lance les tests Playwright contre le build    |
 | `npm run lint`         | ESLint                                        |
 | `npm run format`       | formate tout le projet avec Prettier          |
 | `npm run format:check` | vérifie le formatage sans rien modifier       |
 | `npm run db:migrate`   | crée une migration après un changement Prisma |
+| `npm run db:demo`      | recrée le compte démo, aux dates du jour      |
 
 ## Tests et CI
 
@@ -280,7 +283,15 @@ npm start
   - passer hors ligne, créer une séance avec deux tentatives, revenir en ligne, vérifier que le carnet contient les deux croix et aucune en double ;
   - laisser un envoi à `/api/sync` arriver au serveur mais couper sa réponse, laisser l’app renvoyer le lot, vérifier qu’il n’y a toujours aucun doublon.
 - **Connexion dans les tests** : une session créée directement en base, son cookie posé par Playwright. Aucun mode de connexion de test n’existe en production.
-- **GitHub Actions** sur chaque push : lint, `tsc --noEmit`, Vitest, build, puis Playwright contre ce build avec un PostgreSQL en service.
+- **GitHub Actions** sur chaque push : lint, formatage, `tsc --noEmit`, Vitest, build, puis Playwright contre ce build avec un PostgreSQL en service.
+
+Les tests Playwright se lancent après un build, sur le port 3100 pour ne pas gêner `npm run dev`. Ils recréent à chaque fois le compte `e2e@croix.test` et ses données.
+
+```bash
+npx playwright install chromium   # une seule fois
+npm run build
+npm run test:e2e
+```
 
 ## Déploiement
 
@@ -290,6 +301,13 @@ Image Docker en sortie standalone de Next.js, PostgreSQL dans un second conteneu
 - La sortie standalone n’embarque pas la CLI Prisma. Un conteneur de migration, construit depuis une étape dédiée du Dockerfile, lance `prisma migrate deploy` avant le démarrage de l’app.
 - Les e-mails partent par un fournisseur SMTP transactionnel : envoyés depuis l’IP du homelab, ils finiraient en spam.
 - `pg_dump` chaque nuit, copié hors du serveur.
+
+Sur le serveur, `.env.production` reprend `.env.example` avec les valeurs de production : `POSTGRES_PASSWORD`, `DATABASE_URL` vers l’hôte `postgres`, `BETTER_AUTH_URL` à l’adresse publique en HTTPS, `SMTP_URL` du fournisseur transactionnel.
+
+```bash
+docker compose -f compose.prod.yaml up -d --build   # base, migration, puis app sur 127.0.0.1:3000
+docker compose -f compose.prod.yaml run --rm migration npm run db:demo   # compte démo, à relancer pour le rafraîchir
+```
 
 ## Ce que le projet montre
 
