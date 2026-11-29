@@ -45,11 +45,15 @@ async function ContenuSite({ params }: { params: Promise<{ id: string }> }) {
         </div>
       </header>
 
-      <FormulaireLigne
-        secteurs={site.secteurs.map(({ id, nom }) => ({ id, nom }))}
-        typeSite={site.type}
-        ouvertAuDepart={lignes.length === 0}
-      />
+      {site.secteurs.length > 0 ? (
+        <FormulaireLigne
+          secteurs={site.secteurs.map(({ id, nom }) => ({ id, nom }))}
+          typeSite={site.type}
+          ouvertAuDepart={lignes.length === 0}
+        />
+      ) : (
+        <p className="text-gris">Ajoute d’abord un secteur pour y ranger les lignes.</p>
+      )}
 
       {site.secteurs.map((secteur) => (
         <section key={secteur.id} className="flex flex-col gap-2">
@@ -68,9 +72,12 @@ async function ContenuSite({ params }: { params: Promise<{ id: string }> }) {
 
       <section className="flex flex-col gap-3">
         <h2 className="text-lg font-medium">Nouveau secteur</h2>
-        <p className="text-sm text-gris">
-          Les lignes vont dans « Général » tant que le site n’a pas d’autre secteur.
-        </p>
+        {site.secteurs.length === 1 && (
+          <p className="text-sm text-gris">
+            Les lignes vont dans « {site.secteurs[0].nom} » tant que le site n’a pas d’autre
+            secteur.
+          </p>
+        )}
         <FormulaireSecteur siteId={site.id} />
       </section>
     </>
