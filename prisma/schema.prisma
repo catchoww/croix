@@ -1,0 +1,143 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Utilisateur {
+  id            String   @id
+  name          String
+  email         String   @unique
+  emailVerified Boolean  @default(false)
+  image         String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  sites         Site[]
+  seances       Seance[]
+}
+
+enum TypeSite {
+  FALAISE
+  BLOC
+  SALLE
+}
+
+enum Visibilite {
+  PRIVE
+  PUBLIC
+}
+
+model Site {
+  id            String      @id @db.Uuid
+  utilisateurId String
+  utilisateur   Utilisateur @relation(fields: [utilisateurId], references: [id], onDelete: Cascade)
+  nom           String
+  type          TypeSite
+  lat           Float?
+  lng           Float?
+  visibilite    Visibilite  @default(PRIVE)
+  creeLe        DateTime    @default(now())
+  modifieLe     DateTime    @updatedAt
+  supprimeLe    DateTime?
+  secteurs      Secteur[]
+  seances       Seance[]
+
+  @@index([utilisateurId])
+}
+
+model Secteur {
+  id         String    @id @db.Uuid
+  siteId     String    @db.Uuid
+  site       Site      @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  nom        String
+  creeLe     DateTime  @default(now())
+  modifieLe  DateTime  @updatedAt
+  supprimeLe DateTime?
+  lignes     Ligne[]
+
+  @@index([siteId])
+}
+
+enum Discipline {
+  BLOC
+  VOIE
+}
+
+model Ligne {
+  id             String      @id @db.Uuid
+  secteurId      String      @db.Uuid
+  secteur        Secteur     @relation(fields: [secteurId], references: [id], onDelete: Cascade)
+  discipline     Discipline
+  nom            String
+  // 6B+ en bloc, 6b+ en voie ; vide pour une salle qui cote par couleur
+  cotation       String?
+  rang           Int?
+  hauteur        Int?
+  departAssis    Boolean     @default(false)
+  circuitCouleur String?
+  circuitNumero  String?
+  degaines       Int?
+  retireeLe      DateTime?
+  creeLe         DateTime    @default(now())
+  modifieLe      DateTime    @updatedAt
+  supprimeLe     DateTime?
+  tentatives     Tentative[]
+
+  @@index([secteurId])
+}
+
+model Seance {
+  id            String      @id @db.Uuid
+  utilisateurId String
+  utilisateur   Utilisateur @relation(fields: [utilisateurId], references: [id], onDelete: Cascade)
+  siteId        String      @db.Uuid
+  site          Site        @relation(fields: [siteId], references: [id])
+  date          DateTime    @db.Date
+  notes         String?
+  creeLe        DateTime    @default(now())
+  modifieLe     DateTime    @updatedAt
+  supprimeLe    DateTime?
+  tentatives    Tentative[]
+
+  @@index([utilisateurId, date])
+}
+
+enum Style {
+  A_VUE
+  FLASH
+  APRES_TRAVAIL
+}
+
+enum Mode {
+  TETE
+  MOULINETTE
+}
+
+enum Ressenti {
+  PLUS_FACILE
+  JUSTE
+  PLUS_DUR
+}
+
+model Tentative {
+  id         String    @id @db.Uuid
+  seanceId   String    @db.Uuid
+  seance     Seance    @relation(fields: [seanceId], references: [id], onDelete: Cascade)
+  ligneId    String    @db.Uuid
+  ligne      Ligne     @relation(fields: [ligneId], references: [id])
+  // essai réussi compris
+  essais     Int
+  enchainee  Boolean
+  style      Style?
+  mode       Mode?
+  ressenti   Ressenti?
+  creeLe     DateTime  @default(now())
+  modifieLe  DateTime  @updatedAt
+  supprimeLe DateTime?
+
+  @@unique([seanceId, ligneId])
+  @@index([ligneId])
+}
