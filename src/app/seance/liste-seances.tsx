@@ -17,7 +17,7 @@ import type { Synchro } from '@/hors-ligne/use-synchro';
 import { AvisLectureSeule } from '../avis-lecture-seule';
 import { BarreNavigation } from '../barre-navigation';
 import { Chevron } from '../chevron';
-import { aujourdhui, jourDe } from '../dates';
+import { aujourdhui, jourDe, moisLong } from '../dates';
 import { libellesType } from '../libelles';
 import { EtatSynchro } from './etat-synchro';
 import { allerA, sansRequete } from './navigation';
@@ -33,6 +33,16 @@ function compter(tentatives: TentativeLocale[]) {
     parSeance.set(tentative.seanceId, compte);
   }
   return parSeance;
+}
+
+// les séances arrivent de la plus récente à la plus ancienne, l'ordre se garde dans chaque mois
+function parMois(seances: SeanceLocale[]) {
+  const mois = new Map<string, SeanceLocale[]>();
+  for (const seance of seances) {
+    const cle = seance.date.slice(0, 7);
+    mois.set(cle, [...(mois.get(cle) ?? []), seance]);
+  }
+  return [...mois];
 }
 
 function contenu(compte: Compte | undefined) {
@@ -182,35 +192,43 @@ export function ListeSeances({ synchro }: { synchro: Synchro }) {
           {seances.length === 0 ? (
             <p className="text-gris">Ta première séance apparaîtra ici.</p>
           ) : (
-            <ul className="border-t border-trait">
-              {seances.map((seance) => {
-                const jour = jourDe(seance.date);
-                return (
-                  <li key={seance.id} className="border-b border-trait">
-                    <Link
-                      href={`/seance?id=${seance.id}`}
-                      prefetch={false}
-                      onClick={sansRequete}
-                      className="flex items-center gap-4 py-3 active:bg-trait"
-                    >
-                      <div className="flex size-12 shrink-0 flex-col items-center justify-center rounded-xl bg-accent-pale text-accent-fonce">
-                        <span className="font-chiffres text-2xl leading-none font-semibold">
-                          {jour.numero}
-                        </span>
-                        <span className="text-[11px] leading-tight">{jour.mois}</span>
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <p className="truncate">{nomDuSite(seance.siteId)}</p>
-                        <p className="text-sm text-gris first-letter:uppercase">
-                          {jour.semaine} · {contenu(comptes.get(seance.id))}
-                        </p>
-                      </div>
-                      <Chevron className="size-5 shrink-0 -rotate-90 text-gris" />
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
+            parMois(seances).map(([mois, duMois]) => (
+              <div key={mois} className="flex flex-col gap-2">
+                <h3 className="flex items-baseline justify-between text-sm text-gris">
+                  <span className="capitalize">{moisLong(mois)}</span>
+                  {duMois.length > 1 ? `${duMois.length} séances` : '1 séance'}
+                </h3>
+                <ul className="border-t border-trait">
+                  {duMois.map((seance) => {
+                    const jour = jourDe(seance.date);
+                    return (
+                      <li key={seance.id} className="border-b border-trait">
+                        <Link
+                          href={`/seance?id=${seance.id}`}
+                          prefetch={false}
+                          onClick={sansRequete}
+                          className="flex items-center gap-4 py-3 active:bg-trait"
+                        >
+                          <div className="flex size-12 shrink-0 flex-col items-center justify-center rounded-xl bg-accent-pale text-accent-fonce">
+                            <span className="font-chiffres text-2xl leading-none font-semibold">
+                              {jour.numero}
+                            </span>
+                            <span className="text-[11px] leading-tight">
+                              {jour.semaine.slice(0, 3)}
+                            </span>
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <p className="truncate">{nomDuSite(seance.siteId)}</p>
+                            <p className="text-sm text-gris">{contenu(comptes.get(seance.id))}</p>
+                          </div>
+                          <Chevron className="size-5 shrink-0 -rotate-90 text-gris" />
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            ))
           )}
         </section>
       </main>
