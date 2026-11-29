@@ -5,26 +5,87 @@
   --font-chiffres: var(--font-barlow-condensed);
 }
 
+/* Thème clair, « magnésie » : des blocs blancs posés sur un gris froid */
 @theme {
-  --color-craie: #fbfbfc;
-  --color-encre: #1b1f24;
-  --color-gris: #6b7280;
-  --color-trait: #e7e8eb;
-  --color-gris-clair: #b9bdc6;
+  --color-fond: #f2f3f6;
+  --color-surface: #ffffff;
+  --color-releve: #e9ebf0;
+  /* le choix actif d'un sélecteur, posé sur releve */
+  --color-pastille: #ffffff;
+  --color-encre: #14171d;
+  --color-gris: #5f6676;
+  --color-gris-clair: #b4b9c4;
+  --color-trait: #e4e6ec;
   --color-accent: #5b4bdb;
-  --color-accent-pale: #eeebfd;
+  --color-accent-presse: #4a3bc4;
+  --color-accent-pale: #ebe8fd;
   --color-accent-clair: #a69def;
-  --color-accent-fonce: #3b2fa8;
-  --color-ok: #1f8a5b;
-  --color-attente: #c27c0e;
+  --color-accent-fonce: #3d31a8;
+  /* la visionneuse de photos reste sombre dans les deux thèmes */
+  --color-noir: #0b0d11;
+  --color-ok: #1a7a50;
+  --color-attente: #9a5f06;
   --color-erreur: #b42318;
-  --color-erreur-pale: #fef3f2;
+  --color-erreur-pale: #fdeceb;
+}
+
+/* Thème sombre, la nuit au pied des blocs : du graphite bleuté, des surfaces un peu plus claires
+   à la place des ombres, un violet plus lumineux pour rester lisible */
+[data-theme='sombre'] {
+  --color-fond: #0e1117;
+  --color-surface: #171b23;
+  --color-releve: #222733;
+  --color-pastille: #3a4153;
+  --color-encre: #eef0f4;
+  --color-gris: #9aa2b2;
+  --color-gris-clair: #4b5262;
+  --color-trait: #262b36;
+  --color-accent: #6c5ef0;
+  --color-accent-presse: #5a4cdc;
+  --color-accent-pale: #231f46;
+  --color-accent-clair: #463f8f;
+  --color-accent-fonce: #b9b1ff;
+  --color-ok: #3ccf8e;
+  --color-attente: #f0b44c;
+  --color-erreur: #ff7a6e;
+  --color-erreur-pale: #3b1a18;
+  color-scheme: dark;
+}
+
+[data-theme='clair'] {
+  color-scheme: light;
 }
 
 @utility champ {
-  @apply w-full rounded-2xl border border-trait bg-white px-4 text-encre outline-none placeholder:text-gris/60 focus:border-accent focus:ring-4 focus:ring-accent/15;
+  @apply w-full rounded-2xl border border-trait bg-surface px-4 text-encre outline-none placeholder:text-gris/70 focus:border-accent focus:ring-4 focus:ring-accent/20;
 }
 
 @utility bouton {
   @apply flex items-center justify-center gap-2 font-medium outline-accent select-none focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-40;
+}
+
+/* Leaflet arrive avec ses propres couleurs : on les aligne sur le thème */
+.leaflet-container {
+  background: var(--color-releve);
+  font-family: inherit;
+}
+
+/* Les tuiles d'OpenStreetMap, un peu adoucies le jour et inversées la nuit : l'eau reste bleue,
+   les routes deviennent des traits clairs sur le graphite */
+.leaflet-tile-pane {
+  filter: saturate(0.7) contrast(0.95);
+}
+
+[data-theme='sombre'] .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) saturate(0.5) brightness(0.85) contrast(0.9);
+}
+
+.leaflet-container .leaflet-control-attribution {
+  background: color-mix(in srgb, var(--color-surface) 80%, transparent);
+  color: var(--color-gris);
+  border-top-left-radius: 0.5rem;
+}
+
+.leaflet-container .leaflet-control-attribution a {
+  color: var(--color-accent-fonce);
 }

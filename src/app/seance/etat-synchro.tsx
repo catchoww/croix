@@ -33,7 +33,7 @@ export function EtatSynchro({ synchro }: { synchro: Synchro }) {
 
   return (
     <>
-      <div className="flex items-center gap-3 rounded-2xl border border-trait bg-white py-2 pr-2 pl-4">
+      <div className="flex items-center gap-3 rounded-2xl border border-trait bg-surface py-2 pr-2 pl-4">
         <span aria-hidden="true" className={`size-2 shrink-0 rounded-full ${couleursEtat[etat]}`} />
         <p className="flex-1 text-sm">{libellesEtat[etat]}</p>
         {enAttente.length > 0 && (
@@ -89,7 +89,7 @@ function Avis({
   return (
     <li className={`flex items-center gap-3 rounded-2xl py-2 pr-2 pl-4 text-sm ${couleurs}`}>
       <p className="flex-1">{children}</p>
-      <button onClick={onOk} className="bouton h-11 shrink-0 rounded-xl bg-white/70 px-4">
+      <button onClick={onOk} className="bouton h-11 shrink-0 rounded-xl bg-surface/70 px-4">
         OK
       </button>
     </li>

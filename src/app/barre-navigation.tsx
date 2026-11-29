@@ -10,7 +10,7 @@ export function BarreNavigation({ ecran }: { ecran: Ecran }) {
   return (
     <nav
       aria-label="Navigation principale"
-      className="fixed inset-x-0 bottom-0 z-10 border-t border-trait bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur"
+      className="fixed inset-x-0 bottom-0 z-10 border-t border-trait bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur"
     >
       <ul className="mx-auto grid max-w-md grid-cols-5 px-2">
         <Onglet href="/" libelle="Accueil" Icone={IconeAccueil} actif={ecran === 'accueil'} />
@@ -21,7 +21,7 @@ export function BarreNavigation({ ecran }: { ecran: Ecran }) {
             aria-current={ecran === 'seance' ? 'page' : undefined}
             className="group -mt-4 flex flex-col items-center gap-1 rounded-2xl text-[11px] text-gris outline-accent focus-visible:outline-2 aria-[current=page]:text-accent-fonce"
           >
-            <span className="flex size-14 items-center justify-center rounded-2xl bg-accent shadow-[0_8px_20px_-8px_rgb(91_75_219/0.7)] group-active:bg-accent-fonce">
+            <span className="flex size-14 items-center justify-center rounded-2xl bg-accent shadow-[0_8px_20px_-8px_rgb(91_75_219/0.7)] group-active:bg-accent-presse">
               <svg viewBox="0 0 24 24" aria-hidden="true" className="size-6">
                 <path
                   d="m7 7 10 10M17 7 7 17"
@@ -62,7 +62,7 @@ function Onglet({
       <Link
         href={href}
         aria-current={actif ? 'page' : undefined}
-        className="flex h-16 flex-col items-center justify-center gap-1 rounded-xl text-[11px] text-gris outline-accent focus-visible:outline-2 active:bg-craie aria-[current=page]:font-medium aria-[current=page]:text-accent-fonce"
+        className="flex h-16 flex-col items-center justify-center gap-1 rounded-xl text-[11px] text-gris outline-accent focus-visible:outline-2 active:bg-releve aria-[current=page]:font-medium aria-[current=page]:text-accent-fonce"
       >
         <Icone className="size-6" />
         {libelle}

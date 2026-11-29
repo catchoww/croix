@@ -86,14 +86,14 @@ function Edition({
         <div className="flex gap-2">
           <button
             disabled={enCours}
-            className="bouton h-12 flex-1 rounded-2xl bg-accent text-white active:bg-accent-fonce"
+            className="bouton h-12 flex-1 rounded-2xl bg-accent text-white active:bg-accent-presse"
           >
             Enregistrer
           </button>
           <button
             type="button"
             onClick={onFermer}
-            className="bouton h-12 flex-1 rounded-2xl border border-trait bg-white active:bg-craie"
+            className="bouton h-12 flex-1 rounded-2xl border border-trait bg-surface active:bg-releve"
           >
             Annuler
           </button>

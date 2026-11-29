@@ -105,7 +105,7 @@ export function CarteTentative({
               aria-label="Un essai de moins"
               disabled={tentative.essais <= 1}
               onClick={() => changer({ essais: tentative.essais - 1 })}
-              className="bouton size-14 rounded-2xl border border-trait bg-white text-3xl active:bg-craie"
+              className="bouton size-14 rounded-2xl border border-trait bg-surface text-3xl active:bg-releve"
             >
               −
             </button>
@@ -122,7 +122,7 @@ export function CarteTentative({
             type="button"
             aria-pressed={tentative.enchainee}
             onClick={() => changer({ enchainee: !tentative.enchainee })}
-            className="bouton h-16 rounded-2xl border border-trait bg-white text-xl active:bg-craie aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-white"
+            className="bouton h-16 rounded-2xl border border-trait bg-surface text-xl active:bg-releve aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-white"
           >
             {tentative.enchainee && <Coche />}
             Enchaînée
@@ -161,7 +161,7 @@ export function CarteTentative({
             <div
               role="group"
               aria-labelledby={idRessenti}
-              className="flex gap-1 rounded-2xl border border-trait bg-white p-1"
+              className="flex gap-1 rounded-2xl border border-trait bg-surface p-1"
             >
               {ressentis.map((ressenti) => (
                 <button

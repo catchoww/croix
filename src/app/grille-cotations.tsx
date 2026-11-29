@@ -24,7 +24,7 @@ export function GrilleCotations({
       {echelle(discipline).map((cotation) => (
         <label
           key={cotation}
-          className="bouton h-11 rounded-xl border border-trait bg-white font-chiffres text-lg has-checked:border-accent has-checked:bg-accent has-checked:text-white has-focus-visible:outline-2"
+          className="bouton h-11 rounded-xl border border-trait bg-surface font-chiffres text-lg has-checked:border-accent has-checked:bg-accent has-checked:text-white has-focus-visible:outline-2"
         >
           <input
             type="radio"

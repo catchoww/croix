@@ -84,7 +84,7 @@ async function ContenuProgression({
     <>
       <nav
         aria-label="Discipline"
-        className="flex gap-1 rounded-2xl border border-trait bg-white p-1"
+        className="flex gap-1 rounded-2xl border border-trait bg-surface p-1"
       >
         {disciplines.map((choix) => (
           <Link

@@ -145,7 +145,7 @@ async function ContenuLigne({ params }: { params: Promise<{ id: string }> }) {
           />
           <form action={basculerRetrait} className="flex flex-col gap-2">
             <input type="hidden" name="id" value={ligne.id} />
-            <button className="bouton h-12 rounded-2xl border border-trait bg-white active:bg-craie">
+            <button className="bouton h-12 rounded-2xl border border-trait bg-surface active:bg-releve">
               {ligne.retireeLe ? 'Remettre la ligne' : 'Retirer la ligne'}
             </button>
             <p className="text-sm text-gris">

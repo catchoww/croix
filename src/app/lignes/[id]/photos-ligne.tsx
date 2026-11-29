@@ -127,7 +127,7 @@ export function PhotosLigne({ ligneId, nom, photos, lectureSeule }: Proprietes) 
         type="button"
         onClick={() => setOuverte(topo.id)}
         aria-label="Agrandir la photo"
-        className="flex justify-center overflow-hidden rounded-2xl bg-encre outline-accent focus-visible:outline-2 focus-visible:outline-offset-2"
+        className="flex justify-center overflow-hidden rounded-2xl bg-noir outline-accent focus-visible:outline-2 focus-visible:outline-offset-2"
       >
         <PhotoTracee photo={topo} nom={nom} className="max-h-[60dvh] w-auto" />
       </button>
@@ -311,7 +311,7 @@ function Visionneuse({
       ref={dialogue}
       onClose={onFermer}
       aria-label={`Photos de ${nom}`}
-      className="fixed inset-0 m-0 hidden h-dvh max-h-none w-full max-w-none flex-col bg-encre p-0 text-white backdrop:bg-encre open:flex"
+      className="fixed inset-0 m-0 hidden h-dvh max-h-none w-full max-w-none flex-col bg-noir p-0 text-white backdrop:bg-noir open:flex"
     >
       <div className="flex items-center justify-between px-2 pt-[env(safe-area-inset-top)]">
         <p className="pl-3 font-chiffres text-xl font-semibold">
@@ -373,7 +373,7 @@ function Visionneuse({
                 type="button"
                 onClick={enregistrer}
                 disabled={enCours}
-                className="bouton h-12 rounded-xl bg-accent px-5 active:bg-accent-fonce"
+                className="bouton h-12 rounded-xl bg-accent px-5 active:bg-accent-presse"
               >
                 Enregistrer
               </button>
@@ -433,7 +433,7 @@ function Visionneuse({
                 <button
                   type="button"
                   onClick={() => setTrace([])}
-                  className="bouton h-12 rounded-xl bg-accent px-5 active:bg-accent-fonce"
+                  className="bouton h-12 rounded-xl bg-accent px-5 active:bg-accent-presse"
                 >
                   {photo.trace ? 'Modifier le tracé' : 'Tracer la ligne'}
                 </button>

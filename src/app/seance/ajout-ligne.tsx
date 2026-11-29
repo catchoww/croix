@@ -69,7 +69,7 @@ export function AjoutLigne({
           setOuvert(true);
           setFocus(true);
         }}
-        className="bouton h-16 rounded-2xl bg-accent text-xl text-white active:bg-accent-fonce"
+        className="bouton h-16 rounded-2xl bg-accent text-xl text-white active:bg-accent-presse"
       >
         Ajouter une ligne
       </button>

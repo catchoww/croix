@@ -16,7 +16,7 @@ export function Segments<T extends string>({
   onChange?: (valeur: T) => void;
 }) {
   return (
-    <fieldset className="flex gap-1 rounded-2xl border border-trait bg-white p-1">
+    <fieldset className="flex gap-1 rounded-2xl border border-trait bg-surface p-1">
       <legend className="sr-only">{legende}</legend>
       {options.map((option) => (
         <label

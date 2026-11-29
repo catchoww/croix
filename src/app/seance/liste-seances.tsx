@@ -139,7 +139,7 @@ export function ListeSeances({ synchro }: { synchro: Synchro }) {
               )}
               <button
                 disabled={!siteId}
-                className="bouton h-16 rounded-2xl bg-accent text-xl text-white active:bg-accent-fonce"
+                className="bouton h-16 rounded-2xl bg-accent text-xl text-white active:bg-accent-presse"
               >
                 Commencer
               </button>
@@ -159,7 +159,7 @@ export function ListeSeances({ synchro }: { synchro: Synchro }) {
               <div
                 role="group"
                 aria-label="Type de site"
-                className="grid grid-cols-3 gap-1 rounded-2xl border border-trait bg-white p-1"
+                className="grid grid-cols-3 gap-1 rounded-2xl border border-trait bg-surface p-1"
               >
                 {typesSite.map((type) => (
                   <button
@@ -173,7 +173,7 @@ export function ListeSeances({ synchro }: { synchro: Synchro }) {
                   </button>
                 ))}
               </div>
-              <button className="bouton h-14 rounded-2xl border border-trait bg-white text-lg active:bg-craie">
+              <button className="bouton h-14 rounded-2xl border border-trait bg-surface text-lg active:bg-releve">
                 Ajouter le site
               </button>
             </form>

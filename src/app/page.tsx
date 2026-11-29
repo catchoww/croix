@@ -119,7 +119,7 @@ function PremiersPas({ sites, seances }: { sites: number; seances: number }) {
               {index === suivante && etape.lien && (
                 <Link
                   href={etape.lien.href}
-                  className="mt-2 bouton h-12 rounded-xl bg-accent px-5 text-white active:bg-accent-fonce"
+                  className="mt-2 bouton h-12 rounded-xl bg-accent px-5 text-white active:bg-accent-presse"
                 >
                   {etape.lien.libelle}
                 </Link>
@@ -168,7 +168,7 @@ function DerniereSeance({ seance }: { seance: NonNullable<Accueil['derniereSeanc
       </h2>
       <Link
         href={`/seance?id=${seance.id}`}
-        className="flex items-center gap-4 rounded-2xl border border-trait bg-white p-3 active:bg-craie"
+        className="flex items-center gap-4 rounded-2xl border border-trait bg-surface p-3 active:bg-releve"
       >
         <span className="flex size-12 shrink-0 flex-col items-center justify-center rounded-xl bg-accent-pale text-accent-fonce">
           <span className="font-chiffres text-2xl leading-none font-semibold">{jour.numero}</span>

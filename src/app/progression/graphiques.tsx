@@ -36,7 +36,7 @@ const couleurs = {
   grisClair: 'var(--color-gris-clair)',
   trait: 'var(--color-trait)',
   texte: 'var(--color-gris)',
-  fond: 'var(--color-craie)',
+  fond: 'var(--color-surface)',
 };
 
 const graduation = { fontSize: 12, fill: couleurs.texte };
@@ -183,7 +183,7 @@ function InfoVolume({ active, payload }: TooltipContentProps) {
 
 function Bulle({ titre, children }: { titre: string; children: ReactNode }) {
   return (
-    <div className="rounded-xl border border-trait bg-white px-3 py-2 shadow-sm">
+    <div className="rounded-xl border border-trait bg-surface px-3 py-2 shadow-sm">
       <p className="text-xs text-gris first-letter:uppercase">{titre}</p>
       {children}
     </div>
