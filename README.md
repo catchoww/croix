@@ -37,7 +37,7 @@ Lieux : un site (falaise, site de bloc ou salle) contient des secteurs, qui cont
 
 ### Version 1
 
-**Comptes** : connexion avec Auth.js, par code à usage unique envoyé par e-mail ou par GitHub. Le code se saisit dans l’app : sur iPhone, un lien magique s’ouvrirait dans Safari, qui ne partage pas ses cookies avec l’app installée. Les sessions durent 90 jours, on ne se reconnecte pas au pied d’un bloc. Chaque grimpeur ne voit que ses données.
+**Comptes** : connexion avec Better Auth, par code à usage unique envoyé par e-mail ou par GitHub. Le code se saisit dans l’app : sur iPhone, un lien magique s’ouvrirait dans Safari, qui ne partage pas ses cookies avec l’app installée. Les sessions durent 90 jours, on ne se reconnecte pas au pied d’un bloc. Chaque grimpeur ne voit que ses données.
 
 **Compte démo** : en lecture seule, avec des données réalistes, pour voir le carnet et la progression sans créer de compte.
 
@@ -220,13 +220,46 @@ Lecture en Server Components, écriture en Server Actions validées par Zod. `/s
 
 - Next.js (App Router), TypeScript strict
 - PostgreSQL et Prisma
-- Auth.js : code à usage unique par e-mail, GitHub
+- Better Auth : code à usage unique par e-mail, GitHub
 - Zod pour la validation, partagée entre formulaires, synchro et serveur
 - Tailwind CSS
 - Serwist (service worker) et idb pour IndexedDB
 - Recharts pour les graphiques
 - Vitest et Playwright
 - Docker, GitHub Actions
+
+## Lancer le projet
+
+Il faut Node 24 et Docker.
+
+```bash
+cp .env.example .env   # puis donner une valeur à BETTER_AUTH_SECRET : openssl rand -hex 32
+docker compose up -d   # PostgreSQL sur le port 5433, Mailpit sur 1025 et 8025
+npm install
+npx prisma migrate deploy
+npm run dev
+```
+
+L’app tourne sur http://localhost:3000. Les codes de connexion arrivent dans Mailpit, sur http://localhost:8025.
+
+Le service worker est désactivé en dev. Pour essayer le hors ligne, il faut un build de production :
+
+```bash
+npm run build
+npm start
+```
+
+| Commande               | Rôle                                          |
+| ---------------------- | --------------------------------------------- |
+| `npm run dev`          | serveur de développement                      |
+| `npm run build`        | build de production, service worker compris   |
+| `npm start`            | sert le build de production                   |
+| `npm test`             | lance les tests Vitest une fois               |
+| `npm run test:watch`   | relance les tests à chaque modification       |
+| `npm run lint`         | ESLint                                        |
+| `npm run format`       | formate tout le projet avec Prettier          |
+| `npm run format:check` | vérifie le formatage sans rien modifier       |
+| `npm run db:migrate`   | crée une migration après un changement Prisma |
 
 ## Tests et CI
 
@@ -256,7 +289,7 @@ Image Docker en sortie standalone de Next.js, PostgreSQL dans un second conteneu
 
 ## Jalons indicatifs
 
-- **Semaine 1** : homelab en HTTPS, connexion testée dans l’app installée sur le téléphone, et un prototype hors ligne : une page en cache, une écriture dans IndexedDB, un envoi à `/api/sync`. C’est aussi le moment de vérifier Serwist avec Turbopack (sinon `next build --webpack`) et de comparer Auth.js avec Better Auth, dont l’équipe maintient Auth.js depuis 2025.
+- **Semaine 1** : homelab en HTTPS, connexion testée dans l’app installée sur le téléphone, et un prototype hors ligne : une page en cache, une écriture dans IndexedDB, un envoi à `/api/sync`. Serwist tourne avec Turbopack grâce à `@serwist/turbopack`. La connexion passe par Better Auth plutôt qu’Auth.js : son équipe maintient Auth.js depuis 2025, et son plugin de code par e-mail évite le lien magique qui s’ouvre hors de l’app sur iPhone.
 - **Semaine 2** : modèle Prisma, sites, secteurs et lignes.
 - **Semaine 3** : saisie de séance directement en local-first, et carnet.
 - **Semaine 4** : progression (pyramide, cotation max, volume).
@@ -272,3 +305,13 @@ Si le temps manque, on coupe dans cet ordre : la connexion GitHub, le filtre par
 - **Cotations subjectives** : on garde la cotation officielle et le ressenti du grimpeur, sans modifier la première.
 - **Salles** : les lignes changent tous les quelques mois, d’où `retireeLe` plutôt qu’une suppression. Certaines salles cotent par couleur : la cotation y est facultative.
 - **iPhone** : une PWA installée n’y partage pas ses cookies avec Safari et n’a pas de Background Sync. La connexion et la synchro se testent aussi sur un vrai iPhone, pas seulement sur Android.
+
+## Contribuer
+
+On ne commite pas directement sur `main` : chaque changement part d’une branche, puis il est fusionné.
+
+Les branches prennent le type du commit en préfixe : `feat/offline-session`, `fix/sync-order`, `docs/readme-setup`, `chore/docker-compose`. Les messages de commit suivent la spécification [Conventional Commits](https://www.conventionalcommits.org/fr/v1.0.0/) et sont écrits en anglais.
+
+Un commit porte un seul changement : une dépendance, une configuration, un modèle, une fonctionnalité ou une suite de tests. Pas deux.
+
+À chaque commit, Husky lance lint-staged sur les fichiers indexés (ESLint et Prettier, qui trie aussi les classes Tailwind), et commitlint refuse un message hors convention.
