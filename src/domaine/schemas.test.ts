@@ -1,0 +1,109 @@
+import { describe, expect, it } from 'vitest';
+import { ligneSchema, tentativeSchema } from './schemas';
+
+const ids = {
+  id: '0b9f6f2e-3c1d-4a5e-9f7b-2d8c6a4e1f30',
+  secteurId: '5a7c2e91-8b3d-4f6a-a1c4-7e9d2b5f8a60',
+  seanceId: '9c4e7a12-6d8f-4b3a-b5e1-3f7a9c2d6e80',
+  ligneId: '2e8a5c74-1f9b-4d6e-8c3a-6b4f1e7d9a20',
+};
+
+describe('ligneSchema', () => {
+  const bloc = { id: ids.id, secteurId: ids.secteurId, nom: 'La Marie-Rose', discipline: 'BLOC' };
+  const voie = { id: ids.id, secteurId: ids.secteurId, nom: 'Le Pilier', discipline: 'VOIE' };
+
+  it('accepte une cotation de l’échelle de la discipline', () => {
+    expect(ligneSchema('BLOC').safeParse({ ...bloc, cotation: '6A+' }).success).toBe(true);
+    expect(ligneSchema('FALAISE').safeParse({ ...voie, cotation: '6a+' }).success).toBe(true);
+  });
+
+  it('refuse une cotation de l’autre échelle', () => {
+    expect(ligneSchema('BLOC').safeParse({ ...bloc, cotation: '6a+' }).success).toBe(false);
+    expect(ligneSchema('FALAISE').safeParse({ ...voie, cotation: '6A+' }).success).toBe(false);
+  });
+
+  it('exige une cotation hors salle', () => {
+    expect(ligneSchema('BLOC').safeParse({ ...bloc, cotation: null }).success).toBe(false);
+  });
+
+  it('accepte une ligne de salle sans cotation', () => {
+    expect(ligneSchema('SALLE').safeParse({ ...bloc, cotation: null }).success).toBe(true);
+  });
+
+  it('ignore les champs de bloc sur une voie', () => {
+    const ligne = ligneSchema('FALAISE').parse({ ...voie, cotation: '7a', departAssis: true });
+    expect(ligne).not.toHaveProperty('departAssis');
+  });
+});
+
+describe('tentativeSchema', () => {
+  const base = {
+    id: ids.id,
+    seanceId: ids.seanceId,
+    ligneId: ids.ligneId,
+    essais: 1,
+    enchainee: true,
+    style: 'FLASH',
+    mode: null,
+    ressenti: null,
+  };
+
+  const erreurs = (resultat: ReturnType<ReturnType<typeof tentativeSchema>['safeParse']>) =>
+    resultat.success ? [] : resultat.error.issues.map((issue) => issue.message);
+
+  it('accepte un flash en bloc', () => {
+    expect(tentativeSchema('BLOC').safeParse(base).success).toBe(true);
+  });
+
+  it('refuse à vue en bloc', () => {
+    expect(erreurs(tentativeSchema('BLOC').safeParse({ ...base, style: 'A_VUE' }))).toEqual([
+      'À vue n’existe qu’en voie',
+    ]);
+  });
+
+  it('accepte à vue en voie', () => {
+    const tentative = { ...base, style: 'A_VUE', mode: 'TETE' };
+    expect(tentativeSchema('VOIE').safeParse(tentative).success).toBe(true);
+  });
+
+  it('exige le mode en voie', () => {
+    expect(erreurs(tentativeSchema('VOIE').safeParse(base))).toEqual([
+      'Choisis tête ou moulinette',
+    ]);
+  });
+
+  it('refuse un mode en bloc', () => {
+    expect(erreurs(tentativeSchema('BLOC').safeParse({ ...base, mode: 'TETE' }))).toEqual([
+      'Pas de mode en bloc',
+    ]);
+  });
+
+  it('impose après travail quand il a fallu plusieurs essais', () => {
+    expect(erreurs(tentativeSchema('BLOC').safeParse({ ...base, essais: 3 }))).toEqual([
+      'Plusieurs essais pour réussir, c’est après travail',
+    ]);
+    expect(
+      tentativeSchema('BLOC').safeParse({ ...base, essais: 3, style: 'APRES_TRAVAIL' }).success,
+    ).toBe(true);
+  });
+
+  it('exige un style pour une croix', () => {
+    expect(erreurs(tentativeSchema('BLOC').safeParse({ ...base, style: null }))).toEqual([
+      'Choisis le style de la croix',
+    ]);
+  });
+
+  it('refuse un style sans enchaînement', () => {
+    expect(erreurs(tentativeSchema('BLOC').safeParse({ ...base, enchainee: false }))).toEqual([
+      'Une ligne pas enchaînée n’a pas de style',
+    ]);
+    expect(
+      tentativeSchema('BLOC').safeParse({ ...base, enchainee: false, essais: 4, style: null })
+        .success,
+    ).toBe(true);
+  });
+
+  it('refuse zéro essai', () => {
+    expect(tentativeSchema('BLOC').safeParse({ ...base, essais: 0 }).success).toBe(false);
+  });
+});
