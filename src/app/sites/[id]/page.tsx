@@ -16,6 +16,7 @@ import { TuileCotation } from '../../tuile-cotation';
 import { renommerSecteur, renommerSite, supprimerSecteur, supprimerSite } from '../actions';
 import { FormulaireLigne } from './formulaire-ligne';
 import { FormulaireSecteur } from './formulaire-secteur';
+import { LieuDuSite } from './lieu-du-site';
 import { NomModifiable } from './nom-modifiable';
 
 export const metadata: Metadata = { title: 'Site · Croix' };
@@ -74,6 +75,11 @@ async function ContenuSite({ params }: { params: Promise<{ id: string }> }) {
           {plusieursSecteurs && <Chiffre valeur={site.secteurs.length} libelle="secteurs" />}
         </div>
       </header>
+
+      <LieuDuSite
+        site={{ id: site.id, nom: site.nom, adresse: site.adresse, lat: site.lat, lng: site.lng }}
+        lectureSeule={lectureSeule}
+      />
 
       {lectureSeule ? null : site.secteurs.length > 0 ? (
         <FormulaireLigne
