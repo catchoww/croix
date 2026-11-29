@@ -139,6 +139,7 @@ async function ContenuLigne({ params }: { params: Promise<{ id: string }> }) {
               circuitCouleur: ligne.circuitCouleur,
               circuitNumero: ligne.circuitNumero,
               degaines: ligne.degaines,
+              longueurs: ligne.longueurs,
             }}
             secteurs={secteur.site.secteurs}
             cotationRequise={secteur.site.type !== 'SALLE'}

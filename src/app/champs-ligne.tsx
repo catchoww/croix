@@ -1,5 +1,6 @@
 import type { Discipline } from '@/domaine/cotations';
 import { Chevron } from './chevron';
+import { ChoixLongueurs } from './choix-longueurs';
 import { GrilleCotations } from './grille-cotations';
 
 export type ValeursLigne = {
@@ -11,6 +12,7 @@ export type ValeursLigne = {
   circuitCouleur: string | null;
   circuitNumero: string | null;
   degaines: number | null;
+  longueurs: string[];
 };
 
 // React vide le formulaire après l'envoi : en cas d'erreur, la saisie revient pour être corrigée
@@ -29,6 +31,7 @@ export function valeursSaisies(formData: FormData): ValeursLigne {
     circuitCouleur: texte('circuitCouleur'),
     circuitNumero: texte('circuitNumero'),
     degaines: nombre('degaines'),
+    longueurs: formData.getAll('longueurs').map(String).filter(Boolean),
   };
 }
 
@@ -84,13 +87,20 @@ export function ChampsLigne({
         <input type="hidden" name="secteurId" value={valeurs?.secteurId ?? secteurs[0].id} />
       )}
 
-      <GrilleCotations
-        key={discipline}
-        nom="cotation"
-        discipline={discipline}
-        requise={cotationRequise}
-        defaut={valeurs?.cotation}
-      />
+      {discipline === 'BLOC' ? (
+        <GrilleCotations
+          nom="cotation"
+          discipline="BLOC"
+          requise={cotationRequise}
+          defaut={valeurs?.cotation}
+        />
+      ) : (
+        <ChoixLongueurs
+          cotation={valeurs?.cotation}
+          longueurs={valeurs?.longueurs}
+          requise={cotationRequise}
+        />
+      )}
 
       <details open={detailsRemplis} className="group rounded-3xl bg-surface">
         <summary className="flex h-12 cursor-pointer list-none items-center justify-between px-4 text-gris [&::-webkit-details-marker]:hidden">
