@@ -12,6 +12,13 @@ export function chronologique(a: Moment, b: Moment) {
   );
 }
 
+// Ce qui précède une séance sur une ligne : s'il y en a, à vue et flash ne sont plus possibles
+export function tentativesAvant<T extends Moment>(tentativesDeLaLigne: T[], seance: Moment): T[] {
+  return tentativesDeLaLigne
+    .filter((tentative) => chronologique(tentative, seance) < 0)
+    .sort(chronologique);
+}
+
 export type TentativeDatee = Moment & {
   id: string;
   style: Style | null;

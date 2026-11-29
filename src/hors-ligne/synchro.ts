@@ -1,21 +1,35 @@
-import { VERSION_SYNCHRO, type Resultat } from '@/domaine/synchro';
-import { appliquerResultats, enregistrerDonnees, lireFile } from './base';
+import { TAILLE_MAX_LOT, VERSION_SYNCHRO, type Resultat } from '@/domaine/synchro';
+import { appliquerResultats, enregistrerDonnees, estEnAttente, lireFile } from './base';
 
 export type EtatSynchro = 'a-jour' | 'hors-ligne' | 'connexion-requise' | 'erreur';
 
 let enCours: Promise<EtatSynchro> | null = null;
+let suivant: Promise<EtatSynchro> | null = null;
 
-// online, visibilitychange et une écriture peuvent tomber en même temps : un seul envoi à la fois
-export function synchroniser() {
-  enCours ??= envoyerPuisRecevoir().finally(() => {
-    enCours = null;
+// online, visibilitychange et les écritures peuvent tomber en même temps : un seul envoi à la fois.
+// Ce qui est noté pendant un envoi part juste après, en un seul envoi de plus.
+export function synchroniser(): Promise<EtatSynchro> {
+  if (!enCours) {
+    enCours = envoyerPuisRecevoir()
+      .catch((): EtatSynchro => 'erreur')
+      .finally(() => {
+        enCours = null;
+      });
+    return enCours;
+  }
+  suivant ??= enCours.then(() => {
+    suivant = null;
+    return synchroniser();
   });
-  return enCours;
+  return suivant;
 }
 
 async function envoyerPuisRecevoir(): Promise<EtatSynchro> {
-  const operations = (await lireFile()).filter((operation) => !operation.refusee);
-  if (operations.length > 0) {
+  // une longue journée hors ligne peut dépasser la taille d'un lot : elle part en plusieurs fois
+  for (;;) {
+    const operations = (await lireFile()).filter(estEnAttente).slice(0, TAILLE_MAX_LOT);
+    if (operations.length === 0) break;
+
     const reponse = await appeler({
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -33,7 +47,9 @@ async function envoyerPuisRecevoir(): Promise<EtatSynchro> {
     if (typeof reponse === 'string') return reponse;
 
     const resultats: Resultat[] = await reponse.json();
+    if (resultats.length !== operations.length) return 'erreur';
     await appliquerResultats(operations, resultats);
+    if (operations.length < TAILLE_MAX_LOT) break;
   }
 
   const reponse = await appeler({ cache: 'no-store' });

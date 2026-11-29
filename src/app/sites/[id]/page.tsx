@@ -4,8 +4,10 @@ import { Suspense } from 'react';
 import { z } from 'zod';
 import { siteDe } from '@/serveur/lieux';
 import { utilisateurConnecte } from '@/serveur/session';
+import { Chiffre } from '../../chiffre';
 import { libellesDiscipline, libellesType } from '../../libelles';
 import { Retour } from '../../retour';
+import { TuileCotation } from '../../tuile-cotation';
 import { FormulaireLigne } from './formulaire-ligne';
 import { FormulaireSecteur } from './formulaire-secteur';
 
@@ -84,17 +86,6 @@ async function ContenuSite({ params }: { params: Promise<{ id: string }> }) {
   );
 }
 
-function Chiffre({ valeur, libelle }: { valeur: number; libelle: string }) {
-  return (
-    <p className="text-sm text-gris">
-      <span className="block font-chiffres text-3xl leading-none font-semibold text-encre">
-        {valeur}
-      </span>
-      {libelle}
-    </p>
-  );
-}
-
 function LigneDuSite({ ligne, salle }: { ligne: Ligne; salle: boolean }) {
   const details = [
     salle && libellesDiscipline[ligne.discipline],
@@ -106,18 +97,7 @@ function LigneDuSite({ ligne, salle }: { ligne: Ligne; salle: boolean }) {
 
   return (
     <li className="flex items-center gap-4 border-b border-trait py-3">
-      {ligne.cotation ? (
-        <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-accent-pale font-chiffres text-xl font-semibold text-accent-fonce">
-          {ligne.cotation}
-        </span>
-      ) : (
-        <span
-          aria-label="Sans cotation"
-          className="flex size-12 shrink-0 items-center justify-center rounded-xl border border-dashed border-trait text-gris"
-        >
-          –
-        </span>
-      )}
+      <TuileCotation cotation={ligne.cotation} />
       <div className="min-w-0">
         <p className="truncate">{ligne.nom}</p>
         {details.length > 0 && (
