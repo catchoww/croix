@@ -13,6 +13,25 @@ export type ValeursLigne = {
   degaines: number | null;
 };
 
+// React vide le formulaire après l'envoi : en cas d'erreur, la saisie revient pour être corrigée
+export function valeursSaisies(formData: FormData): ValeursLigne {
+  const texte = (nom: string) => formData.get(nom)?.toString() || null;
+  const nombre = (nom: string) => {
+    const valeur = texte(nom);
+    return valeur ? Number(valeur) : null;
+  };
+  return {
+    nom: texte('nom') ?? '',
+    secteurId: texte('secteurId') ?? '',
+    cotation: texte('cotation'),
+    hauteur: nombre('hauteur'),
+    departAssis: formData.get('departAssis') === 'on',
+    circuitCouleur: texte('circuitCouleur'),
+    circuitNumero: texte('circuitNumero'),
+    degaines: nombre('degaines'),
+  };
+}
+
 // Les champs d'une ligne, vides pour l'ajout ou remplis pour la modification
 export function ChampsLigne({
   discipline,

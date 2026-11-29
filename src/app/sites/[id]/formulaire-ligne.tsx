@@ -3,15 +3,17 @@
 import { useActionState, useState } from 'react';
 import type { Discipline } from '@/domaine/cotations';
 import type { TypeSite } from '@/domaine/schemas';
-import { ChampsLigne } from '../../champs-ligne';
+import { ChampsLigne, valeursSaisies, type ValeursLigne } from '../../champs-ligne';
 import { libellesDiscipline } from '../../libelles';
 import { Segments } from '../../segments';
-import { ajouterLigne } from '../actions';
+import { ajouterLigne, type EtatFormulaire } from '../actions';
 
 const disciplines = (['BLOC', 'VOIE'] as const).map((discipline) => ({
   valeur: discipline,
   libelle: libellesDiscipline[discipline],
 }));
+
+type Etat = EtatFormulaire & { saisie?: ValeursLigne };
 
 export function FormulaireLigne({
   secteurs,
@@ -23,7 +25,13 @@ export function FormulaireLigne({
   ouvertAuDepart: boolean;
 }) {
   const [ouvert, setOuvert] = useState(ouvertAuDepart);
-  const [etat, envoyer, enCours] = useActionState(ajouterLigne, {});
+  const [etat, envoyer, enCours] = useActionState(
+    async (precedent: Etat, formData: FormData): Promise<Etat> => {
+      const suivant = await ajouterLigne(precedent, formData);
+      return suivant.erreur ? { ...suivant, saisie: valeursSaisies(formData) } : suivant;
+    },
+    {},
+  );
   const [discipline, setDiscipline] = useState<Discipline>(
     typeSite === 'FALAISE' ? 'VOIE' : 'BLOC',
   );
@@ -53,6 +61,7 @@ export function FormulaireLigne({
         discipline={discipline}
         secteurs={secteurs}
         cotationRequise={!cotationFacultative}
+        valeurs={etat.saisie}
       />
 
       {etat.erreur && (
