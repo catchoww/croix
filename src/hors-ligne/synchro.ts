@@ -4,13 +4,24 @@ import { appliquerResultats, enregistrerDonnees, estEnAttente, lireFile } from '
 export type EtatSynchro = 'a-jour' | 'hors-ligne' | 'connexion-requise' | 'erreur';
 
 let enCours: Promise<EtatSynchro> | null = null;
+let suivant: Promise<EtatSynchro> | null = null;
 
-// online, visibilitychange et une écriture peuvent tomber en même temps : un seul envoi à la fois
-export function synchroniser() {
-  enCours ??= envoyerPuisRecevoir().finally(() => {
-    enCours = null;
+// online, visibilitychange et les écritures peuvent tomber en même temps : un seul envoi à la fois.
+// Ce qui est noté pendant un envoi part juste après, en un seul envoi de plus.
+export function synchroniser(): Promise<EtatSynchro> {
+  if (!enCours) {
+    enCours = envoyerPuisRecevoir()
+      .catch((): EtatSynchro => 'erreur')
+      .finally(() => {
+        enCours = null;
+      });
+    return enCours;
+  }
+  suivant ??= enCours.then(() => {
+    suivant = null;
+    return synchroniser();
   });
-  return enCours;
+  return suivant;
 }
 
 async function envoyerPuisRecevoir(): Promise<EtatSynchro> {
