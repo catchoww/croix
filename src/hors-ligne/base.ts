@@ -7,15 +7,18 @@ import {
   type siteSchema,
 } from '@/domaine/schemas';
 import type { Operation } from '@/domaine/synchro';
+import type { Donnees } from '@/serveur/synchro';
 
 export type SiteLocal = z.infer<typeof siteSchema>;
 export type SecteurLocal = z.infer<typeof secteurSchema>;
+export type LigneLocale = Donnees['lignes'][number];
 export type SeanceLocale = z.infer<typeof seanceSchema>;
 export type OperationEnAttente = Operation & { numero: number; refusee?: string };
 
 interface BaseCroix extends DBSchema {
   sites: { key: string; value: SiteLocal };
   secteurs: { key: string; value: SecteurLocal; indexes: { parSite: string } };
+  lignes: { key: string; value: LigneLocale; indexes: { parSecteur: string } };
   seances: { key: string; value: SeanceLocale; indexes: { parDate: string } };
   file: { key: number; value: Omit<OperationEnAttente, 'numero'> & { numero?: number } };
 }
@@ -32,6 +35,7 @@ function ouvrir() {
       }
       if (version < 2) {
         db.createObjectStore('secteurs', { keyPath: 'id' }).createIndex('parSite', 'siteId');
+        db.createObjectStore('lignes', { keyPath: 'id' }).createIndex('parSecteur', 'secteurId');
       }
     },
   });
@@ -83,6 +87,17 @@ export async function listerSites() {
 
 export async function listerSeances() {
   return (await (await ouvrir()).getAllFromIndex('seances', 'parDate')).reverse();
+}
+
+// ce qui attend dans la file n'est pas encore sur le serveur : put ne l'écrase pas
+export async function enregistrerDonnees(donnees: Donnees) {
+  const db = await ouvrir();
+  const tx = db.transaction(['sites', 'secteurs', 'lignes', 'seances'], 'readwrite');
+  donnees.sites.forEach((site) => tx.objectStore('sites').put(site));
+  donnees.secteurs.forEach((secteur) => tx.objectStore('secteurs').put(secteur));
+  donnees.lignes.forEach((ligne) => tx.objectStore('lignes').put(ligne));
+  donnees.seances.forEach((seance) => tx.objectStore('seances').put(seance));
+  await tx.done;
 }
 
 export async function lireFile() {
