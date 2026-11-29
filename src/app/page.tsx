@@ -14,8 +14,14 @@ export default function Accueil() {
       </h1>
       <p className="text-gris">Ton carnet de bloc et de voie.</p>
       <Link
+        href="/sites"
+        className="mt-auto bouton h-14 rounded-2xl border border-trait bg-white text-lg active:bg-craie"
+      >
+        Sites
+      </Link>
+      <Link
         href="/seance"
-        className="mt-auto bouton h-16 rounded-2xl bg-accent text-xl text-white active:bg-accent-fonce"
+        className="bouton h-16 rounded-2xl bg-accent text-xl text-white active:bg-accent-fonce"
       >
         Nouvelle séance
       </Link>
