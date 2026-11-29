@@ -66,7 +66,7 @@ function Chevron({ className }: { className: string }) {
 }
 
 export function SeanceHorsLigne() {
-  const { etat, enAttente, refusees, synchroniser } = useSynchro();
+  const { etat, versionDonnees, enAttente, refusees, synchroniser } = useSynchro();
   const [sites, setSites] = useState<SiteLocal[]>([]);
   const [seances, setSeances] = useState<SeanceLocale[]>([]);
   const [siteChoisi, setSiteChoisi] = useState('');
@@ -89,7 +89,7 @@ export function SeanceHorsLigne() {
     return () => {
       affichee = false;
     };
-  }, []);
+  }, [versionDonnees]);
 
   const siteId = siteChoisi || sites[0]?.id || '';
 
