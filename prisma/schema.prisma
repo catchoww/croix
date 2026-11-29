@@ -41,6 +41,8 @@ model Site {
   utilisateur   Utilisateur @relation(fields: [utilisateurId], references: [id], onDelete: Cascade)
   nom           String
   type          TypeSite
+  // telle que la donne la recherche ou que l'a tapée le grimpeur ; la carte se sert de lat et lng
+  adresse       String?
   lat           Float?
   lng           Float?
   visibilite    Visibilite  @default(PRIVE)

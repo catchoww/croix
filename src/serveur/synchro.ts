@@ -246,7 +246,13 @@ async function modifierSite(
 
   await prisma.site.update({
     where: { id },
-    data: { nom: donnees.nom, lat: donnees.lat, lng: donnees.lng, modifieLe: new Date(modifieLe) },
+    data: {
+      nom: donnees.nom,
+      adresse: donnees.adresse,
+      lat: donnees.lat,
+      lng: donnees.lng,
+      modifieLe: new Date(modifieLe),
+    },
   });
   return ok(id);
 }

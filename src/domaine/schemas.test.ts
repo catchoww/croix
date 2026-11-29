@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ligneSchema, tentativeSchema } from './schemas';
+import { ligneSchema, siteSchema, tentativeSchema } from './schemas';
 
 const ids = {
   id: '0b9f6f2e-3c1d-4a5e-9f7b-2d8c6a4e1f30',
@@ -7,6 +7,33 @@ const ids = {
   seanceId: '9c4e7a12-6d8f-4b3a-b5e1-3f7a9c2d6e80',
   ligneId: '2e8a5c74-1f9b-4d6e-8c3a-6b4f1e7d9a20',
 };
+
+describe('siteSchema', () => {
+  const site = { id: ids.id, nom: 'Bas Cuvier', type: 'BLOC' };
+
+  it('accepte un site sans adresse ni position', () => {
+    expect(siteSchema.safeParse(site).success).toBe(true);
+  });
+
+  it('accepte une adresse et sa position', () => {
+    const resultat = siteSchema.safeParse({
+      ...site,
+      adresse: '  Route du Bas Cuvier, Fontainebleau ',
+      lat: 48.4466,
+      lng: 2.6378,
+    });
+    expect(resultat.data?.adresse).toBe('Route du Bas Cuvier, Fontainebleau');
+  });
+
+  it('refuse une latitude sans longitude', () => {
+    const resultat = siteSchema.safeParse({ ...site, lat: 48.4466 });
+    expect(resultat.error?.issues[0].message).toBe('Position incomplète');
+  });
+
+  it('refuse une position hors de la Terre', () => {
+    expect(siteSchema.safeParse({ ...site, lat: 91, lng: 2 }).success).toBe(false);
+  });
+});
 
 describe('ligneSchema', () => {
   const bloc = { id: ids.id, secteurId: ids.secteurId, nom: 'La Marie-Rose', discipline: 'BLOC' };

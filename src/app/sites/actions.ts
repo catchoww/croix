@@ -60,10 +60,47 @@ export async function renommerSite(
     id &&
     (await prisma.site.findFirst({
       where: { id, utilisateurId: utilisateur.id, supprimeLe: null },
-      select: { id: true, type: true, lat: true, lng: true },
+      select: { id: true, type: true, adresse: true, lat: true, lng: true },
     }));
   if (!existant) return { erreur: 'Site introuvable' };
   const site = siteSchema.safeParse({ ...existant, nom: formData.get('nom') });
+  if (!site.success) return { erreur: site.error.issues[0].message };
+
+  const erreur = echec(
+    await traiter(utilisateur.id, {
+      type: 'site',
+      action: 'modifier',
+      id: existant.id,
+      donnees: site.data,
+      modifieLe: maintenant(),
+    }),
+  );
+  if (erreur) return { erreur };
+  refresh();
+  return { enregistre: true };
+}
+
+// Sans adresse ni position, le formulaire retire le lieu du site
+export async function placerSite(
+  _etat: EtatFormulaire,
+  formData: FormData,
+): Promise<EtatFormulaire> {
+  const utilisateur = await utilisateurQuiEcrit();
+  if (!utilisateur) return { erreur: refusLectureSeule };
+  const id = idDe(formData);
+  const existant =
+    id &&
+    (await prisma.site.findFirst({
+      where: { id, utilisateurId: utilisateur.id, supprimeLe: null },
+      select: { id: true, nom: true, type: true },
+    }));
+  if (!existant) return { erreur: 'Site introuvable' };
+  const site = siteSchema.safeParse({
+    ...existant,
+    adresse: texte(formData.get('adresse')),
+    lat: nombre(formData.get('lat')),
+    lng: nombre(formData.get('lng')),
+  });
   if (!site.success) return { erreur: site.error.issues[0].message };
 
   const erreur = echec(

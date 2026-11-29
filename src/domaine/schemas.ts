@@ -13,13 +13,17 @@ export type Style = (typeof styles)[number];
 export type Mode = (typeof modes)[number];
 export type Ressenti = (typeof ressentis)[number];
 
-export const siteSchema = z.object({
-  id: z.uuid(),
-  nom: z.string().trim().min(1, 'Donne un nom au site').max(100),
-  type: z.enum(typesSite),
-  lat: z.number().min(-90).max(90).nullish(),
-  lng: z.number().min(-180).max(180).nullish(),
-});
+export const siteSchema = z
+  .object({
+    id: z.uuid(),
+    nom: z.string().trim().min(1, 'Donne un nom au site').max(100),
+    type: z.enum(typesSite),
+    adresse: z.string().trim().max(300, 'Adresse trop longue').nullish(),
+    lat: z.number().min(-90).max(90).nullish(),
+    lng: z.number().min(-180).max(180).nullish(),
+  })
+  // un point sur la carte, ou rien : jamais une latitude seule
+  .refine((site) => (site.lat == null) === (site.lng == null), 'Position incomplète');
 
 export const secteurSchema = z.object({
   id: z.uuid(),

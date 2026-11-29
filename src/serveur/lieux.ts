@@ -10,6 +10,9 @@ export async function sitesDe(utilisateurId: string) {
       id: true,
       nom: true,
       type: true,
+      adresse: true,
+      lat: true,
+      lng: true,
       secteurs: {
         where: { supprimeLe: null },
         select: { _count: { select: { lignes: { where: ligneProposee } } } },
@@ -30,6 +33,9 @@ export function siteDe(utilisateurId: string, id: string) {
       id: true,
       nom: true,
       type: true,
+      adresse: true,
+      lat: true,
+      lng: true,
       _count: { select: { seances: { where: { supprimeLe: null } } } },
       secteurs: {
         where: { supprimeLe: null },

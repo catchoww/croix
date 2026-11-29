@@ -53,15 +53,16 @@ type Ligne = {
   retireeLe: Date | null;
 };
 
-type Site = { id: string; nom: string; type: 'SALLE' | 'BLOC' | 'FALAISE' };
+type Lieu = { adresse: string; lat: number; lng: number };
+type Site = Lieu & { id: string; nom: string; type: 'SALLE' | 'BLOC' | 'FALAISE' };
 type Secteur = { id: string; siteId: string; nom: string };
 
 const sites: Site[] = [];
 const secteurs: Secteur[] = [];
 const lignes: Ligne[] = [];
 
-function site(nom: string, type: Site['type']) {
-  const nouveau = { id: crypto.randomUUID(), nom, type };
+function site(nom: string, type: Site['type'], lieu: Lieu) {
+  const nouveau = { id: crypto.randomUUID(), nom, type, ...lieu };
   sites.push(nouveau);
   return nouveau;
 }
@@ -98,7 +99,11 @@ function ligne(
 }
 
 // La salle : deux ouvertures, la première démontée au milieu de la période
-const salle = site('La Salle du Canal', 'SALLE');
+const salle = site('La Salle du Canal', 'SALLE', {
+  adresse: 'Quai de Jemmapes, Paris',
+  lat: 48.8722,
+  lng: 2.3659,
+});
 const generalSalle = secteur(salle, nomSecteurGeneral);
 const couleurs: [string, string[]][] = [
   ['jaune', ['4', '4+', '5']],
@@ -141,7 +146,11 @@ for (const ouverture of ouvertures) {
 }
 
 // Le bloc dehors
-const granges = site('Rochers des Granges', 'BLOC');
+const granges = site('Rochers des Granges', 'BLOC', {
+  adresse: 'Forêt de Fontainebleau, Larchant',
+  lat: 48.2861,
+  lng: 2.5927,
+});
 const blocs: [Secteur, [string, string, Partial<Ligne>?][]][] = [
   [
     secteur(granges, nomSecteurGeneral),
@@ -189,7 +198,11 @@ for (const [dans, liste] of blocs) {
 }
 
 // La falaise
-const combe = site('Falaise de Combe Noire', 'FALAISE');
+const combe = site('Falaise de Combe Noire', 'FALAISE', {
+  adresse: 'Val Suzon, Côte-d’Or',
+  lat: 47.4113,
+  lng: 4.8836,
+});
 const voies: [Secteur, [string, string][]][] = [
   [
     secteur(combe, nomSecteurGeneral),
