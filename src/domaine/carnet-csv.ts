@@ -1,4 +1,4 @@
-import { echelle, type Discipline } from './cotations';
+import { cotationsVoie, echelle, laPlusDure, type Discipline } from './cotations';
 import { ecrireCsv, lireCsv } from './csv';
 import {
   nomSecteurGeneral,
@@ -18,6 +18,8 @@ export type Passage = {
   ligne: string;
   discipline: Discipline;
   cotation: string | null;
+  // les cotations d'une grande voie, longueur par longueur ; vide sinon
+  longueurs: string[];
   essais: number;
   enchainee: boolean;
   style: Style | null;
@@ -44,6 +46,7 @@ const colonnes = [
   'ligne',
   'discipline',
   'cotation',
+  'longueurs',
   'essais',
   'enchaînée',
   'style',
@@ -75,6 +78,7 @@ export function exporterCarnet(passages: Passage[]) {
       passage.ligne,
       mots.discipline[passage.discipline],
       passage.cotation,
+      passage.longueurs.join(' '),
       passage.essais,
       passage.enchainee ? 'oui' : 'non',
       passage.style && mots.style[passage.style],
@@ -151,10 +155,31 @@ function lirePassage(cellules: Map<Colonne, string>, numero: number, limite: str
       refuser(`type de site inconnu « ${valeur('type de site')} »`))
     : null;
 
-  const cotation = valeur('cotation')
+  const cotationLue = valeur('cotation')
     ? (echelle(discipline).find((c) => c.toLowerCase() === valeur('cotation').toLowerCase()) ??
       refuser(`cotation inconnue en ${mots.discipline[discipline]} « ${valeur('cotation')} »`))
     : null;
+
+  // « 6a 6b+ 6a », du bas vers le haut ; virgules et barres passent aussi
+  const longueurs = valeur('longueurs')
+    .split(/[\s,/]+/)
+    .filter(Boolean)
+    .map(
+      (lue) =>
+        cotationsVoie.find((c) => c.toLowerCase() === lue.toLowerCase()) ??
+        refuser(`cotation de longueur inconnue « ${lue} »`),
+    );
+  if (longueurs.length > 0 && discipline === 'BLOC') refuser('un bloc n’a pas de longueurs');
+  if (longueurs.length === 1) refuser('une grande voie a au moins deux longueurs');
+  if (longueurs.length > 30) refuser('trente longueurs au plus');
+  // une grande voie prend la cotation de sa longueur la plus dure, qu'on peut taire
+  const plusDure = laPlusDure('VOIE', longueurs);
+  if (plusDure && cotationLue && cotationLue !== plusDure) {
+    refuser(
+      `cotation ${cotationLue} pour une grande voie dont la longueur la plus dure est en ${plusDure}`,
+    );
+  }
+  const cotation = plusDure ?? cotationLue;
 
   const essais = valeur('essais') ? Number(valeur('essais')) : 1;
   if (!Number.isInteger(essais) || essais < 1 || essais > 999) {
@@ -210,6 +235,7 @@ function lirePassage(cellules: Map<Colonne, string>, numero: number, limite: str
     ligne: nom('ligne', 'nom de la ligne'),
     discipline,
     cotation,
+    longueurs,
     essais,
     enchainee,
     style,
