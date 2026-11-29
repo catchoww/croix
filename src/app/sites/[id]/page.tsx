@@ -6,6 +6,7 @@ import { siteDe } from '@/serveur/lieux';
 import { utilisateurConnecte } from '@/serveur/session';
 import { libellesDiscipline, libellesType } from '../../libelles';
 import { Retour } from '../../retour';
+import { FormulaireLigne } from './formulaire-ligne';
 
 export const metadata: Metadata = { title: 'Site · Croix' };
 
@@ -42,6 +43,12 @@ async function ContenuSite({ params }: { params: Promise<{ id: string }> }) {
           {plusieursSecteurs && <Chiffre valeur={site.secteurs.length} libelle="secteurs" />}
         </div>
       </header>
+
+      <FormulaireLigne
+        secteurs={site.secteurs.map(({ id, nom }) => ({ id, nom }))}
+        typeSite={site.type}
+        ouvertAuDepart={lignes.length === 0}
+      />
 
       {site.secteurs.map((secteur) => (
         <section key={secteur.id} className="flex flex-col gap-2">
