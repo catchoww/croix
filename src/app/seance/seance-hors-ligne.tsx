@@ -1,9 +1,17 @@
 'use client';
 
+import { useSearchParams } from 'next/navigation';
 import { useSynchro } from '@/hors-ligne/use-synchro';
 import { ListeSeances } from './liste-seances';
+import { SaisieSeance } from './saisie-seance';
 
 export function SeanceHorsLigne() {
+  const id = useSearchParams().get('id');
   const synchro = useSynchro();
-  return <ListeSeances synchro={synchro} />;
+
+  return id ? (
+    <SaisieSeance key={id} id={id} synchro={synchro} />
+  ) : (
+    <ListeSeances synchro={synchro} />
+  );
 }

@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useEffect, useState, type FormEvent } from 'react';
 import { typesSite, type TypeSite } from '@/domaine/schemas';
 import {
@@ -7,8 +8,10 @@ import {
   creerSite,
   listerSeances,
   listerSites,
+  listerTentatives,
   type SeanceLocale,
   type SiteLocal,
+  type TentativeLocale,
 } from '@/hors-ligne/base';
 import type { Synchro } from '@/hors-ligne/use-synchro';
 import { Chevron } from '../chevron';
@@ -16,11 +19,31 @@ import { aujourdhui, jourDe } from '../dates';
 import { libellesType } from '../libelles';
 import { Retour } from '../retour';
 import { EtatSynchro } from './etat-synchro';
+import { allerA, sansRequete } from './navigation';
+
+type Compte = { lignes: number; croix: number };
+
+function compter(tentatives: TentativeLocale[]) {
+  const parSeance = new Map<string, Compte>();
+  for (const tentative of tentatives) {
+    const compte = parSeance.get(tentative.seanceId) ?? { lignes: 0, croix: 0 };
+    compte.lignes++;
+    if (tentative.enchainee) compte.croix++;
+    parSeance.set(tentative.seanceId, compte);
+  }
+  return parSeance;
+}
+
+function contenu(compte: Compte | undefined) {
+  if (!compte) return 'aucune ligne';
+  return `${compte.lignes} ${compte.lignes > 1 ? 'lignes' : 'ligne'}, ${compte.croix} croix`;
+}
 
 export function ListeSeances({ synchro }: { synchro: Synchro }) {
   const { versionDonnees, synchroniser } = synchro;
   const [sites, setSites] = useState<SiteLocal[]>([]);
   const [seances, setSeances] = useState<SeanceLocale[]>([]);
+  const [comptes, setComptes] = useState(new Map<string, Compte>());
   const [siteChoisi, setSiteChoisi] = useState('');
   const [nomSite, setNomSite] = useState('');
   const [typeSite, setTypeSite] = useState<TypeSite>('BLOC');
@@ -33,11 +56,14 @@ export function ListeSeances({ synchro }: { synchro: Synchro }) {
 
   useEffect(() => {
     let affichee = true;
-    Promise.all([listerSites(), listerSeances()]).then(([sitesLocaux, seancesLocales]) => {
-      if (!affichee) return;
-      setSites(sitesLocaux);
-      setSeances(seancesLocales);
-    });
+    Promise.all([listerSites(), listerSeances(), listerTentatives()]).then(
+      ([sitesLocaux, seancesLocales, tentatives]) => {
+        if (!affichee) return;
+        setSites(sitesLocaux);
+        setSeances(seancesLocales);
+        setComptes(compter(tentatives));
+      },
+    );
     return () => {
       affichee = false;
     };
@@ -57,9 +83,10 @@ export function ListeSeances({ synchro }: { synchro: Synchro }) {
 
   async function commencer(event: FormEvent) {
     event.preventDefault();
-    await creerSeance({ id: crypto.randomUUID(), siteId, date: aujourdhui() });
-    await recharger();
+    const seance = { id: crypto.randomUUID(), siteId, date: aujourdhui() };
+    await creerSeance(seance);
     synchroniser();
+    allerA(`/seance?id=${seance.id}`);
   }
 
   const nomDuSite = (id: string) => sites.find((site) => site.id === id)?.nom ?? 'Site inconnu';
@@ -148,17 +175,27 @@ export function ListeSeances({ synchro }: { synchro: Synchro }) {
             {seances.map((seance) => {
               const jour = jourDe(seance.date);
               return (
-                <li key={seance.id} className="flex items-center gap-4 border-b border-trait py-3">
-                  <div className="flex size-12 shrink-0 flex-col items-center justify-center rounded-xl bg-accent-pale text-accent-fonce">
-                    <span className="font-chiffres text-2xl leading-none font-semibold">
-                      {jour.numero}
-                    </span>
-                    <span className="text-[11px] leading-tight">{jour.mois}</span>
-                  </div>
-                  <div className="min-w-0">
-                    <p className="truncate">{nomDuSite(seance.siteId)}</p>
-                    <p className="text-sm text-gris first-letter:uppercase">{jour.semaine}</p>
-                  </div>
+                <li key={seance.id} className="border-b border-trait">
+                  <Link
+                    href={`/seance?id=${seance.id}`}
+                    prefetch={false}
+                    onClick={sansRequete}
+                    className="flex items-center gap-4 py-3 active:bg-trait"
+                  >
+                    <div className="flex size-12 shrink-0 flex-col items-center justify-center rounded-xl bg-accent-pale text-accent-fonce">
+                      <span className="font-chiffres text-2xl leading-none font-semibold">
+                        {jour.numero}
+                      </span>
+                      <span className="text-[11px] leading-tight">{jour.mois}</span>
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate">{nomDuSite(seance.siteId)}</p>
+                      <p className="text-sm text-gris first-letter:uppercase">
+                        {jour.semaine} · {contenu(comptes.get(seance.id))}
+                      </p>
+                    </div>
+                    <Chevron className="size-5 shrink-0 -rotate-90 text-gris" />
+                  </Link>
                 </li>
               );
             })}

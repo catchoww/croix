@@ -1,0 +1,152 @@
+'use client';
+
+import { useState } from 'react';
+import { rang } from '@/domaine/cotations';
+import type { LigneLocale, SecteurLocal, SiteLocal } from '@/hors-ligne/base';
+import { dateCourte } from '../dates';
+import { libellesDiscipline } from '../libelles';
+import { TuileCotation } from '../tuile-cotation';
+import type { Passage } from './passages';
+
+const LIMITE = 40;
+
+const sansAccents = (texte: string) =>
+  texte
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .toLowerCase();
+
+const ordre = (ligne: LigneLocale) =>
+  (ligne.cotation && rang(ligne.discipline, ligne.cotation)) || Infinity;
+
+// chaque mot tapé doit se retrouver dans le nom, la cotation ou le circuit : « marie », « 6b », « orange 12 »
+function chercher(lignes: LigneLocale[], recherche: string) {
+  const mots = sansAccents(recherche).split(/\s+/).filter(Boolean);
+  return lignes
+    .filter((ligne) => {
+      const texte = sansAccents(
+        [ligne.nom, ligne.cotation, ligne.circuitCouleur, ligne.circuitNumero].join(' '),
+      );
+      return mots.every((mot) => texte.includes(mot));
+    })
+    .sort((a, b) => ordre(a) - ordre(b) || a.nom.localeCompare(b.nom, 'fr'));
+}
+
+export function AjoutLigne({
+  site,
+  secteurs,
+  lignes,
+  passages,
+  ouvertAuDepart,
+  onChoisir,
+}: {
+  site: SiteLocal;
+  secteurs: SecteurLocal[];
+  lignes: LigneLocale[];
+  passages: Map<string, Passage[]>;
+  ouvertAuDepart: boolean;
+  onChoisir: (ligne: LigneLocale) => void;
+}) {
+  const [ouvert, setOuvert] = useState(ouvertAuDepart);
+  const [focus, setFocus] = useState(false);
+  const [recherche, setRecherche] = useState('');
+
+  function fermer() {
+    setOuvert(false);
+    setRecherche('');
+  }
+
+  if (!ouvert) {
+    return (
+      <button
+        type="button"
+        onClick={() => {
+          setOuvert(true);
+          setFocus(true);
+        }}
+        className="bouton h-16 rounded-2xl bg-accent text-xl text-white active:bg-accent-fonce"
+      >
+        Ajouter une ligne
+      </button>
+    );
+  }
+
+  const trouvees = chercher(lignes, recherche);
+  const nomsSecteurs = new Map(secteurs.map((secteur) => [secteur.id, secteur.nom]));
+
+  function details(ligne: LigneLocale) {
+    const avant = passages.get(ligne.id) ?? [];
+    const croix = avant.find((passage) => passage.enchainee);
+    const derniere = avant.at(-1);
+    return [
+      croix
+        ? `croix le ${dateCourte(croix.jour)}`
+        : derniere && `essayée le ${dateCourte(derniere.jour)}`,
+      site.type === 'SALLE' && libellesDiscipline[ligne.discipline].toLowerCase(),
+      nomsSecteurs.size > 1 && nomsSecteurs.get(ligne.secteurId),
+      ligne.circuitCouleur && `circuit ${ligne.circuitCouleur} ${ligne.circuitNumero ?? ''}`.trim(),
+      ligne.departAssis && 'départ assis',
+    ]
+      .filter(Boolean)
+      .join(', ');
+  }
+
+  return (
+    <section className="flex flex-col gap-3">
+      <h2 className="text-lg font-medium">Ajouter une ligne</h2>
+      <input
+        type="search"
+        value={recherche}
+        onChange={(event) => setRecherche(event.target.value)}
+        autoFocus={focus}
+        aria-label="Chercher une ligne"
+        placeholder="Nom, cotation ou circuit"
+        className="h-14 champ text-lg"
+      />
+      {trouvees.length === 0 ? (
+        <p className="text-gris">
+          {lignes.length === 0 ? 'Aucune autre ligne sur ce site.' : 'Aucune ligne ne correspond.'}
+        </p>
+      ) : (
+        <ul className="border-t border-trait">
+          {trouvees.slice(0, LIMITE).map((ligne) => {
+            const texte = details(ligne);
+            return (
+              <li key={ligne.id}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    onChoisir(ligne);
+                    fermer();
+                  }}
+                  className="flex w-full items-center gap-4 border-b border-trait py-3 text-left active:bg-trait"
+                >
+                  <TuileCotation cotation={ligne.cotation} />
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate">{ligne.nom}</span>
+                    {texte && <span className="block truncate text-sm text-gris">{texte}</span>}
+                  </span>
+                  <span aria-hidden="true" className="px-2 font-chiffres text-3xl text-accent">
+                    +
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      {trouvees.length > LIMITE && (
+        <p className="text-sm text-gris">
+          Encore {trouvees.length - LIMITE} lignes : précise la recherche.
+        </p>
+      )}
+      <button
+        type="button"
+        onClick={fermer}
+        className="bouton h-12 rounded-2xl font-normal text-gris active:bg-trait"
+      >
+        Fermer
+      </button>
+    </section>
+  );
+}
