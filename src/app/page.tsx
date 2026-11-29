@@ -7,6 +7,7 @@ import { BarreNavigation } from './barre-navigation';
 import { BoutonDeconnexion } from './bouton-deconnexion';
 import { LigneDuCarnet } from './carnet/ligne-du-carnet';
 import { Chevron } from './chevron';
+import { ChoixTheme } from './choix-theme';
 import { CroixDuMois } from './croix-du-mois';
 import { dateLongue, jourDe } from './dates';
 import { EtatEnvoi } from './etat-envoi';
@@ -49,12 +50,23 @@ async function Tableau() {
       )}
       {accueil.derniereSeance && <DerniereSeance seance={accueil.derniereSeance} />}
       {!sansCroix && <CroixRecentes croix={accueil.croixRecentes} />}
-      <div className="mt-auto flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-trait pt-4 text-sm">
-        <p className="min-w-0 truncate text-gris">
-          {utilisateur.lectureSeule ? 'Compte démo, en lecture seule' : utilisateur.email}
-        </p>
-        <BoutonDeconnexion />
-      </div>
+      <section aria-labelledby="reglages" className="mt-auto flex flex-col gap-3 pt-4">
+        <h2 id="reglages" className="text-lg font-medium">
+          Réglages
+        </h2>
+        <div className="flex flex-col gap-4 groupe p-4">
+          <div className="flex flex-col gap-2">
+            <p className="text-sm text-gris">Apparence</p>
+            <ChoixTheme />
+          </div>
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-trait pt-3 text-sm">
+            <p className="min-w-0 truncate text-gris">
+              {utilisateur.lectureSeule ? 'Compte démo, en lecture seule' : utilisateur.email}
+            </p>
+            <BoutonDeconnexion />
+          </div>
+        </div>
+      </section>
     </>
   );
 }
