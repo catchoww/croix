@@ -20,7 +20,7 @@ export function FormulaireSecteur({ siteId }: { siteId: string }) {
         />
         <button
           disabled={enCours}
-          className="bouton h-14 shrink-0 rounded-2xl border border-trait bg-white px-5 active:bg-craie"
+          className="bouton h-14 shrink-0 rounded-2xl bg-surface px-5 active:bg-releve"
         >
           Ajouter
         </button>

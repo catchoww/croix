@@ -7,7 +7,7 @@ function Croix({ index, premierCoup }: { index: number; premierCoup: boolean }) 
     <svg
       viewBox="0 0 32 32"
       aria-hidden="true"
-      className={`size-9 ${premierCoup ? 'text-accent' : 'text-accent-clair'}`}
+      className={`size-10 ${premierCoup ? 'text-white' : 'text-white/45'}`}
       style={{ rotate: `${((index * 37) % 11) - 5}deg` }}
     >
       <path
@@ -21,21 +21,35 @@ function Croix({ index, premierCoup }: { index: number; premierCoup: boolean }) 
   );
 }
 
+// Le mois en cours sur un panneau violet : la seule chose de l'accueil qui crie
 export function CroixDuMois({ mois, croix }: { mois: string; croix: EntreeDuCarnet[] }) {
   const nom = nomDuMois(mois);
   const premierCoup = croix.filter((entree) => entree.style !== 'APRES_TRAVAIL').length;
 
   return (
-    <section aria-labelledby="mois" className="flex flex-col gap-5">
-      <div>
-        <h2 id="mois" className="font-chiffres text-5xl leading-none font-semibold capitalize">
-          {nom}
-        </h2>
-        <p className="mt-2 text-gris">
-          {croix.length === 0
-            ? `Pas encore de croix en ${nom}.`
-            : `${croix.length} croix${premierCoup > 0 ? `, dont ${premierCoup} du premier coup` : ''}.`}
-        </p>
+    <section
+      aria-labelledby="mois"
+      className="flex flex-col gap-5 rounded-[2rem] bg-accent p-5 text-white"
+    >
+      <div className="flex items-end justify-between gap-4">
+        <div>
+          <h2 id="mois" className="font-chiffres text-6xl leading-[0.85] font-semibold capitalize">
+            {nom}
+          </h2>
+          <p className="mt-2 text-white/90">
+            {croix.length === 0
+              ? `Pas encore de croix en ${nom}.`
+              : premierCoup > 0
+                ? `dont ${premierCoup} du premier coup`
+                : 'toutes après travail'}
+          </p>
+        </div>
+        {croix.length > 0 && (
+          <p className="text-right font-chiffres text-6xl leading-[0.85] font-semibold">
+            {croix.length}
+            <span className="block font-sans text-sm font-normal text-white/90">croix</span>
+          </p>
+        )}
       </div>
 
       {croix.length > 0 && (
@@ -44,7 +58,7 @@ export function CroixDuMois({ mois, croix }: { mois: string; croix: EntreeDuCarn
             {croix.map((entree, index) => (
               <li key={entree.id} className="flex flex-col items-center">
                 <Croix index={index} premierCoup={entree.style !== 'APRES_TRAVAIL'} />
-                <span className="font-chiffres text-sm leading-none font-semibold text-gris">
+                <span className="font-chiffres text-sm leading-none font-semibold text-white/90">
                   {entree.cotation ?? '–'}
                 </span>
                 <span className="sr-only">
@@ -54,13 +68,13 @@ export function CroixDuMois({ mois, croix }: { mois: string; croix: EntreeDuCarn
               </li>
             ))}
           </ol>
-          <p className="flex gap-5 text-sm text-gris">
+          <p className="flex gap-5 text-sm text-white/90">
             <span className="flex items-center gap-2">
-              <span className="size-2.5 rounded-full bg-accent" />
+              <span className="size-2.5 rounded-full bg-white" />
               du premier coup
             </span>
             <span className="flex items-center gap-2">
-              <span className="size-2.5 rounded-full bg-accent-clair" />
+              <span className="size-2.5 rounded-full bg-white/45" />
               après travail
             </span>
           </p>

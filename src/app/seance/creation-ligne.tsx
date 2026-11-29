@@ -129,13 +129,13 @@ export function CreationLigne({
           {erreur}
         </p>
       )}
-      <button className="bouton h-14 rounded-2xl bg-accent text-lg text-white active:bg-accent-fonce">
+      <button className="bouton h-14 rounded-2xl bg-accent text-lg text-white active:bg-accent-presse">
         Créer et ajouter
       </button>
       <button
         type="button"
         onClick={onAnnuler}
-        className="bouton h-12 rounded-2xl font-normal text-gris active:bg-trait"
+        className="bouton h-12 rounded-2xl font-normal text-gris active:bg-releve"
       >
         {libelleAnnuler}
       </button>

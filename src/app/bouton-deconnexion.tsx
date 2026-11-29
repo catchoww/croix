@@ -61,7 +61,7 @@ export function BoutonDeconnexion() {
           <button
             autoFocus
             onClick={() => setAPerdre(0)}
-            className="bouton h-11 flex-1 rounded-xl bg-white text-encre"
+            className="bouton h-11 flex-1 rounded-xl bg-surface text-encre"
           >
             Attendre
           </button>
@@ -75,7 +75,7 @@ export function BoutonDeconnexion() {
       <button
         onClick={demander}
         disabled={enCours}
-        className="bouton h-11 shrink-0 rounded-xl px-3 font-normal text-gris active:bg-trait"
+        className="bouton h-11 shrink-0 rounded-xl px-3 font-normal text-gris active:bg-releve"
       >
         Se déconnecter
       </button>

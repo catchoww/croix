@@ -39,7 +39,7 @@ export function FiltresCarnet({
   const memeDiscipline = filtres.discipline === discipline;
 
   return (
-    <details open={actifs > 0} className="group rounded-2xl border border-trait bg-white">
+    <details open={actifs > 0} className="group rounded-3xl bg-surface">
       <summary className="flex h-12 cursor-pointer list-none items-center justify-between px-4 [&::-webkit-details-marker]:hidden">
         <span>
           Filtres
@@ -104,13 +104,13 @@ export function FiltresCarnet({
             ['12m', '12 derniers mois'],
           ]}
         />
-        <button className="bouton h-12 rounded-2xl bg-accent text-white active:bg-accent-fonce">
+        <button className="bouton h-12 rounded-2xl bg-accent text-white active:bg-accent-presse">
           Filtrer
         </button>
         {actifs > 0 && (
           <Link
             href="/carnet"
-            className="bouton h-11 rounded-2xl font-normal text-gris active:bg-trait"
+            className="bouton h-11 rounded-2xl font-normal text-gris active:bg-releve"
           >
             Tout afficher
           </Link>

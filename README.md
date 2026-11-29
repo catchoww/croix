@@ -235,17 +235,19 @@ Lecture en Server Components, écriture en Server Actions validées par Zod. `/s
 
 ### Interface
 
-Thème clair, pensé pour être lu dehors et utilisé d’une main :
+Pensée pour être lue dehors et utilisée d’une main, en thème clair comme en sombre :
 
-- fond blanc craie (`#fbfbfc`), texte graphite (`#1b1f24`), filets gris clair entre les lignes plutôt que des cartes ;
-- une seule couleur d’action, le violet des dégaines (`#5b4bdb`), réservée aux boutons principaux et aux éléments actifs ;
-- Instrument Sans pour le texte, Barlow Condensed pour tous les chiffres (cotations, dates, compteurs), qui restent lisibles en grand sans prendre de place ;
+- deux thèmes, « magnésie » le jour (blocs blancs sur un gris froid `#f2f3f6`, texte `#14171d`) et graphite bleuté la nuit (`#0e1117`, des surfaces plus claires à la place des ombres) ; par défaut l’app suit le réglage du téléphone, et l’accueil permet de forcer l’un ou l’autre ;
+- une seule couleur d’action, le violet des dégaines (`#5b4bdb`, éclairci en `#6c5ef0` la nuit), réservée aux boutons principaux et aux éléments actifs ;
+- Instrument Sans pour le texte, Barlow Condensed pour les titres et tous les chiffres (cotations, dates, compteurs), qui restent lisibles en grand sans prendre de place ;
+- les listes sont rangées dans des blocs arrondis séparés par des filets, comme les réglages d’un téléphone, et les boutons secondaires sont des surfaces pleines plutôt que des contours ;
 - les chiffres passent en premier : la cotation max et la pyramide sont mises en avant dès qu’il y a des croix ;
 - cibles d’au moins 44 px, les actions principales en bas de l’écran, sous le pouce ;
-- une barre de navigation en bas : Accueil, Carnet, Progression, Sites, et au centre le bouton Séance, carré violet à la croix de la marque ;
-- à l’accueil, les croix du mois sont dessinées comme au stylo, chacune un peu penchée : c’est le carnet qu’on remplit.
+- une barre de navigation qui flotte en bas : Accueil, Carnet, Progression, Sites, et au centre le bouton Séance, carré violet à la croix de la marque ;
+- à l’accueil, les croix du mois sont dessinées comme au stylo sur un panneau violet, chacune un peu penchée : c’est le carnet qu’on remplit ;
+- les cartes gardent les tuiles d’OpenStreetMap, adoucies le jour et inversées par un filtre CSS la nuit.
 
-Les couleurs et les polices sont déclarées dans `src/app/globals.css`, avec deux classes partagées : `champ` pour les saisies et `bouton` pour les boutons.
+Les couleurs et les polices sont déclarées dans `src/app/globals.css`. Le thème sombre redéfinit les mêmes variables sous `[data-theme='sombre']`, posé avant l’affichage par un petit script dans `<head>` (`src/app/theme.ts`) pour éviter un flash blanc. Classes partagées : `champ` pour les saisies, `bouton` pour les boutons, `groupe` pour les blocs de liste, `titre-page` pour les grands titres.
 
 ## Stack
 
@@ -345,7 +347,7 @@ docker compose -f compose.prod.yaml run --rm migration npm run db:demo   # compt
 - **Semaine 3** : saisie de séance directement en local-first, et carnet.
 - **Semaine 4** : progression (pyramide, cotation max, volume).
 - **Semaines 5 et 6** : synchro complète (modifications, suppressions, refus, requalification), tests de bout en bout, compte démo.
-- **Semaine 7** : nouvelle interface (barre de navigation, accueil en tableau de bord), adresse et carte des sites, photos des lignes avec leur tracé.
+- **Semaine 7** : nouvelle interface (barre de navigation, accueil en tableau de bord), adresse et carte des sites, photos des lignes avec leur tracé, puis un thème sombre et une interface plus moderne.
 - **Ensuite** : captures, vidéo du parcours hors ligne (mode avion, séance, retour du réseau) et fiche sur le portfolio.
 
 Si le temps manque, on coupe dans cet ordre : la connexion GitHub, le filtre par période, le graphique de volume.

@@ -16,12 +16,12 @@ export function Segments<T extends string>({
   onChange?: (valeur: T) => void;
 }) {
   return (
-    <fieldset className="flex gap-1 rounded-2xl border border-trait bg-white p-1">
+    <fieldset className="flex gap-1 rounded-2xl bg-releve p-1">
       <legend className="sr-only">{legende}</legend>
       {options.map((option) => (
         <label
           key={option.valeur}
-          className="bouton h-12 flex-1 rounded-xl font-normal text-gris has-checked:bg-accent-pale has-checked:font-medium has-checked:text-accent-fonce has-focus-visible:outline-2"
+          className="bouton h-12 flex-1 rounded-xl font-normal text-gris has-checked:bg-pastille has-checked:font-medium has-checked:text-encre has-checked:shadow-sm has-focus-visible:outline-2"
         >
           <input
             type="radio"

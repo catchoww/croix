@@ -24,12 +24,12 @@ export function NouvelleVersion() {
   return (
     <div
       role="status"
-      className="fixed inset-x-4 bottom-[calc(6rem+env(safe-area-inset-bottom))] z-20 mx-auto flex max-w-md items-center gap-3 rounded-2xl bg-encre p-3 pl-4 text-white shadow-lg"
+      className="fixed inset-x-4 bottom-[calc(6rem+env(safe-area-inset-bottom))] z-20 mx-auto flex max-w-md items-center gap-3 rounded-2xl bg-encre p-3 pl-4 text-fond shadow-lg"
     >
       <p className="flex-1 text-sm">Une nouvelle version de Croix est prête.</p>
       <button
         onClick={() => location.reload()}
-        className="bouton h-11 shrink-0 rounded-xl bg-white px-4 text-encre"
+        className="bouton h-11 shrink-0 rounded-xl bg-fond px-4 text-encre"
       >
         Recharger
       </button>

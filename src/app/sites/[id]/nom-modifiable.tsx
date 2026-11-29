@@ -25,15 +25,11 @@ export function NomModifiable(proprietes: Proprietes) {
   if (!ouvert) {
     return (
       <div className="flex items-center justify-between gap-2">
-        <Titre
-          className={Titre === 'h1' ? 'text-3xl font-medium tracking-tight' : 'text-lg font-medium'}
-        >
-          {nom}
-        </Titre>
+        <Titre className={Titre === 'h1' ? 'titre-page' : 'text-lg font-medium'}>{nom}</Titre>
         <button
           type="button"
           onClick={() => setOuvert(true)}
-          className="-mr-3 bouton h-11 shrink-0 rounded-xl px-3 font-normal text-gris active:bg-trait"
+          className="-mr-3 bouton h-11 shrink-0 rounded-xl px-3 font-normal text-gris active:bg-releve"
         >
           Modifier
         </button>
@@ -66,7 +62,7 @@ function Edition({
   );
 
   return (
-    <div className="flex flex-col gap-3 rounded-3xl border border-trait p-4">
+    <div className="flex flex-col gap-3 rounded-3xl bg-surface p-4">
       <form action={envoyer} className="flex flex-col gap-3">
         <input type="hidden" name="id" value={id} />
         <input
@@ -86,14 +82,14 @@ function Edition({
         <div className="flex gap-2">
           <button
             disabled={enCours}
-            className="bouton h-12 flex-1 rounded-2xl bg-accent text-white active:bg-accent-fonce"
+            className="bouton h-12 flex-1 rounded-2xl bg-accent text-white active:bg-accent-presse"
           >
             Enregistrer
           </button>
           <button
             type="button"
             onClick={onFermer}
-            className="bouton h-12 flex-1 rounded-2xl border border-trait bg-white active:bg-craie"
+            className="bouton h-12 flex-1 rounded-2xl bg-releve active:bg-gris-clair/50"
           >
             Annuler
           </button>

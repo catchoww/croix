@@ -7,6 +7,7 @@ import { BarreNavigation } from './barre-navigation';
 import { BoutonDeconnexion } from './bouton-deconnexion';
 import { LigneDuCarnet } from './carnet/ligne-du-carnet';
 import { Chevron } from './chevron';
+import { ChoixTheme } from './choix-theme';
 import { CroixDuMois } from './croix-du-mois';
 import { dateLongue, jourDe } from './dates';
 import { EtatEnvoi } from './etat-envoi';
@@ -18,7 +19,7 @@ type Accueil = Awaited<ReturnType<typeof accueilDe>>;
 export default function Accueil() {
   return (
     <>
-      <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-10 px-5 pt-6 pb-32">
+      <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-8 px-5 pt-6 pb-32">
         <h1>
           <Marque petite />
         </h1>
@@ -49,12 +50,23 @@ async function Tableau() {
       )}
       {accueil.derniereSeance && <DerniereSeance seance={accueil.derniereSeance} />}
       {!sansCroix && <CroixRecentes croix={accueil.croixRecentes} />}
-      <div className="mt-auto flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-trait pt-4 text-sm">
-        <p className="min-w-0 truncate text-gris">
-          {utilisateur.lectureSeule ? 'Compte démo, en lecture seule' : utilisateur.email}
-        </p>
-        <BoutonDeconnexion />
-      </div>
+      <section aria-labelledby="reglages" className="mt-auto flex flex-col gap-3 pt-4">
+        <h2 id="reglages" className="text-lg font-medium">
+          Réglages
+        </h2>
+        <div className="flex flex-col gap-4 groupe p-4">
+          <div className="flex flex-col gap-2">
+            <p className="text-sm text-gris">Apparence</p>
+            <ChoixTheme />
+          </div>
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-trait pt-3 text-sm">
+            <p className="min-w-0 truncate text-gris">
+              {utilisateur.lectureSeule ? 'Compte démo, en lecture seule' : utilisateur.email}
+            </p>
+            <BoutonDeconnexion />
+          </div>
+        </div>
+      </section>
     </>
   );
 }
@@ -69,7 +81,7 @@ function PremiersPas({ sites, seances }: { sites: number; seances: number }) {
     },
     {
       titre: 'Commence une séance',
-      texte: 'Avec le bouton Séance, en bas de l’écran, même sans réseau.',
+      texte: 'Avec le bouton violet à la croix, au centre de la barre du bas, même sans réseau.',
       fait: seances > 0,
       lien: { href: '/seance', libelle: 'Commencer une séance' },
     },
@@ -86,7 +98,7 @@ function PremiersPas({ sites, seances }: { sites: number; seances: number }) {
       <h2 id="premiers-pas" className="font-chiffres text-5xl leading-none font-semibold">
         Ton carnet est vierge
       </h2>
-      <ol className="flex flex-col gap-5">
+      <ol className="flex flex-col gap-5 groupe p-5">
         {etapes.map((etape, index) => (
           <li key={etape.titre} className="flex gap-4">
             <span
@@ -119,7 +131,7 @@ function PremiersPas({ sites, seances }: { sites: number; seances: number }) {
               {index === suivante && etape.lien && (
                 <Link
                   href={etape.lien.href}
-                  className="mt-2 bouton h-12 rounded-xl bg-accent px-5 text-white active:bg-accent-fonce"
+                  className="mt-2 bouton h-12 rounded-xl bg-accent px-5 text-white active:bg-accent-presse"
                 >
                   {etape.lien.libelle}
                 </Link>
@@ -137,10 +149,7 @@ function Niveau({ max }: { max: Accueil['max'] }) {
   if (disciplines.length === 0) return null;
 
   return (
-    <Link
-      href="/progression"
-      className="flex items-center gap-10 border-y border-trait py-4 active:bg-trait"
-    >
+    <Link href="/progression" className="flex items-center gap-8 groupe px-5 py-4 active:bg-releve">
       {disciplines.map((discipline) => (
         <p key={discipline} className="text-sm text-gris">
           <span className="block font-chiffres text-4xl leading-none font-semibold text-encre">
@@ -168,7 +177,7 @@ function DerniereSeance({ seance }: { seance: NonNullable<Accueil['derniereSeanc
       </h2>
       <Link
         href={`/seance?id=${seance.id}`}
-        className="flex items-center gap-4 rounded-2xl border border-trait bg-white p-3 active:bg-craie"
+        className="flex items-center gap-4 groupe p-3 active:bg-releve"
       >
         <span className="flex size-12 shrink-0 flex-col items-center justify-center rounded-xl bg-accent-pale text-accent-fonce">
           <span className="font-chiffres text-2xl leading-none font-semibold">{jour.numero}</span>
@@ -198,7 +207,7 @@ function CroixRecentes({ croix }: { croix: Accueil['croixRecentes'] }) {
           Tout le carnet
         </Link>
       </div>
-      <ul className="border-t border-trait">
+      <ul className="divide-y divide-trait groupe">
         {croix.map((entree) => (
           <LigneDuCarnet key={entree.id} entree={entree} />
         ))}

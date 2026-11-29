@@ -83,14 +83,14 @@ export function FormulaireConnexion() {
       )}
       <button
         disabled={enCours}
-        className="bouton h-14 rounded-2xl bg-accent text-lg text-white active:bg-accent-fonce"
+        className="bouton h-14 rounded-2xl bg-accent text-lg text-white active:bg-accent-presse"
       >
         Se connecter
       </button>
       <button
         type="button"
         onClick={() => setCodeEnvoye(false)}
-        className="bouton h-12 rounded-2xl font-normal text-gris active:bg-trait"
+        className="bouton h-12 rounded-2xl font-normal text-gris active:bg-releve"
       >
         Changer d’adresse
       </button>
@@ -117,7 +117,7 @@ export function FormulaireConnexion() {
         )}
         <button
           disabled={enCours}
-          className="bouton h-14 rounded-2xl bg-accent text-lg text-white active:bg-accent-fonce"
+          className="bouton h-14 rounded-2xl bg-accent text-lg text-white active:bg-accent-presse"
         >
           {enCours ? 'Envoi du code…' : 'Recevoir un code'}
         </button>
@@ -127,7 +127,7 @@ export function FormulaireConnexion() {
           type="button"
           onClick={entrerEnDemo}
           disabled={enCours}
-          className="bouton h-12 rounded-2xl border border-trait bg-white active:bg-craie"
+          className="bouton h-12 rounded-2xl bg-surface active:bg-releve"
         >
           Voir le compte démo
         </button>

@@ -106,7 +106,7 @@ export function ListeSeances({ synchro }: { synchro: Synchro }) {
     <>
       <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-10 px-5 pt-8 pb-32">
         <header className="flex flex-col gap-4">
-          <h1 className="text-3xl font-medium tracking-tight">Séance</h1>
+          <h1 className="titre-page">Séance</h1>
           <EtatSynchro synchro={synchro} />
         </header>
 
@@ -139,7 +139,7 @@ export function ListeSeances({ synchro }: { synchro: Synchro }) {
               )}
               <button
                 disabled={!siteId}
-                className="bouton h-16 rounded-2xl bg-accent text-xl text-white active:bg-accent-fonce"
+                className="bouton h-16 rounded-2xl bg-accent text-xl text-white active:bg-accent-presse"
               >
                 Commencer
               </button>
@@ -159,7 +159,7 @@ export function ListeSeances({ synchro }: { synchro: Synchro }) {
               <div
                 role="group"
                 aria-label="Type de site"
-                className="grid grid-cols-3 gap-1 rounded-2xl border border-trait bg-white p-1"
+                className="grid grid-cols-3 gap-1 rounded-2xl bg-releve p-1"
               >
                 {typesSite.map((type) => (
                   <button
@@ -167,13 +167,13 @@ export function ListeSeances({ synchro }: { synchro: Synchro }) {
                     type="button"
                     onClick={() => setTypeSite(type)}
                     aria-pressed={typeSite === type}
-                    className="bouton h-12 rounded-xl font-normal text-gris aria-pressed:bg-accent-pale aria-pressed:font-medium aria-pressed:text-accent-fonce"
+                    className="bouton h-12 rounded-xl font-normal text-gris aria-pressed:bg-pastille aria-pressed:font-medium aria-pressed:text-encre aria-pressed:shadow-sm"
                   >
                     {libellesType[type]}
                   </button>
                 ))}
               </div>
-              <button className="bouton h-14 rounded-2xl border border-trait bg-white text-lg active:bg-craie">
+              <button className="bouton h-14 rounded-2xl bg-surface text-lg active:bg-releve">
                 Ajouter le site
               </button>
             </form>
@@ -198,16 +198,16 @@ export function ListeSeances({ synchro }: { synchro: Synchro }) {
                   <span className="capitalize">{moisLong(mois)}</span>
                   {duMois.length > 1 ? `${duMois.length} séances` : '1 séance'}
                 </h3>
-                <ul className="border-t border-trait">
+                <ul className="divide-y divide-trait groupe">
                   {duMois.map((seance) => {
                     const jour = jourDe(seance.date);
                     return (
-                      <li key={seance.id} className="border-b border-trait">
+                      <li key={seance.id}>
                         <Link
                           href={`/seance?id=${seance.id}`}
                           prefetch={false}
                           onClick={sansRequete}
-                          className="flex items-center gap-4 py-3 active:bg-trait"
+                          className="flex items-center gap-4 px-4 py-3 active:bg-releve"
                         >
                           <div className="flex size-12 shrink-0 flex-col items-center justify-center rounded-xl bg-accent-pale text-accent-fonce">
                             <span className="font-chiffres text-2xl leading-none font-semibold">

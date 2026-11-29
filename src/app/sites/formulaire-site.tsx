@@ -32,7 +32,7 @@ export function FormulaireSite() {
       )}
       <button
         disabled={enCours}
-        className="bouton h-14 rounded-2xl border border-trait bg-white text-lg active:bg-craie"
+        className="bouton h-14 rounded-2xl bg-surface text-lg active:bg-releve"
       >
         Ajouter le site
       </button>

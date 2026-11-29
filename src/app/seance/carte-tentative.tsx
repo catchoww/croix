@@ -68,7 +68,7 @@ export function CarteTentative({
     .join(' · ');
 
   return (
-    <li className="rounded-3xl border border-trait">
+    <li className="rounded-3xl bg-surface">
       <button
         type="button"
         onClick={onBasculer}
@@ -105,14 +105,14 @@ export function CarteTentative({
               aria-label="Un essai de moins"
               disabled={tentative.essais <= 1}
               onClick={() => changer({ essais: tentative.essais - 1 })}
-              className="bouton size-14 rounded-2xl border border-trait bg-white text-3xl active:bg-craie"
+              className="bouton size-14 rounded-2xl bg-releve text-3xl active:bg-gris-clair/50"
             >
               −
             </button>
             <button
               type="button"
               onClick={() => changer({ essais: tentative.essais + 1 })}
-              className="bouton h-14 rounded-2xl bg-accent-pale px-6 text-lg text-accent-fonce active:bg-trait"
+              className="bouton h-14 rounded-2xl bg-accent-pale px-6 text-lg text-accent-fonce active:bg-accent-clair/40"
             >
               +1 essai
             </button>
@@ -122,7 +122,7 @@ export function CarteTentative({
             type="button"
             aria-pressed={tentative.enchainee}
             onClick={() => changer({ enchainee: !tentative.enchainee })}
-            className="bouton h-16 rounded-2xl border border-trait bg-white text-xl active:bg-craie aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-white"
+            className="bouton h-16 rounded-2xl bg-releve text-xl active:bg-gris-clair/50 aria-pressed:bg-accent aria-pressed:text-white"
           >
             {tentative.enchainee && <Coche />}
             Enchaînée
@@ -161,7 +161,7 @@ export function CarteTentative({
             <div
               role="group"
               aria-labelledby={idRessenti}
-              className="flex gap-1 rounded-2xl border border-trait bg-white p-1"
+              className="flex gap-1 rounded-2xl bg-releve p-1"
             >
               {ressentis.map((ressenti) => (
                 <button
@@ -171,7 +171,7 @@ export function CarteTentative({
                   onClick={() =>
                     changer({ ressenti: tentative.ressenti === ressenti ? null : ressenti })
                   }
-                  className="bouton h-11 flex-1 rounded-xl font-normal text-gris aria-pressed:bg-accent-pale aria-pressed:font-medium aria-pressed:text-accent-fonce"
+                  className="bouton h-11 flex-1 rounded-xl font-normal text-gris aria-pressed:bg-pastille aria-pressed:font-medium aria-pressed:text-encre aria-pressed:shadow-sm"
                 >
                   {libellesRessenti[ressenti]}
                 </button>

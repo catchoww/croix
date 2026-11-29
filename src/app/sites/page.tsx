@@ -15,7 +15,7 @@ export default function Sites() {
   return (
     <>
       <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-10 px-5 pt-8 pb-32">
-        <h1 className="text-3xl font-medium tracking-tight">Sites</h1>
+        <h1 className="titre-page">Sites</h1>
         <Suspense fallback={<p className="text-gris">Chargement des sites…</p>}>
           <ListeSites />
         </Suspense>
@@ -54,10 +54,13 @@ async function ListeSites() {
 
 function Liste({ sites }: { sites: Awaited<ReturnType<typeof sitesDe>> }) {
   return (
-    <ul className="border-t border-trait">
+    <ul className="divide-y divide-trait groupe">
       {sites.map((site) => (
-        <li key={site.id} className="border-b border-trait">
-          <Link href={`/sites/${site.id}`} className="flex items-center gap-4 py-3 active:bg-trait">
+        <li key={site.id}>
+          <Link
+            href={`/sites/${site.id}`}
+            className="flex items-center gap-4 px-4 py-3 active:bg-releve"
+          >
             <div className="min-w-0 flex-1">
               <p className="truncate">{site.nom}</p>
               <p className="truncate text-sm text-gris">
