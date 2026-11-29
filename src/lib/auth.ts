@@ -1,0 +1,17 @@
+import { betterAuth } from 'better-auth';
+import { prismaAdapter } from 'better-auth/adapters/prisma';
+import { nextCookies } from 'better-auth/next-js';
+import { emailOTP } from 'better-auth/plugins';
+import { envoyerCode } from './mail';
+import { prisma } from './prisma';
+
+export const auth = betterAuth({
+  database: prismaAdapter(prisma, { provider: 'postgresql' }),
+  user: { modelName: 'utilisateur' },
+  // on ne se reconnecte pas au pied d'un bloc
+  session: { expiresIn: 60 * 60 * 24 * 90 },
+  plugins: [
+    emailOTP({ sendVerificationOTP: ({ email, otp }) => envoyerCode(email, otp) }),
+    nextCookies(),
+  ],
+});
