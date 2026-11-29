@@ -28,5 +28,5 @@ export async function GET() {
     return NextResponse.json({ erreur: 'Connexion requise' }, { status: 401 });
   }
 
-  return NextResponse.json(await donneesDe(session.user.id));
+  return NextResponse.json(await donneesDe(session.user));
 }

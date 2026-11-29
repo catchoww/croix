@@ -2,6 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
+import { arriverSurLeCompte } from '@/hors-ligne/compte';
 import { authClient } from '@/lib/auth-client';
 
 export function FormulaireConnexion() {
@@ -28,24 +29,30 @@ export function FormulaireConnexion() {
   async function seConnecter(event: FormEvent) {
     event.preventDefault();
     setEnCours(true);
-    const { error } = await authClient.signIn.emailOtp({ email, otp: code });
-    setEnCours(false);
+    const { data, error } = await authClient.signIn.emailOtp({ email, otp: code });
     if (error) {
+      setEnCours(false);
       setErreur('Code incorrect ou expiré.');
       return;
     }
-    router.replace('/');
-    router.refresh();
+    await entrer(data.user.id);
   }
 
   async function entrerEnDemo() {
     setEnCours(true);
-    const { error } = await authClient.$fetch('/demo', { method: 'POST' });
-    setEnCours(false);
+    const { data, error } = await authClient.$fetch<{ utilisateurId: string }>('/demo', {
+      method: 'POST',
+    });
     if (error) {
+      setEnCours(false);
       setErreur('Le compte démo n’est pas disponible pour le moment.');
       return;
     }
+    await entrer(data.utilisateurId);
+  }
+
+  async function entrer(utilisateurId: string) {
+    await arriverSurLeCompte(utilisateurId);
     router.replace('/');
     router.refresh();
   }

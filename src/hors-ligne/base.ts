@@ -25,6 +25,7 @@ export type NouvelleLigne = z.infer<ReturnType<typeof ligneSchema>>;
 export type NouvelleSeance = z.infer<typeof seanceSchema>;
 export type SeanceLocale = NouvelleSeance & { creeLe: string };
 export type TentativeLocale = Donnees['tentatives'][number];
+export type Compte = Donnees['compte'];
 // refusée ou requalifiée, l'opération sort de l'envoi et reste affichée jusqu'à ce qu'on l'écarte
 type Suivi = { refusee?: string; requalifiee?: string };
 export type OperationEnAttente = Operation & Suivi & { numero: number };
@@ -36,6 +37,7 @@ interface BaseCroix extends DBSchema {
   seances: { key: string; value: SeanceLocale; indexes: { parDate: string } };
   tentatives: { key: string; value: TentativeLocale };
   file: { key: number; value: Operation & Suivi & { numero?: number } };
+  compte: { key: string; value: Compte };
 }
 
 type Magasin = 'sites' | 'secteurs' | 'lignes' | 'seances' | 'tentatives';
@@ -43,7 +45,7 @@ type Magasin = 'sites' | 'secteurs' | 'lignes' | 'seances' | 'tentatives';
 let base: Promise<IDBPDatabase<BaseCroix>> | undefined;
 
 function ouvrir() {
-  base ??= openDB<BaseCroix>('croix', 3, {
+  base ??= openDB<BaseCroix>('croix', 4, {
     upgrade(db, version) {
       if (version < 1) {
         db.createObjectStore('sites', { keyPath: 'id' });
@@ -56,6 +58,9 @@ function ouvrir() {
       }
       if (version < 3) {
         db.createObjectStore('tentatives', { keyPath: 'id' });
+      }
+      if (version < 4) {
+        db.createObjectStore('compte');
       }
     },
   });
@@ -280,7 +285,7 @@ export function estEnAttente(operation: OperationEnAttente) {
 export async function enregistrerDonnees(donnees: Donnees) {
   const db = await ouvrir();
   const magasins: Magasin[] = ['sites', 'secteurs', 'lignes', 'seances', 'tentatives'];
-  const tx = db.transaction([...magasins, 'file'], 'readwrite');
+  const tx = db.transaction([...magasins, 'file', 'compte'], 'readwrite');
   const file = (await tx.objectStore('file').getAll()) as OperationEnAttente[];
   const enAttente = new Set(file.filter(estEnAttente).map((operation) => operation.id));
 
@@ -300,6 +305,20 @@ export async function enregistrerDonnees(donnees: Donnees) {
   await remplacer('lignes', donnees.lignes);
   await remplacer('seances', donnees.seances);
   await remplacer('tentatives', donnees.tentatives);
+  await tx.objectStore('compte').put(donnees.compte, 'actuel');
+  await tx.done;
+}
+
+export async function lireCompte() {
+  return (await ouvrir()).get('compte', 'actuel');
+}
+
+// File comprise : rien ne doit partir au nom du compte suivant
+export async function oublierTout() {
+  const db = await ouvrir();
+  const magasins = [...db.objectStoreNames];
+  const tx = db.transaction(magasins, 'readwrite');
+  await Promise.all(magasins.map((magasin) => tx.objectStore(magasin).clear()));
   await tx.done;
 }
 

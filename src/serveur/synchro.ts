@@ -525,7 +525,9 @@ function doublon(id: string, memeProprietaire: boolean): Resultat {
 }
 
 // copie complète pour IndexedDB : un carnet personnel pèse peu, pas besoin de synchro incrémentale
-export async function donneesDe(utilisateurId: string) {
+// Le compte voyage avec les données : le téléphone sait à qui elles appartiennent
+export async function donneesDe(utilisateur: { id: string; lectureSeule: boolean }) {
+  const utilisateurId = utilisateur.id;
   const siteActif = { utilisateurId, supprimeLe: null };
   const [sites, secteurs, lignes, seances, tentatives] = await Promise.all([
     prisma.site.findMany({
@@ -573,6 +575,7 @@ export async function donneesDe(utilisateurId: string) {
   ]);
 
   return {
+    compte: { id: utilisateur.id, lectureSeule: utilisateur.lectureSeule },
     sites,
     secteurs,
     // une ligne retirée reste sur le téléphone : les anciennes séances l'affichent toujours,
