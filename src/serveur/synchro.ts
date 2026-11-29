@@ -1,16 +1,18 @@
 import { rang } from '@/domaine/cotations';
 import { aRequalifier } from '@/domaine/historique';
-import { ligneSchema, tentativeSchema } from '@/domaine/schemas';
-import { operationSchema, type Operation, type Resultat } from '@/domaine/synchro';
+import { ligneSchema, nomSecteurGeneral, tentativeSchema } from '@/domaine/schemas';
+import {
+  operationSchema,
+  rangDeTraitement,
+  type Operation,
+  type Resultat,
+} from '@/domaine/synchro';
 import { prisma } from '@/lib/prisma';
 
-const ordre: Record<Operation['type'], number> = {
-  site: 0,
-  secteur: 1,
-  ligne: 2,
-  seance: 3,
-  tentative: 4,
-};
+type Op<T extends Operation['type'], A extends Operation['action']> = Extract<
+  Operation,
+  { type: T; action: A }
+>;
 
 // Les résultats reviennent dans l'ordre du lot reçu, même si le traitement suit les dépendances
 export async function traiterLot(utilisateurId: string, operations: unknown[]) {
@@ -26,7 +28,7 @@ export async function traiterLot(utilisateurId: string, operations: unknown[]) {
     }
   });
 
-  valides.sort((a, b) => ordre[a.operation.type] - ordre[b.operation.type]);
+  valides.sort((a, b) => rangDeTraitement(a.operation) - rangDeTraitement(b.operation));
   for (const { index, operation } of valides) {
     resultats[index] = await traiter(utilisateurId, operation);
   }
@@ -38,16 +40,25 @@ function idDe(brute: unknown) {
   return typeof id === 'string' ? id : null;
 }
 
-async function traiter(utilisateurId: string, operation: Operation): Promise<Resultat> {
+export async function traiter(utilisateurId: string, operation: Operation): Promise<Resultat> {
+  if (operation.action === 'supprimer') return supprimer(utilisateurId, operation);
   switch (operation.type) {
     case 'site':
-      return creerSite(utilisateurId, operation);
+      return operation.action === 'creer'
+        ? creerSite(utilisateurId, operation)
+        : modifierSite(utilisateurId, operation);
     case 'secteur':
-      return creerSecteur(utilisateurId, operation);
+      return operation.action === 'creer'
+        ? creerSecteur(utilisateurId, operation)
+        : modifierSecteur(utilisateurId, operation);
     case 'ligne':
-      return creerLigne(utilisateurId, operation);
+      return operation.action === 'creer'
+        ? creerLigne(utilisateurId, operation)
+        : modifierLigne(utilisateurId, operation);
     case 'seance':
-      return creerSeance(utilisateurId, operation);
+      return operation.action === 'creer'
+        ? creerSeance(utilisateurId, operation)
+        : modifierSeance(utilisateurId, operation);
     case 'tentative':
       return operation.action === 'creer'
         ? creerTentative(utilisateurId, operation)
@@ -55,15 +66,19 @@ async function traiter(utilisateurId: string, operation: Operation): Promise<Res
   }
 }
 
+const ok = (id: string): Resultat => ({ id, statut: 'ok' });
+const dejaRecu = (id: string): Resultat => ({ id, statut: 'deja_recu' });
+const refuser = (id: string, raison: string): Resultat => ({ id, statut: 'refusee', raison });
+
 async function creerSite(
   utilisateurId: string,
-  { id, donnees, modifieLe }: Extract<Operation, { type: 'site' }>,
+  { id, donnees, modifieLe }: Op<'site', 'creer'>,
 ): Promise<Resultat> {
   const { count } = await prisma.site.createMany({
     data: [{ ...donnees, id, utilisateurId, ...horodatage(modifieLe) }],
     skipDuplicates: true,
   });
-  if (count === 1) return { id, statut: 'ok' };
+  if (count === 1) return ok(id);
 
   const existant = await prisma.site.findUnique({ where: { id }, select: { utilisateurId: true } });
   return doublon(id, existant?.utilisateurId === utilisateurId);
@@ -71,19 +86,19 @@ async function creerSite(
 
 export async function creerSecteur(
   utilisateurId: string,
-  { id, donnees, modifieLe }: Extract<Operation, { type: 'secteur' }>,
+  { id, donnees, modifieLe }: Op<'secteur', 'creer'>,
 ): Promise<Resultat> {
   const site = await prisma.site.findFirst({
     where: { id: donnees.siteId, utilisateurId, supprimeLe: null },
     select: { id: true },
   });
-  if (!site) return { id, statut: 'refusee', raison: 'Site inconnu' };
+  if (!site) return refuser(id, 'Site inconnu');
 
   const { count } = await prisma.secteur.createMany({
     data: [{ ...donnees, id, ...horodatage(modifieLe) }],
     skipDuplicates: true,
   });
-  if (count === 1) return { id, statut: 'ok' };
+  if (count === 1) return ok(id);
 
   const existant = await prisma.secteur.findUnique({
     where: { id },
@@ -94,16 +109,16 @@ export async function creerSecteur(
 
 export async function creerLigne(
   utilisateurId: string,
-  { id, donnees, modifieLe }: Extract<Operation, { type: 'ligne' }>,
+  { id, donnees, modifieLe }: Op<'ligne', 'creer'>,
 ): Promise<Resultat> {
   const secteur = await prisma.secteur.findFirst({
     where: { id: donnees.secteurId, supprimeLe: null, site: { utilisateurId, supprimeLe: null } },
     select: { site: { select: { type: true } } },
   });
-  if (!secteur) return { id, statut: 'refusee', raison: 'Secteur inconnu' };
+  if (!secteur) return refuser(id, 'Secteur inconnu');
 
   const ligne = ligneSchema(secteur.site.type).safeParse(donnees);
-  if (!ligne.success) return { id, statut: 'refusee', raison: ligne.error.issues[0].message };
+  if (!ligne.success) return refuser(id, ligne.error.issues[0].message);
 
   const { cotation, discipline } = ligne.data;
   const { count } = await prisma.ligne.createMany({
@@ -117,7 +132,7 @@ export async function creerLigne(
     ],
     skipDuplicates: true,
   });
-  if (count === 1) return { id, statut: 'ok' };
+  if (count === 1) return ok(id);
 
   const existante = await prisma.ligne.findUnique({
     where: { id },
@@ -128,13 +143,13 @@ export async function creerLigne(
 
 async function creerSeance(
   utilisateurId: string,
-  { id, donnees, modifieLe }: Extract<Operation, { type: 'seance' }>,
+  { id, donnees, modifieLe }: Op<'seance', 'creer'>,
 ): Promise<Resultat> {
   const site = await prisma.site.findFirst({
     where: { id: donnees.siteId, utilisateurId, supprimeLe: null },
     select: { id: true },
   });
-  if (!site) return { id, statut: 'refusee', raison: 'Site inconnu' };
+  if (!site) return refuser(id, 'Site inconnu');
 
   const { count } = await prisma.seance.createMany({
     data: [
@@ -148,7 +163,7 @@ async function creerSeance(
     ],
     skipDuplicates: true,
   });
-  if (count === 1) return { id, statut: 'ok' };
+  if (count === 1) return ok(id);
 
   const existante = await prisma.seance.findUnique({
     where: { id },
@@ -157,11 +172,9 @@ async function creerSeance(
   return doublon(id, existante?.utilisateurId === utilisateurId);
 }
 
-type OperationTentative = Extract<Operation, { type: 'tentative' }>;
-
 async function creerTentative(
   utilisateurId: string,
-  { id, donnees, modifieLe }: OperationTentative,
+  { id, donnees, modifieLe }: Op<'tentative', 'creer'>,
 ): Promise<Resultat> {
   const [seance, ligne] = await Promise.all([
     prisma.seance.findFirst({
@@ -177,16 +190,16 @@ async function creerTentative(
       select: { discipline: true, secteur: { select: { siteId: true } } },
     }),
   ]);
-  if (!seance) return { id, statut: 'refusee', raison: 'Séance inconnue' };
-  if (ligne?.secteur.siteId !== seance.siteId) {
-    return { id, statut: 'refusee', raison: 'Ligne inconnue sur ce site' };
-  }
+  if (!seance) return refuser(id, 'Séance inconnue');
+  if (ligne?.secteur.siteId !== seance.siteId) return refuser(id, 'Ligne inconnue sur ce site');
 
   const tentative = tentativeSchema(ligne.discipline).safeParse(donnees);
-  if (!tentative.success) {
-    return { id, statut: 'refusee', raison: tentative.error.issues[0].message };
-  }
+  if (!tentative.success) return refuser(id, tentative.error.issues[0].message);
 
+  // une ligne retirée de la séance puis remise : l'ancienne tentative supprimée lui laisse la place
+  await prisma.tentative.deleteMany({
+    where: { seanceId: donnees.seanceId, ligneId: donnees.ligneId, supprimeLe: { not: null } },
+  });
   const { count } = await prisma.tentative.createMany({
     data: [{ ...tentative.data, id, ...horodatage(modifieLe) }],
     skipDuplicates: true,
@@ -198,46 +211,256 @@ async function creerTentative(
     select: { seance: { select: { utilisateurId: true } } },
   });
   // rien sous cet identifiant : c'est l'unicité (séance, ligne) qui a bloqué la création
-  if (!existante) return { id, statut: 'refusee', raison: 'Ligne déjà notée dans cette séance' };
+  if (!existante) return refuser(id, 'Ligne déjà notée dans cette séance');
   return doublon(id, existante.seance.utilisateurId === utilisateurId);
+}
+
+type Etat = { modifieLe: Date; supprimeLe: Date | null };
+
+// Une suppression l'emporte toujours ; entre deux modifications, la plus récente gagne
+function depassee(id: string, existant: Etat, modifieLe: string, supprime: string) {
+  if (existant.supprimeLe) return refuser(id, supprime);
+  if (existant.modifieLe >= new Date(modifieLe)) return dejaRecu(id);
+  return null;
+}
+
+async function modifierSite(
+  utilisateurId: string,
+  { id, donnees, modifieLe }: Op<'site', 'modifier'>,
+): Promise<Resultat> {
+  const existant = await prisma.site.findFirst({
+    where: { id, utilisateurId },
+    select: { type: true, modifieLe: true, supprimeLe: true },
+  });
+  if (!existant) return refuser(id, 'Site inconnu');
+  const ecart = depassee(id, existant, modifieLe, 'Site supprimé entre-temps');
+  if (ecart) return ecart;
+  // une salle accepte des lignes sans cotation, pas les autres sites
+  if (donnees.type !== existant.type) return refuser(id, 'Le type d’un site ne change pas');
+
+  await prisma.site.update({
+    where: { id },
+    data: { nom: donnees.nom, lat: donnees.lat, lng: donnees.lng, modifieLe: new Date(modifieLe) },
+  });
+  return ok(id);
+}
+
+async function modifierSecteur(
+  utilisateurId: string,
+  { id, donnees, modifieLe }: Op<'secteur', 'modifier'>,
+): Promise<Resultat> {
+  const existant = await prisma.secteur.findFirst({
+    where: { id, site: { utilisateurId } },
+    select: { siteId: true, nom: true, modifieLe: true, supprimeLe: true },
+  });
+  if (!existant) return refuser(id, 'Secteur inconnu');
+  const ecart = depassee(id, existant, modifieLe, 'Secteur supprimé entre-temps');
+  if (ecart) return ecart;
+  if (donnees.siteId !== existant.siteId) return refuser(id, 'Un secteur ne change pas de site');
+  // le secteur Général reçoit les lignes créées sans secteur précis : il se reconnaît à son nom
+  if (existant.nom === nomSecteurGeneral) return refuser(id, 'Le secteur Général garde son nom');
+  if (donnees.nom === nomSecteurGeneral) {
+    return refuser(id, 'Ce nom est réservé au secteur Général');
+  }
+
+  await prisma.secteur.update({
+    where: { id },
+    data: { nom: donnees.nom, modifieLe: new Date(modifieLe) },
+  });
+  return ok(id);
+}
+
+async function modifierLigne(
+  utilisateurId: string,
+  { id, donnees, modifieLe }: Op<'ligne', 'modifier'>,
+): Promise<Resultat> {
+  const existante = await prisma.ligne.findFirst({
+    where: { id, secteur: { site: { utilisateurId } } },
+    select: {
+      discipline: true,
+      modifieLe: true,
+      supprimeLe: true,
+      secteur: { select: { siteId: true, site: { select: { type: true } } } },
+    },
+  });
+  if (!existante) return refuser(id, 'Ligne inconnue');
+  const ecart = depassee(id, existante, modifieLe, 'Ligne supprimée entre-temps');
+  if (ecart) return ecart;
+
+  const ligne = ligneSchema(existante.secteur.site.type).safeParse(donnees);
+  if (!ligne.success) return refuser(id, ligne.error.issues[0].message);
+  // les tentatives déjà notées dépendent de la discipline : à vue et mode n'existent qu'en voie
+  if (ligne.data.discipline !== existante.discipline) {
+    return refuser(id, 'Une ligne ne change pas de discipline');
+  }
+  const secteur = await prisma.secteur.findFirst({
+    where: { id: ligne.data.secteurId, siteId: existante.secteur.siteId, supprimeLe: null },
+    select: { id: true },
+  });
+  if (!secteur) return refuser(id, 'Secteur inconnu sur ce site');
+
+  const { cotation, discipline } = ligne.data;
+  await prisma.ligne.update({
+    where: { id },
+    data: {
+      ...ligne.data,
+      id: undefined,
+      discipline: undefined,
+      rang: cotation ? rang(discipline, cotation) : null,
+      retireeLe: donnees.retireeLe ? new Date(donnees.retireeLe) : null,
+      modifieLe: new Date(modifieLe),
+    },
+  });
+  return ok(id);
+}
+
+async function modifierSeance(
+  utilisateurId: string,
+  { id, donnees, modifieLe }: Op<'seance', 'modifier'>,
+): Promise<Resultat> {
+  const existante = await prisma.seance.findFirst({
+    where: { id, utilisateurId },
+    select: { siteId: true, date: true, modifieLe: true, supprimeLe: true },
+  });
+  if (!existante) return refuser(id, 'Séance inconnue');
+  const ecart = depassee(id, existante, modifieLe, 'Séance supprimée entre-temps');
+  if (ecart) return ecart;
+  if (donnees.siteId !== existante.siteId) return refuser(id, 'Une séance ne change pas de site');
+
+  const date = new Date(donnees.date);
+  await prisma.seance.update({
+    where: { id },
+    data: { date, notes: donnees.notes, modifieLe: new Date(modifieLe) },
+  });
+  if (date.getTime() === existante.date.getTime()) return ok(id);
+
+  // déplacée dans le temps, la séance change ce qui précède chacune de ses lignes
+  const tentatives = await prisma.tentative.findMany({
+    where: { seanceId: id, supprimeLe: null },
+    select: { ligneId: true },
+  });
+  let requalifiees = 0;
+  for (const { ligneId } of tentatives) {
+    requalifiees += (await requalifierLigne(utilisateurId, ligneId)).length;
+  }
+  if (requalifiees === 0) return ok(id);
+  return {
+    id,
+    statut: 'requalifiee',
+    raison:
+      requalifiees > 1
+        ? `avec la nouvelle date, ${requalifiees} croix passent en après travail`
+        : 'avec la nouvelle date, une croix passe en après travail',
+  };
 }
 
 async function modifierTentative(
   utilisateurId: string,
-  { id, donnees, modifieLe }: OperationTentative,
+  { id, donnees, modifieLe }: Op<'tentative', 'modifier'>,
 ): Promise<Resultat> {
   const existante = await prisma.tentative.findFirst({
-    where: {
-      id,
-      seanceId: donnees.seanceId,
-      ligneId: donnees.ligneId,
-      supprimeLe: null,
-      seance: { utilisateurId, supprimeLe: null },
-    },
-    select: { modifieLe: true, ligne: { select: { discipline: true } } },
+    where: { id, seanceId: donnees.seanceId, ligneId: donnees.ligneId, seance: { utilisateurId } },
+    select: { modifieLe: true, supprimeLe: true, ligne: { select: { discipline: true } } },
   });
-  if (!existante) return { id, statut: 'refusee', raison: 'Tentative inconnue' };
+  if (!existante) return refuser(id, 'Tentative inconnue');
+  const ecart = depassee(id, existante, modifieLe, 'Tentative supprimée entre-temps');
+  if (ecart) return ecart;
 
   const tentative = tentativeSchema(existante.ligne.discipline).safeParse(donnees);
-  if (!tentative.success) {
-    return { id, statut: 'refusee', raison: tentative.error.issues[0].message };
-  }
-
-  // la version la plus récente gagne : celle-ci est arrivée après une plus récente
-  const le = new Date(modifieLe);
-  if (existante.modifieLe >= le) return { id, statut: 'deja_recu' };
+  if (!tentative.success) return refuser(id, tentative.error.issues[0].message);
 
   const { essais, enchainee, style, mode, ressenti } = tentative.data;
   await prisma.tentative.update({
     where: { id },
-    data: { essais, enchainee, style, mode, ressenti, modifieLe: le },
+    data: { essais, enchainee, style, mode, ressenti, modifieLe: new Date(modifieLe) },
   });
   return requalifier(utilisateurId, donnees.ligneId, id);
 }
 
+// La suppression est logique et emporte ce qui dépend de l'élément supprimé. Un identifiant
+// inconnu, déjà supprimé ou appartenant à un autre répond deja_recu : renvoyer un lot reste
+// sans effet, et la réponse ne dit rien des données des autres.
+async function supprimer(
+  utilisateurId: string,
+  { type, id, modifieLe }: Extract<Operation, { action: 'supprimer' }>,
+): Promise<Resultat> {
+  const le = new Date(modifieLe);
+  const actif = { supprimeLe: null };
+  const supprime = { supprimeLe: le };
+  const lui = { supprimeLe: le, modifieLe: le };
+
+  switch (type) {
+    case 'site': {
+      const site = await prisma.site.findFirst({ where: { id, utilisateurId, ...actif } });
+      if (!site) return dejaRecu(id);
+      await prisma.$transaction([
+        prisma.tentative.updateMany({
+          where: {
+            ...actif,
+            OR: [{ seance: { siteId: id } }, { ligne: { secteur: { siteId: id } } }],
+          },
+          data: supprime,
+        }),
+        prisma.seance.updateMany({ where: { siteId: id, ...actif }, data: supprime }),
+        prisma.ligne.updateMany({ where: { secteur: { siteId: id }, ...actif }, data: supprime }),
+        prisma.secteur.updateMany({ where: { siteId: id, ...actif }, data: supprime }),
+        prisma.site.update({ where: { id }, data: lui }),
+      ]);
+      return ok(id);
+    }
+    case 'secteur': {
+      const secteur = await prisma.secteur.findFirst({
+        where: { id, ...actif, site: { utilisateurId } },
+        select: { nom: true },
+      });
+      if (!secteur) return dejaRecu(id);
+      if (secteur.nom === nomSecteurGeneral) {
+        return refuser(id, 'Le secteur Général ne se supprime pas');
+      }
+      await prisma.$transaction([
+        prisma.tentative.updateMany({
+          where: { ...actif, ligne: { secteurId: id } },
+          data: supprime,
+        }),
+        prisma.ligne.updateMany({ where: { secteurId: id, ...actif }, data: supprime }),
+        prisma.secteur.update({ where: { id }, data: lui }),
+      ]);
+      return ok(id);
+    }
+    case 'ligne': {
+      const ligne = await prisma.ligne.findFirst({
+        where: { id, ...actif, secteur: { site: { utilisateurId } } },
+      });
+      if (!ligne) return dejaRecu(id);
+      await prisma.$transaction([
+        prisma.tentative.updateMany({ where: { ligneId: id, ...actif }, data: supprime }),
+        prisma.ligne.update({ where: { id }, data: lui }),
+      ]);
+      return ok(id);
+    }
+    case 'seance': {
+      const seance = await prisma.seance.findFirst({ where: { id, utilisateurId, ...actif } });
+      if (!seance) return dejaRecu(id);
+      await prisma.$transaction([
+        prisma.tentative.updateMany({ where: { seanceId: id, ...actif }, data: supprime }),
+        prisma.seance.update({ where: { id }, data: lui }),
+      ]);
+      return ok(id);
+    }
+    case 'tentative': {
+      const tentative = await prisma.tentative.findFirst({
+        where: { id, ...actif, seance: { utilisateurId } },
+      });
+      if (!tentative) return dejaRecu(id);
+      await prisma.tentative.update({ where: { id }, data: lui });
+      return ok(id);
+    }
+  }
+}
+
 // Repasse toute la ligne : un essai raté noté sur un autre téléphone, ou une séance plus ancienne
 // saisie après coup, peut faire tomber un flash déjà enregistré
-async function requalifier(utilisateurId: string, ligneId: string, id: string): Promise<Resultat> {
+async function requalifierLigne(utilisateurId: string, ligneId: string) {
   const tentatives = await prisma.tentative.findMany({
     where: { ligneId, supprimeLe: null, seance: { utilisateurId, supprimeLe: null } },
     select: {
@@ -254,7 +477,6 @@ async function requalifier(utilisateurId: string, ligneId: string, id: string): 
       seanceCreeeLe: seance.creeLe,
     })),
   );
-  if (ids.length === 0) return { id, statut: 'ok' };
 
   // modifieLe ne bouge pas : la prochaine modification du téléphone doit toujours passer
   await prisma.$transaction(
@@ -267,6 +489,13 @@ async function requalifier(utilisateurId: string, ligneId: string, id: string): 
         }),
       ),
   );
+  return ids;
+}
+
+async function requalifier(utilisateurId: string, ligneId: string, id: string): Promise<Resultat> {
+  const ids = await requalifierLigne(utilisateurId, ligneId);
+  if (ids.length === 0) return ok(id);
+
   const ligne = await prisma.ligne.findUnique({ where: { id: ligneId }, select: { nom: true } });
   return {
     id,
@@ -286,9 +515,7 @@ function horodatage(modifieLe: string) {
 
 // la création a été ignorée : soit un renvoi du même téléphone, soit l'identifiant d'un autre
 function doublon(id: string, memeProprietaire: boolean): Resultat {
-  return memeProprietaire
-    ? { id, statut: 'deja_recu' }
-    : { id, statut: 'refusee', raison: 'Identifiant déjà utilisé' };
+  return memeProprietaire ? dejaRecu(id) : refuser(id, 'Identifiant déjà utilisé');
 }
 
 // copie complète pour IndexedDB : un carnet personnel pèse peu, pas besoin de synchro incrémentale
@@ -304,7 +531,7 @@ export async function donneesDe(utilisateurId: string) {
       select: { id: true, siteId: true, nom: true },
     }),
     prisma.ligne.findMany({
-      where: { supprimeLe: null, retireeLe: null, secteur: { supprimeLe: null, site: siteActif } },
+      where: { supprimeLe: null, secteur: { supprimeLe: null, site: siteActif } },
       select: {
         id: true,
         secteurId: true,
@@ -316,6 +543,7 @@ export async function donneesDe(utilisateurId: string) {
         circuitCouleur: true,
         circuitNumero: true,
         degaines: true,
+        retireeLe: true,
       },
     }),
     prisma.seance.findMany({
@@ -341,7 +569,12 @@ export async function donneesDe(utilisateurId: string) {
   return {
     sites,
     secteurs,
-    lignes,
+    // une ligne retirée reste sur le téléphone : les anciennes séances l'affichent toujours,
+    // la recherche de la saisie l'écarte
+    lignes: lignes.map((ligne) => ({
+      ...ligne,
+      retireeLe: ligne.retireeLe?.toISOString() ?? null,
+    })),
     seances: seances.map((seance) => ({
       ...seance,
       date: seance.date.toISOString().slice(0, 10),

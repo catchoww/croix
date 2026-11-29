@@ -1,5 +1,11 @@
-import { TAILLE_MAX_LOT, VERSION_SYNCHRO, type Resultat } from '@/domaine/synchro';
-import { appliquerResultats, enregistrerDonnees, estEnAttente, lireFile } from './base';
+import { TAILLE_MAX_LOT, VERSION_SYNCHRO, type Operation, type Resultat } from '@/domaine/synchro';
+import {
+  appliquerResultats,
+  enregistrerDonnees,
+  estEnAttente,
+  lireFile,
+  type OperationEnAttente,
+} from './base';
 
 export type EtatSynchro = 'a-jour' | 'hors-ligne' | 'connexion-requise' | 'erreur';
 
@@ -35,13 +41,7 @@ async function envoyerPuisRecevoir(): Promise<EtatSynchro> {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         version: VERSION_SYNCHRO,
-        operations: operations.map(({ type, action, id, donnees, modifieLe }) => ({
-          type,
-          action,
-          id,
-          donnees,
-          modifieLe,
-        })),
+        operations: operations.map(versEnvoi),
       }),
     });
     if (typeof reponse === 'string') return reponse;
@@ -69,4 +69,11 @@ async function appeler(init: RequestInit): Promise<Response | EtatSynchro> {
   if (reponse.status === 401) return 'connexion-requise';
   if (!reponse.ok) return 'erreur';
   return reponse;
+}
+
+// le numéro et le suivi restent sur le téléphone, le serveur reçoit l'opération seule
+function versEnvoi(operation: OperationEnAttente): Operation {
+  const { type, action, id, modifieLe } = operation;
+  if (operation.action === 'supprimer') return { type, action: 'supprimer', id, modifieLe };
+  return { type, action, id, donnees: operation.donnees, modifieLe } as Operation;
 }
