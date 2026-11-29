@@ -5,6 +5,7 @@ import { modes, ressentis } from '@/domaine/schemas';
 import { stylesPossibles } from '@/domaine/styles';
 import type { LigneLocale, TentativeLocale } from '@/hors-ligne/base';
 import { Chevron } from '../chevron';
+import { Confirmation } from '../confirmation';
 import { dateCourte } from '../dates';
 import { libellesMode, libellesRessenti, libellesStyle } from '../libelles';
 import { Segments } from '../segments';
@@ -28,6 +29,7 @@ export function CarteTentative({
   ouverte,
   onBasculer,
   onModifier,
+  onRetirer,
 }: {
   tentative: TentativeLocale;
   ligne: LigneLocale;
@@ -35,6 +37,7 @@ export function CarteTentative({
   ouverte: boolean;
   onBasculer: () => void;
   onModifier: (tentative: TentativeLocale) => void;
+  onRetirer: () => void;
 }) {
   const idRessenti = useId();
   const dejaEssayee = avant.length > 0;
@@ -169,6 +172,13 @@ export function CarteTentative({
               ))}
             </div>
           </div>
+
+          <Confirmation
+            libelle="Retirer de la séance"
+            question={`${ligne.nom} et ses essais du jour seront retirés de la séance.`}
+            confirmer="Retirer"
+            onConfirmer={onRetirer}
+          />
         </div>
       )}
     </li>

@@ -5,9 +5,13 @@ import {
   creerLigne,
   enregistrerTentative,
   lireSeance,
+  modifierSeance,
+  supprimerSeance,
+  supprimerTentative,
   versLigneLocale,
   type LigneLocale,
   type NouvelleLigne,
+  type SeanceLocale,
   type SeanceLue,
   type SecteurLocal,
   type TentativeLocale,
@@ -18,8 +22,9 @@ import { dateLongue } from '../dates';
 import { Retour } from '../retour';
 import { AjoutLigne } from './ajout-ligne';
 import { CarteTentative } from './carte-tentative';
+import { DetailsSeance } from './details-seance';
 import { EtatSynchro } from './etat-synchro';
-import { sansRequete } from './navigation';
+import { allerA, sansRequete } from './navigation';
 import { passagesAvant } from './passages';
 
 function Cadre({ children }: { children: ReactNode }) {
@@ -108,6 +113,34 @@ export function SaisieSeance({ id, synchro }: { id: string; synchro: Synchro }) 
     });
   }
 
+  function retirer(tentative: TentativeLocale) {
+    setLue(
+      (avant) =>
+        avant && {
+          ...avant,
+          tentatives: avant.tentatives.filter((autre) => autre.id !== tentative.id),
+        },
+    );
+    setOuverte(null);
+    ecrire(() => supprimerTentative(tentative.id));
+  }
+
+  function modifierLaSeance(seance: SeanceLocale) {
+    setLue((avant) => avant && { ...avant, seance });
+    ecrire(() => modifierSeance(seance));
+  }
+
+  // la liste relit IndexedDB en s'affichant : elle attend que la suppression y soit écrite
+  function supprimerLaSeance() {
+    ecritures.current++;
+    supprimerSeance(id)
+      .then(() => {
+        synchroniser();
+        allerA('/seance');
+      })
+      .catch(() => setEchec(true));
+  }
+
   function creerPuisNoter(nouvelle: NouvelleLigne, secteur?: SecteurLocal) {
     const ligne = versLigneLocale(nouvelle);
     setLue(
@@ -181,6 +214,7 @@ export function SaisieSeance({ id, synchro }: { id: string; synchro: Synchro }) 
               ouverte={ouverteAffichee === tentative.id}
               onBasculer={() => setOuverte(ouverteAffichee === tentative.id ? null : tentative.id)}
               onModifier={(suivante) => modifier(suivante, ligne)}
+              onRetirer={() => retirer(tentative)}
             />
           ))}
         </ol>
@@ -189,11 +223,19 @@ export function SaisieSeance({ id, synchro }: { id: string; synchro: Synchro }) 
       <AjoutLigne
         site={lue.site}
         secteurs={lue.secteurs}
-        lignes={lue.lignes.filter((ligne) => !dansLaSeance.has(ligne.id))}
+        // une ligne retirée (salle démontée, bloc cassé) n'est plus proposée
+        lignes={lue.lignes.filter((ligne) => !dansLaSeance.has(ligne.id) && !ligne.retireeLe)}
         passages={passages}
         ouvertAuDepart={notees.length === 0}
         onChoisir={(ligne) => noter(ligne)}
         onCreer={creerPuisNoter}
+      />
+
+      <DetailsSeance
+        key={lue.seance.id}
+        seance={lue.seance}
+        onModifier={modifierLaSeance}
+        onSupprimer={supprimerLaSeance}
       />
     </Cadre>
   );
