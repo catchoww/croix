@@ -17,11 +17,11 @@ const barlowCondensed = Barlow_Condensed({
 export const metadata: Metadata = {
   title: 'Croix',
   description: 'Carnet de grimpe, bloc et voie',
-  appleWebApp: { capable: true, title: 'Croix', statusBarStyle: 'black-translucent' },
+  appleWebApp: { capable: true, title: 'Croix', statusBarStyle: 'default' },
 };
 
 export const viewport: Viewport = {
-  themeColor: '#1c1917',
+  themeColor: '#fbfbfc',
 };
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
