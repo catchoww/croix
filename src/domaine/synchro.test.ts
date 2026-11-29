@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { operationSchema } from './synchro';
+import { operationSchema, rangDeTraitement } from './synchro';
+
+type Type = Parameters<typeof rangDeTraitement>[0]['type'];
 
 const siteId = '3d6b9e21-7a4c-4f8e-b2d5-1c9a6e3f7b40';
 const secteurId = '8f2a5d13-4b7e-4c9a-a6f1-2e8d5b9c3a70';
@@ -68,19 +70,75 @@ describe('operationSchema', () => {
     expect(operationSchema.safeParse(tentative('modifier')).success).toBe(true);
   });
 
-  it('refuse la suppression d’une tentative', () => {
-    expect(operationSchema.safeParse(tentative('supprimer')).success).toBe(false);
+  it('accepte la suppression d’une tentative, sans données', () => {
+    const suppression = { type: 'tentative', action: 'supprimer', id: tentativeId, modifieLe };
+    expect(operationSchema.safeParse(suppression).success).toBe(true);
   });
 
-  it('refuse la modification d’un site', () => {
+  it('accepte la modification d’un site', () => {
     const site = { type: 'site', action: 'modifier', id: siteId, modifieLe };
     expect(
       operationSchema.safeParse({ ...site, donnees: { id: siteId, nom: 'Cuvier', type: 'BLOC' } })
         .success,
-    ).toBe(false);
+    ).toBe(true);
+  });
+
+  it('demande la date de retrait pour modifier une ligne', () => {
+    const modification = { ...ligne({ cotation: '6A' }), action: 'modifier' };
+    expect(operationSchema.safeParse(modification).success).toBe(false);
+    const retiree = {
+      ...modification,
+      donnees: { ...modification.donnees, retireeLe: '2026-11-29T10:00:00.000Z' },
+    };
+    expect(operationSchema.safeParse(retiree).success).toBe(true);
   });
 
   it('refuse un type inconnu', () => {
     expect(operationSchema.safeParse({ ...secteur, type: 'topo' }).success).toBe(false);
+  });
+});
+
+describe('rangDeTraitement', () => {
+  const trier = (operations: { type: Type; action: string; nom: string }[]) =>
+    operations.toSorted((a, b) => rangDeTraitement(a) - rangDeTraitement(b)).map((o) => o.nom);
+
+  it('crée les parents avant les enfants', () => {
+    expect(
+      trier([
+        { type: 'tentative', action: 'creer', nom: 'tentative' },
+        { type: 'seance', action: 'creer', nom: 'séance' },
+        { type: 'ligne', action: 'modifier', nom: 'ligne' },
+        { type: 'site', action: 'creer', nom: 'site' },
+      ]),
+    ).toEqual(['site', 'ligne', 'séance', 'tentative']);
+  });
+
+  it('supprime une séance après les tentatives notées dedans', () => {
+    expect(
+      trier([
+        { type: 'seance', action: 'creer', nom: 'création' },
+        { type: 'seance', action: 'supprimer', nom: 'suppression' },
+        { type: 'tentative', action: 'creer', nom: 'tentative' },
+      ]),
+    ).toEqual(['création', 'tentative', 'suppression']);
+  });
+
+  it('supprime les enfants avant les parents', () => {
+    expect(
+      trier([
+        { type: 'site', action: 'supprimer', nom: 'site' },
+        { type: 'ligne', action: 'supprimer', nom: 'ligne' },
+        { type: 'seance', action: 'supprimer', nom: 'séance' },
+      ]),
+    ).toEqual(['séance', 'ligne', 'site']);
+  });
+
+  it('garde l’ordre du lot pour une ligne retirée de la séance puis remise', () => {
+    expect(
+      trier([
+        { type: 'tentative', action: 'supprimer', nom: 'retrait' },
+        { type: 'tentative', action: 'creer', nom: 'remise' },
+      ]),
+    ).toEqual(['retrait', 'remise']);
   });
 });
