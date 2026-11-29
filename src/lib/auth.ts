@@ -7,7 +7,11 @@ import { prisma } from './prisma';
 
 export const auth = betterAuth({
   database: prismaAdapter(prisma, { provider: 'postgresql' }),
-  user: { modelName: 'utilisateur' },
+  user: {
+    modelName: 'utilisateur',
+    // input: false : personne ne se met en lecture seule, ni ne s'en sort, depuis l'API
+    additionalFields: { lectureSeule: { type: 'boolean', defaultValue: false, input: false } },
+  },
   // on ne se reconnecte pas au pied d'un bloc
   session: { expiresIn: 60 * 60 * 24 * 90 },
   plugins: [
