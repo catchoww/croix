@@ -27,6 +27,8 @@
   --color-attente: #9a5f06;
   --color-erreur: #b42318;
   --color-erreur-pale: #fdeceb;
+  /* la pluie des sites, seule couleur de donnée hors du violet */
+  --color-pluie: #2e7cc4;
 }
 
 /* Thème sombre, la nuit au pied des blocs : du graphite bleuté, des surfaces un peu plus claires
@@ -49,6 +51,7 @@
   --color-attente: #f0b44c;
   --color-erreur: #ff7a6e;
   --color-erreur-pale: #3b1a18;
+  --color-pluie: #4a98e0;
   color-scheme: dark;
 }
 
