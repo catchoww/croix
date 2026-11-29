@@ -49,9 +49,7 @@ async function creerSite(
   if (count === 1) return { id, statut: 'ok' };
 
   const existant = await prisma.site.findUnique({ where: { id }, select: { utilisateurId: true } });
-  return existant?.utilisateurId === utilisateurId
-    ? { id, statut: 'deja_recu' }
-    : { id, statut: 'refusee', raison: 'Identifiant déjà utilisé' };
+  return doublon(id, existant?.utilisateurId === utilisateurId);
 }
 
 async function creerSeance(
@@ -82,7 +80,12 @@ async function creerSeance(
     where: { id },
     select: { utilisateurId: true },
   });
-  return existante?.utilisateurId === utilisateurId
+  return doublon(id, existante?.utilisateurId === utilisateurId);
+}
+
+// la création a été ignorée : soit un renvoi du même téléphone, soit l'identifiant d'un autre
+function doublon(id: string, memeProprietaire: boolean): Resultat {
+  return memeProprietaire
     ? { id, statut: 'deja_recu' }
     : { id, statut: 'refusee', raison: 'Identifiant déjà utilisé' };
 }
