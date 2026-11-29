@@ -58,7 +58,7 @@ async function creerSite(
   return doublon(id, existant?.utilisateurId === utilisateurId);
 }
 
-async function creerSecteur(
+export async function creerSecteur(
   utilisateurId: string,
   { id, donnees, modifieLe }: Extract<Operation, { type: 'secteur' }>,
 ): Promise<Resultat> {

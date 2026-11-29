@@ -7,6 +7,7 @@ import { utilisateurConnecte } from '@/serveur/session';
 import { libellesDiscipline, libellesType } from '../../libelles';
 import { Retour } from '../../retour';
 import { FormulaireLigne } from './formulaire-ligne';
+import { FormulaireSecteur } from './formulaire-secteur';
 
 export const metadata: Metadata = { title: 'Site · Croix' };
 
@@ -64,6 +65,14 @@ async function ContenuSite({ params }: { params: Promise<{ id: string }> }) {
           )}
         </section>
       ))}
+
+      <section className="flex flex-col gap-3">
+        <h2 className="text-lg font-medium">Nouveau secteur</h2>
+        <p className="text-sm text-gris">
+          Les lignes vont dans « Général » tant que le site n’a pas d’autre secteur.
+        </p>
+        <FormulaireSecteur siteId={site.id} />
+      </section>
     </>
   );
 }

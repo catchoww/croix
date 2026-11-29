@@ -2,10 +2,10 @@
 
 import { refresh } from 'next/cache';
 import { redirect } from 'next/navigation';
-import { ligneSchema, nomSecteurGeneral, siteSchema } from '@/domaine/schemas';
+import { ligneSchema, nomSecteurGeneral, secteurSchema, siteSchema } from '@/domaine/schemas';
 import { prisma } from '@/lib/prisma';
 import { utilisateurConnecte } from '@/serveur/session';
-import { creerLigne } from '@/serveur/synchro';
+import { creerLigne, creerSecteur } from '@/serveur/synchro';
 
 export type EtatFormulaire = { erreur?: string; ajoute?: string };
 
@@ -68,4 +68,29 @@ export async function ajouterLigne(
 
   refresh();
   return { ajoute: ligne.data.nom };
+}
+
+export async function ajouterSecteur(
+  _etat: EtatFormulaire,
+  formData: FormData,
+): Promise<EtatFormulaire> {
+  const utilisateur = await utilisateurConnecte();
+  const secteur = secteurSchema.safeParse({
+    id: crypto.randomUUID(),
+    siteId: formData.get('siteId'),
+    nom: formData.get('nom'),
+  });
+  if (!secteur.success) return { erreur: secteur.error.issues[0].message };
+
+  const resultat = await creerSecteur(utilisateur.id, {
+    type: 'secteur',
+    action: 'creer',
+    id: secteur.data.id,
+    donnees: secteur.data,
+    modifieLe: new Date().toISOString(),
+  });
+  if (resultat.statut === 'refusee') return { erreur: resultat.raison };
+
+  refresh();
+  return { ajoute: secteur.data.nom };
 }
