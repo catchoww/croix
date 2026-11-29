@@ -66,41 +66,42 @@ export const seanceSchema = z.object({
   notes: z.string().trim().max(2000).nullish(),
 });
 
-export function tentativeSchema(discipline: Discipline) {
-  return z
-    .object({
-      id: z.uuid(),
-      seanceId: z.uuid(),
-      ligneId: z.uuid(),
-      essais: z.int().min(1).max(999),
-      enchainee: z.boolean(),
-      style: z.enum(styles).nullable(),
-      mode: z.enum(modes).nullable(),
-      ressenti: z.enum(ressentis).nullable(),
-    })
-    .superRefine((tentative, ctx) => {
-      const refuser = (path: string, message: string) =>
-        ctx.addIssue({ code: 'custom', path: [path], message });
+// Le format seul : les règles qui dépendent de la discipline de la ligne sont dans tentativeSchema
+export const champsTentative = z.object({
+  id: z.uuid(),
+  seanceId: z.uuid(),
+  ligneId: z.uuid(),
+  essais: z.int().min(1).max(999),
+  enchainee: z.boolean(),
+  style: z.enum(styles).nullable(),
+  mode: z.enum(modes).nullable(),
+  ressenti: z.enum(ressentis).nullable(),
+});
 
-      if (tentative.enchainee && !tentative.style) {
-        refuser('style', 'Choisis le style de la croix');
-      }
-      if (!tentative.enchainee && tentative.style) {
-        refuser('style', 'Une ligne pas enchaînée n’a pas de style');
-      }
-      if (discipline === 'BLOC' && tentative.style === 'A_VUE') {
-        refuser('style', 'À vue n’existe qu’en voie');
-      }
-      if (tentative.enchainee && tentative.essais > 1 && tentative.style !== 'APRES_TRAVAIL') {
-        refuser('style', 'Plusieurs essais pour réussir, c’est après travail');
-      }
-      if (discipline === 'VOIE' && !tentative.mode) {
-        refuser('mode', 'Choisis tête ou moulinette');
-      }
-      if (discipline === 'BLOC' && tentative.mode) {
-        refuser('mode', 'Pas de mode en bloc');
-      }
-    });
+export function tentativeSchema(discipline: Discipline) {
+  return champsTentative.superRefine((tentative, ctx) => {
+    const refuser = (path: string, message: string) =>
+      ctx.addIssue({ code: 'custom', path: [path], message });
+
+    if (tentative.enchainee && !tentative.style) {
+      refuser('style', 'Choisis le style de la croix');
+    }
+    if (!tentative.enchainee && tentative.style) {
+      refuser('style', 'Une ligne pas enchaînée n’a pas de style');
+    }
+    if (discipline === 'BLOC' && tentative.style === 'A_VUE') {
+      refuser('style', 'À vue n’existe qu’en voie');
+    }
+    if (tentative.enchainee && tentative.essais > 1 && tentative.style !== 'APRES_TRAVAIL') {
+      refuser('style', 'Plusieurs essais pour réussir, c’est après travail');
+    }
+    if (discipline === 'VOIE' && !tentative.mode) {
+      refuser('mode', 'Choisis tête ou moulinette');
+    }
+    if (discipline === 'BLOC' && tentative.mode) {
+      refuser('mode', 'Pas de mode en bloc');
+    }
+  });
 }
 
 export type Tentative = z.infer<ReturnType<typeof tentativeSchema>>;
