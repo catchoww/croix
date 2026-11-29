@@ -10,6 +10,7 @@ import { Chevron } from './chevron';
 import { ChoixTheme } from './choix-theme';
 import { CroixDuMois } from './croix-du-mois';
 import { dateLongue, jourDe } from './dates';
+import { EchangeCarnet } from './echange-carnet';
 import { EtatEnvoi } from './etat-envoi';
 import { libellesDiscipline } from './libelles';
 import { Marque } from './marque';
@@ -58,6 +59,9 @@ async function Tableau() {
           <div className="flex flex-col gap-2">
             <p className="text-sm text-gris">Apparence</p>
             <ChoixTheme />
+          </div>
+          <div className="border-t border-trait pt-3">
+            <EchangeCarnet lectureSeule={utilisateur.lectureSeule} />
           </div>
           <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-trait pt-3 text-sm">
             <p className="min-w-0 truncate text-gris">
