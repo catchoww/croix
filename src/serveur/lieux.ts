@@ -56,3 +56,36 @@ export function siteDe(utilisateurId: string, id: string) {
     },
   });
 }
+
+export function ligneDe(utilisateurId: string, id: string) {
+  return prisma.ligne.findFirst({
+    where: {
+      id,
+      supprimeLe: null,
+      secteur: { supprimeLe: null, site: { utilisateurId, supprimeLe: null } },
+    },
+    select: {
+      nom: true,
+      discipline: true,
+      cotation: true,
+      hauteur: true,
+      departAssis: true,
+      circuitCouleur: true,
+      circuitNumero: true,
+      degaines: true,
+      secteur: { select: { nom: true, site: { select: { id: true, nom: true, type: true } } } },
+      tentatives: {
+        where: { supprimeLe: null, seance: { supprimeLe: null } },
+        select: {
+          id: true,
+          essais: true,
+          enchainee: true,
+          style: true,
+          mode: true,
+          ressenti: true,
+          seance: { select: { date: true, creeLe: true } },
+        },
+      },
+    },
+  });
+}
