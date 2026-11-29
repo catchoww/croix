@@ -3,6 +3,7 @@
 import type { SeanceLocale } from '@/hors-ligne/base';
 import { Confirmation } from '../confirmation';
 import { aujourdhui } from '../dates';
+import { PartageSeance } from './partage-seance';
 
 export function DetailsSeance({
   seance,
@@ -45,6 +46,7 @@ export function DetailsSeance({
           className="champ py-3 text-base"
         />
       </label>
+      <PartageSeance seanceId={seance.id} />
       <Confirmation
         libelle="Supprimer la séance"
         question="La séance et tout ce qui y est noté seront supprimés, sur ce téléphone comme sur le serveur."
