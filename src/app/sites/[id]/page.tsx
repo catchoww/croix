@@ -1,9 +1,11 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import { z } from 'zod';
 import { siteDe } from '@/serveur/lieux';
 import { utilisateurConnecte } from '@/serveur/session';
+import { Chevron } from '../../chevron';
 import { Chiffre } from '../../chiffre';
 import { detailsLigne } from '../../details-ligne';
 import { libellesType } from '../../libelles';
@@ -91,14 +93,17 @@ function LigneDuSite({ ligne, salle }: { ligne: Ligne; salle: boolean }) {
   const details = detailsLigne(ligne, { avecDiscipline: salle });
 
   return (
-    <li className="flex items-center gap-4 border-b border-trait py-3">
-      <TuileCotation cotation={ligne.cotation} />
-      <div className="min-w-0">
-        <p className="truncate">{ligne.nom}</p>
-        {details.length > 0 && (
-          <p className="text-sm text-gris first-letter:uppercase">{details.join(', ')}</p>
-        )}
-      </div>
+    <li className="border-b border-trait">
+      <Link href={`/lignes/${ligne.id}`} className="flex items-center gap-4 py-3 active:bg-trait">
+        <TuileCotation cotation={ligne.cotation} />
+        <div className="min-w-0 flex-1">
+          <p className="truncate">{ligne.nom}</p>
+          {details.length > 0 && (
+            <p className="text-sm text-gris first-letter:uppercase">{details.join(', ')}</p>
+          )}
+        </div>
+        <Chevron className="size-5 shrink-0 -rotate-90 text-gris" />
+      </Link>
     </li>
   );
 }
