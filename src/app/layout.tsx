@@ -1,32 +1,36 @@
 import type { Metadata, Viewport } from 'next';
 import { SerwistProvider } from '@serwist/turbopack/react';
-import { Geist, Geist_Mono } from 'next/font/google';
+import { Barlow_Condensed, Instrument_Sans } from 'next/font/google';
 import './globals.css';
 
-const geistSans = Geist({
-  variable: '--font-geist-sans',
+const instrumentSans = Instrument_Sans({
+  variable: '--font-instrument-sans',
   subsets: ['latin'],
 });
 
-const geistMono = Geist_Mono({
-  variable: '--font-geist-mono',
+const barlowCondensed = Barlow_Condensed({
+  variable: '--font-barlow-condensed',
   subsets: ['latin'],
+  weight: ['500', '600'],
 });
 
 export const metadata: Metadata = {
   title: 'Croix',
   description: 'Carnet de grimpe, bloc et voie',
-  appleWebApp: { capable: true, title: 'Croix', statusBarStyle: 'black-translucent' },
+  appleWebApp: { capable: true, title: 'Croix', statusBarStyle: 'default' },
 };
 
 export const viewport: Viewport = {
-  themeColor: '#1c1917',
+  themeColor: '#fbfbfc',
 };
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
-    <html lang="fr" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
-      <body className="flex min-h-full flex-col">
+    <html
+      lang="fr"
+      className={`${instrumentSans.variable} ${barlowCondensed.variable} h-full antialiased`}
+    >
+      <body className="flex min-h-full flex-col bg-craie text-encre">
         <SerwistProvider swUrl="/serwist/sw.js" disable={process.env.NODE_ENV === 'development'}>
           {children}
         </SerwistProvider>

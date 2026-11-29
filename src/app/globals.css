@@ -1,26 +1,28 @@
 @import 'tailwindcss';
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-instrument-sans);
+  --font-chiffres: var(--font-barlow-condensed);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+@theme {
+  --color-craie: #fbfbfc;
+  --color-encre: #1b1f24;
+  --color-gris: #6b7280;
+  --color-trait: #e7e8eb;
+  --color-accent: #5b4bdb;
+  --color-accent-pale: #eeebfd;
+  --color-accent-fonce: #3b2fa8;
+  --color-ok: #1f8a5b;
+  --color-attente: #c27c0e;
+  --color-erreur: #b42318;
+  --color-erreur-pale: #fef3f2;
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@utility champ {
+  @apply w-full rounded-2xl border border-trait bg-white px-4 text-encre outline-none placeholder:text-gris/60 focus:border-accent focus:ring-4 focus:ring-accent/15;
+}
+
+@utility bouton {
+  @apply flex items-center justify-center gap-2 font-medium outline-accent select-none focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-40;
 }

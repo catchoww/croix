@@ -216,6 +216,18 @@ L’API Background Sync n’existe pas sur Safari, d’où la synchro déclench�
 
 Lecture en Server Components, écriture en Server Actions validées par Zod. `/seance` fait exception : c’est une page statique en cache, rendue côté client depuis IndexedDB, qui écrit dans la file et passe par `/api/sync`, avec ou sans réseau. Hors ligne, les autres pages affichent leur dernière version en cache, si elles ont déjà été consultées.
 
+### Interface
+
+Thème clair, pensé pour être lu dehors et utilisé d’une main :
+
+- fond blanc craie (`#fbfbfc`), texte graphite (`#1b1f24`), filets gris clair entre les lignes plutôt que des cartes ;
+- une seule couleur d’action, le violet des dégaines (`#5b4bdb`), réservée aux boutons principaux et aux éléments actifs ;
+- Instrument Sans pour le texte, Barlow Condensed pour tous les chiffres (cotations, dates, compteurs), qui restent lisibles en grand sans prendre de place ;
+- les chiffres passent en premier : la cotation max et la pyramide sont mises en avant dès qu’il y a des croix ;
+- cibles d’au moins 44 px, les actions principales en bas de l’écran, sous le pouce.
+
+Les couleurs et les polices sont déclarées dans `src/app/globals.css`, avec deux classes partagées : `champ` pour les saisies et `bouton` pour les boutons.
+
 ## Stack
 
 - Next.js (App Router), TypeScript strict

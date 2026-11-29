@@ -40,11 +40,11 @@ export function FormulaireConnexion() {
 
   return codeEnvoye ? (
     <form onSubmit={seConnecter} className="flex flex-col gap-4">
-      <p>
-        Code envoyé à <strong>{email}</strong>.
+      <p className="text-gris">
+        Code envoyé à <span className="text-encre">{email}</span>
       </p>
-      <label className="flex flex-col gap-2 font-semibold">
-        Code reçu
+      <label className="flex flex-col gap-2 text-sm text-gris">
+        Code à 6 chiffres
         <input
           value={code}
           onChange={(event) => setCode(event.target.value)}
@@ -54,39 +54,52 @@ export function FormulaireConnexion() {
           maxLength={6}
           required
           autoFocus
-          className="h-14 rounded-xl border-2 border-stone-800 px-4 text-center text-2xl tracking-[0.5em]"
+          className="h-16 champ text-center font-chiffres text-4xl font-medium tracking-[0.4em]"
         />
       </label>
-      {erreur && <p className="font-semibold text-red-700">{erreur}</p>}
+      {erreur && (
+        <p role="alert" className="text-sm text-erreur">
+          {erreur}
+        </p>
+      )}
       <button
         disabled={enCours}
-        className="h-14 rounded-xl bg-stone-900 text-lg font-bold text-white disabled:opacity-50"
+        className="bouton h-14 rounded-2xl bg-accent text-lg text-white active:bg-accent-fonce"
       >
         Se connecter
       </button>
-      <button type="button" onClick={() => setCodeEnvoye(false)} className="h-12 underline">
+      <button
+        type="button"
+        onClick={() => setCodeEnvoye(false)}
+        className="bouton h-12 rounded-2xl font-normal text-gris active:bg-trait"
+      >
         Changer d’adresse
       </button>
     </form>
   ) : (
     <form onSubmit={demanderCode} className="flex flex-col gap-4">
-      <label className="flex flex-col gap-2 font-semibold">
+      <label className="flex flex-col gap-2 text-sm text-gris">
         Adresse e-mail
         <input
           type="email"
           value={email}
           onChange={(event) => setEmail(event.target.value)}
           autoComplete="email"
+          placeholder="toi@exemple.fr"
           required
-          className="h-14 rounded-xl border-2 border-stone-800 px-4 text-lg"
+          className="h-14 champ text-lg"
         />
       </label>
-      {erreur && <p className="font-semibold text-red-700">{erreur}</p>}
+      {erreur && (
+        <p role="alert" className="text-sm text-erreur">
+          {erreur}
+        </p>
+      )}
       <button
         disabled={enCours}
-        className="h-14 rounded-xl bg-stone-900 text-lg font-bold text-white disabled:opacity-50"
+        className="bouton h-14 rounded-2xl bg-accent text-lg text-white active:bg-accent-fonce"
       >
-        Recevoir un code
+        {enCours ? 'Envoi du code…' : 'Recevoir un code'}
       </button>
     </form>
   );
