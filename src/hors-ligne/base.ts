@@ -114,6 +114,7 @@ export function versLigneLocale(ligne: NouvelleLigne): LigneLocale {
     circuitCouleur: null,
     circuitNumero: null,
     degaines: null,
+    longueurs: [],
     retireeLe: null,
     ...ligne,
   };

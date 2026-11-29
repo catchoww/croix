@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { cotationsBloc, cotationsVoie, type Discipline } from './cotations';
+import { cotationsBloc, cotationsVoie, laPlusDure, type Discipline } from './cotations';
 
 export const typesSite = ['FALAISE', 'BLOC', 'SALLE'] as const;
 export const styles = ['A_VUE', 'FLASH', 'APRES_TRAVAIL'] as const;
@@ -54,12 +54,29 @@ export function ligneSchema(typeSite: TypeSite) {
       circuitCouleur: z.string().trim().max(30).nullish(),
       circuitNumero: z.string().trim().max(10).nullish(),
     }),
-    z.object({
-      ...champsLigne,
-      discipline: z.literal('VOIE'),
-      cotation: cotation(cotationsVoie),
-      degaines: z.int().positive().max(200).nullish(),
-    }),
+    z
+      .object({
+        ...champsLigne,
+        discipline: z.literal('VOIE'),
+        cotation: cotation(cotationsVoie),
+        degaines: z.int().positive().max(200).nullish(),
+        // absent : la ligne garde ses longueurs, comme l'envoie un téléphone qui les ignore
+        longueurs: z
+          .array(z.enum(cotationsVoie, 'Choisis la cotation de chaque longueur'))
+          .max(30, 'Trente longueurs au plus')
+          .optional(),
+      })
+      .refine((voie) => voie.longueurs?.length !== 1, {
+        path: ['longueurs'],
+        message: 'Une grande voie a au moins deux longueurs',
+      })
+      .refine(
+        (voie) => !voie.longueurs?.length || voie.cotation === laPlusDure('VOIE', voie.longueurs),
+        {
+          path: ['cotation'],
+          message: 'Une grande voie prend la cotation de sa longueur la plus dure',
+        },
+      ),
   ]);
 }
 

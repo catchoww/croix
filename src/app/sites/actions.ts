@@ -151,6 +151,8 @@ function ligneDuFormulaire(formData: FormData, id: string, discipline: unknown) 
     circuitCouleur: texte(formData.get('circuitCouleur')),
     circuitNumero: texte(formData.get('circuitNumero')),
     degaines: nombre(formData.get('degaines')),
+    // une case décochée ne laisse aucune longueur : la voie redevient d'une seule longueur
+    longueurs: formData.getAll('longueurs').map(String),
   });
 }
 
@@ -172,6 +174,7 @@ function ligneEnregistree(utilisateurId: string, id: string) {
       circuitCouleur: true,
       circuitNumero: true,
       degaines: true,
+      longueurs: true,
       retireeLe: true,
       secteur: { select: { siteId: true } },
     },

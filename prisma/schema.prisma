@@ -87,6 +87,9 @@ model Ligne {
   circuitCouleur String?
   circuitNumero  String?
   degaines       Int?
+  // grande voie : la cotation de chaque longueur, du bas vers le haut. Vide pour une seule
+  // longueur ; sinon la cotation de la voie est celle de la plus dure.
+  longueurs      String[]    @default([])
   retireeLe      DateTime?
   creeLe         DateTime    @default(now())
   modifieLe      DateTime    @updatedAt
