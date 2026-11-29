@@ -30,6 +30,14 @@ describe('ligneSchema', () => {
     expect(ligneSchema('SALLE').safeParse({ ...bloc, cotation: null }).success).toBe(true);
   });
 
+  it('dit ce qui manque', () => {
+    const resultat = ligneSchema('BLOC').safeParse({ ...bloc, nom: ' ', cotation: null });
+    expect(resultat.error?.issues.map((issue) => issue.message)).toEqual([
+      'Donne un nom à la ligne',
+      'Choisis une cotation',
+    ]);
+  });
+
   it('ignore les champs de bloc sur une voie', () => {
     const ligne = ligneSchema('FALAISE').parse({ ...voie, cotation: '7a', departAssis: true });
     expect(ligne).not.toHaveProperty('departAssis');

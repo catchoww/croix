@@ -10,6 +10,7 @@ const DELAI_MAX = 5 * 60_000;
 export function useSynchro() {
   const [etat, setEtat] = useState<EtatSynchro | 'en-cours'>('en-cours');
   const [file, setFile] = useState<OperationEnAttente[]>([]);
+  const [versionDonnees, setVersionDonnees] = useState(0);
   const lancerMaintenant = useRef(() => {});
 
   useEffect(() => {
@@ -22,6 +23,7 @@ export function useSynchro() {
       const resultat = await synchroniser();
       setEtat(resultat);
       setFile(await lireFile());
+      if (resultat === 'a-jour') setVersionDonnees((version) => version + 1);
 
       if (resultat === 'hors-ligne' || resultat === 'erreur') {
         relance = setTimeout(lancer, delai);
@@ -50,6 +52,7 @@ export function useSynchro() {
 
   return {
     etat,
+    versionDonnees,
     enAttente: file.filter((operation) => !operation.refusee),
     refusees: file.filter((operation) => operation.refusee),
     synchroniser: relancer,

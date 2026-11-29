@@ -6,6 +6,8 @@ export const styles = ['A_VUE', 'FLASH', 'APRES_TRAVAIL'] as const;
 export const modes = ['TETE', 'MOULINETTE'] as const;
 export const ressentis = ['PLUS_FACILE', 'JUSTE', 'PLUS_DUR'] as const;
 
+export const nomSecteurGeneral = 'Général';
+
 export type TypeSite = (typeof typesSite)[number];
 export type Style = (typeof styles)[number];
 export type Mode = (typeof modes)[number];
@@ -13,7 +15,7 @@ export type Ressenti = (typeof ressentis)[number];
 
 export const siteSchema = z.object({
   id: z.uuid(),
-  nom: z.string().trim().min(1).max(100),
+  nom: z.string().trim().min(1, 'Donne un nom au site').max(100),
   type: z.enum(typesSite),
   lat: z.number().min(-90).max(90).nullish(),
   lng: z.number().min(-180).max(180).nullish(),
@@ -22,20 +24,22 @@ export const siteSchema = z.object({
 export const secteurSchema = z.object({
   id: z.uuid(),
   siteId: z.uuid(),
-  nom: z.string().trim().min(1).max(100),
+  nom: z.string().trim().min(1, 'Donne un nom au secteur').max(100),
 });
 
 const champsLigne = {
   id: z.uuid(),
   secteurId: z.uuid(),
-  nom: z.string().trim().min(1).max(100),
+  nom: z.string().trim().min(1, 'Donne un nom à la ligne').max(100),
   hauteur: z.int().positive().max(1000).nullish(),
 };
 
 // En salle, certaines lignes ne sont cotées que par une couleur
 export function ligneSchema(typeSite: TypeSite) {
   const cotation = <T extends readonly [string, ...string[]]>(valeurs: T) =>
-    typeSite === 'SALLE' ? z.enum(valeurs).nullable() : z.enum(valeurs);
+    typeSite === 'SALLE'
+      ? z.enum(valeurs, 'Choisis une cotation').nullable()
+      : z.enum(valeurs, 'Choisis une cotation');
 
   return z.discriminatedUnion('discipline', [
     z.object({

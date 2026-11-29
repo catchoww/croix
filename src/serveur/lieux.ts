@@ -1,0 +1,58 @@
+import { prisma } from '@/lib/prisma';
+
+const ligneProposee = { supprimeLe: null, retireeLe: null };
+
+export async function sitesDe(utilisateurId: string) {
+  const sites = await prisma.site.findMany({
+    where: { utilisateurId, supprimeLe: null },
+    orderBy: { nom: 'asc' },
+    select: {
+      id: true,
+      nom: true,
+      type: true,
+      secteurs: {
+        where: { supprimeLe: null },
+        select: { _count: { select: { lignes: { where: ligneProposee } } } },
+      },
+    },
+  });
+
+  return sites.map(({ secteurs, ...site }) => ({
+    ...site,
+    lignes: secteurs.reduce((total, secteur) => total + secteur._count.lignes, 0),
+  }));
+}
+
+export function siteDe(utilisateurId: string, id: string) {
+  return prisma.site.findFirst({
+    where: { id, utilisateurId, supprimeLe: null },
+    select: {
+      id: true,
+      nom: true,
+      type: true,
+      secteurs: {
+        where: { supprimeLe: null },
+        orderBy: { creeLe: 'asc' },
+        select: {
+          id: true,
+          nom: true,
+          lignes: {
+            where: ligneProposee,
+            orderBy: [{ rang: { sort: 'asc', nulls: 'last' } }, { nom: 'asc' }],
+            select: {
+              id: true,
+              discipline: true,
+              nom: true,
+              cotation: true,
+              hauteur: true,
+              departAssis: true,
+              circuitCouleur: true,
+              circuitNumero: true,
+              degaines: true,
+            },
+          },
+        },
+      },
+    },
+  });
+}

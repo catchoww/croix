@@ -1,0 +1,129 @@
+import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
+import { Suspense } from 'react';
+import { z } from 'zod';
+import { siteDe } from '@/serveur/lieux';
+import { utilisateurConnecte } from '@/serveur/session';
+import { libellesDiscipline, libellesType } from '../../libelles';
+import { Retour } from '../../retour';
+import { FormulaireLigne } from './formulaire-ligne';
+import { FormulaireSecteur } from './formulaire-secteur';
+
+export const metadata: Metadata = { title: 'Site · Croix' };
+
+type Site = NonNullable<Awaited<ReturnType<typeof siteDe>>>;
+type Ligne = Site['secteurs'][number]['lignes'][number];
+
+export default function PageSite({ params }: PageProps<'/sites/[id]'>) {
+  return (
+    <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-8 px-5 pt-4 pb-10">
+      <Retour href="/sites">Sites</Retour>
+      <Suspense fallback={<p className="text-gris">Chargement du site…</p>}>
+        <ContenuSite params={params} />
+      </Suspense>
+    </main>
+  );
+}
+
+async function ContenuSite({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const utilisateur = await utilisateurConnecte();
+  const site = z.uuid().safeParse(id).success ? await siteDe(utilisateur.id, id) : null;
+  if (!site) notFound();
+
+  const lignes = site.secteurs.flatMap((secteur) => secteur.lignes);
+  const plusieursSecteurs = site.secteurs.length > 1;
+
+  return (
+    <>
+      <header className="flex flex-col gap-1">
+        <h1 className="text-3xl font-medium tracking-tight">{site.nom}</h1>
+        <p className="text-gris">{libellesType[site.type]}</p>
+        <div className="mt-4 flex gap-8">
+          <Chiffre valeur={lignes.length} libelle={lignes.length > 1 ? 'lignes' : 'ligne'} />
+          {plusieursSecteurs && <Chiffre valeur={site.secteurs.length} libelle="secteurs" />}
+        </div>
+      </header>
+
+      {site.secteurs.length > 0 ? (
+        <FormulaireLigne
+          secteurs={site.secteurs.map(({ id, nom }) => ({ id, nom }))}
+          typeSite={site.type}
+          ouvertAuDepart={lignes.length === 0}
+        />
+      ) : (
+        <p className="text-gris">Ajoute d’abord un secteur pour y ranger les lignes.</p>
+      )}
+
+      {site.secteurs.map((secteur) => (
+        <section key={secteur.id} className="flex flex-col gap-2">
+          {plusieursSecteurs && <h2 className="text-lg font-medium">{secteur.nom}</h2>}
+          {secteur.lignes.length === 0 ? (
+            <p className="text-gris">Pas encore de ligne ici.</p>
+          ) : (
+            <ul className="border-t border-trait">
+              {secteur.lignes.map((ligne) => (
+                <LigneDuSite key={ligne.id} ligne={ligne} salle={site.type === 'SALLE'} />
+              ))}
+            </ul>
+          )}
+        </section>
+      ))}
+
+      <section className="flex flex-col gap-3">
+        <h2 className="text-lg font-medium">Nouveau secteur</h2>
+        {site.secteurs.length === 1 && (
+          <p className="text-sm text-gris">
+            Les lignes vont dans « {site.secteurs[0].nom} » tant que le site n’a pas d’autre
+            secteur.
+          </p>
+        )}
+        <FormulaireSecteur siteId={site.id} />
+      </section>
+    </>
+  );
+}
+
+function Chiffre({ valeur, libelle }: { valeur: number; libelle: string }) {
+  return (
+    <p className="text-sm text-gris">
+      <span className="block font-chiffres text-3xl leading-none font-semibold text-encre">
+        {valeur}
+      </span>
+      {libelle}
+    </p>
+  );
+}
+
+function LigneDuSite({ ligne, salle }: { ligne: Ligne; salle: boolean }) {
+  const details = [
+    salle && libellesDiscipline[ligne.discipline],
+    ligne.departAssis && 'départ assis',
+    ligne.circuitCouleur && `circuit ${ligne.circuitCouleur} ${ligne.circuitNumero ?? ''}`.trim(),
+    ligne.degaines && `${ligne.degaines} dégaines`,
+    ligne.hauteur && `${ligne.hauteur} m`,
+  ].filter(Boolean);
+
+  return (
+    <li className="flex items-center gap-4 border-b border-trait py-3">
+      {ligne.cotation ? (
+        <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-accent-pale font-chiffres text-xl font-semibold text-accent-fonce">
+          {ligne.cotation}
+        </span>
+      ) : (
+        <span
+          aria-label="Sans cotation"
+          className="flex size-12 shrink-0 items-center justify-center rounded-xl border border-dashed border-trait text-gris"
+        >
+          –
+        </span>
+      )}
+      <div className="min-w-0">
+        <p className="truncate">{ligne.nom}</p>
+        {details.length > 0 && (
+          <p className="text-sm text-gris first-letter:uppercase">{details.join(', ')}</p>
+        )}
+      </div>
+    </li>
+  );
+}
