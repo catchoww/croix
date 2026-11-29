@@ -152,3 +152,46 @@ function doublon(id: string, memeProprietaire: boolean): Resultat {
     ? { id, statut: 'deja_recu' }
     : { id, statut: 'refusee', raison: 'Identifiant déjà utilisé' };
 }
+
+// copie complète pour IndexedDB : un carnet personnel pèse peu, pas besoin de synchro incrémentale
+export async function donneesDe(utilisateurId: string) {
+  const siteActif = { utilisateurId, supprimeLe: null };
+  const [sites, secteurs, lignes, seances] = await Promise.all([
+    prisma.site.findMany({
+      where: siteActif,
+      select: { id: true, nom: true, type: true, lat: true, lng: true },
+    }),
+    prisma.secteur.findMany({
+      where: { supprimeLe: null, site: siteActif },
+      select: { id: true, siteId: true, nom: true },
+    }),
+    prisma.ligne.findMany({
+      where: { supprimeLe: null, retireeLe: null, secteur: { supprimeLe: null, site: siteActif } },
+      select: {
+        id: true,
+        secteurId: true,
+        discipline: true,
+        nom: true,
+        cotation: true,
+        hauteur: true,
+        departAssis: true,
+        circuitCouleur: true,
+        circuitNumero: true,
+        degaines: true,
+      },
+    }),
+    prisma.seance.findMany({
+      where: { utilisateurId, supprimeLe: null },
+      select: { id: true, siteId: true, date: true, notes: true },
+    }),
+  ]);
+
+  return {
+    sites,
+    secteurs,
+    lignes,
+    seances: seances.map((seance) => ({ ...seance, date: seance.date.toISOString().slice(0, 10) })),
+  };
+}
+
+export type Donnees = Awaited<ReturnType<typeof donneesDe>>;
