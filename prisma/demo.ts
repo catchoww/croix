@@ -1,7 +1,7 @@
 // Remplit le compte démo : huit mois de grimpe en salle, en bloc et en falaise, jusqu'à hier.
 // Relancer le script efface les données du compte et les recrée avec des dates à jour.
 import 'dotenv/config';
-import { rang, type Discipline } from '@/domaine/cotations';
+import { laPlusDure, rang, type Discipline } from '@/domaine/cotations';
 import {
   nomSecteurGeneral,
   tentativeSchema,
@@ -49,6 +49,7 @@ type Ligne = {
   circuitCouleur: string | null;
   circuitNumero: string | null;
   degaines: number | null;
+  longueurs: string[];
   creeLe: Date;
   retireeLe: Date | null;
 };
@@ -92,6 +93,7 @@ function ligne(
     circuitCouleur: null,
     circuitNumero: null,
     degaines: null,
+    longueurs: [],
     creeLe: ilYA(JOURS + 1),
     retireeLe: null,
     ...details,
@@ -243,6 +245,20 @@ for (const [dans, liste] of voies) {
   for (const [nom, cotation] of liste) {
     ligne(dans, 'VOIE', nom, cotation, { degaines: entre(9, 16), hauteur: entre(18, 30) });
   }
+}
+
+// Les grandes voies du haut de la falaise : la cotation est celle de la longueur la plus dure
+const grandeFace = secteur(combe, 'La Grande Face');
+const grandesVoies: [string, string[], number][] = [
+  ['Les Vires', ['5b', '5c', '5a'], 70],
+  ['L’Arête aux Choucas', ['6a', '6b', '6a+', '5c'], 110],
+];
+for (const [nom, longueurs, hauteur] of grandesVoies) {
+  ligne(grandeFace, 'VOIE', nom, laPlusDure('VOIE', longueurs)!, {
+    longueurs,
+    hauteur,
+    degaines: 12,
+  });
 }
 
 // Le niveau monte avec le temps : de 6A+ à 7A en bloc, de 6a à 6c+ en voie
