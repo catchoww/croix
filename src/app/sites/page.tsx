@@ -6,6 +6,7 @@ import { utilisateurConnecte } from '@/serveur/session';
 import { Chevron } from '../chevron';
 import { libellesType } from '../libelles';
 import { Retour } from '../retour';
+import { FormulaireSite } from './formulaire-site';
 
 export const metadata: Metadata = { title: 'Sites · Croix' };
 
@@ -19,6 +20,10 @@ export default function Sites() {
       <Suspense fallback={<p className="text-gris">Chargement des sites…</p>}>
         <ListeSites />
       </Suspense>
+      <section className="flex flex-col gap-3">
+        <h2 className="text-lg font-medium">Nouveau site</h2>
+        <FormulaireSite />
+      </section>
     </main>
   );
 }
