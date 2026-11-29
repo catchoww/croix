@@ -1,7 +1,9 @@
+import { rang } from '@/domaine/cotations';
+import { ligneSchema } from '@/domaine/schemas';
 import { operationSchema, type Operation, type Resultat } from '@/domaine/synchro';
 import { prisma } from '@/lib/prisma';
 
-const ordre: Record<Operation['type'], number> = { site: 0, seance: 1 };
+const ordre: Record<Operation['type'], number> = { site: 0, secteur: 1, ligne: 2, seance: 3 };
 
 // Les résultats reviennent dans l'ordre du lot reçu, même si le traitement suit les dépendances
 export async function traiterLot(utilisateurId: string, operations: unknown[]) {
@@ -33,6 +35,10 @@ async function traiter(utilisateurId: string, operation: Operation): Promise<Res
   switch (operation.type) {
     case 'site':
       return creerSite(utilisateurId, operation);
+    case 'secteur':
+      return creerSecteur(utilisateurId, operation);
+    case 'ligne':
+      return creerLigne(utilisateurId, operation);
     case 'seance':
       return creerSeance(utilisateurId, operation);
   }
@@ -50,6 +56,63 @@ async function creerSite(
 
   const existant = await prisma.site.findUnique({ where: { id }, select: { utilisateurId: true } });
   return doublon(id, existant?.utilisateurId === utilisateurId);
+}
+
+async function creerSecteur(
+  utilisateurId: string,
+  { id, donnees, modifieLe }: Extract<Operation, { type: 'secteur' }>,
+): Promise<Resultat> {
+  const site = await prisma.site.findFirst({
+    where: { id: donnees.siteId, utilisateurId, supprimeLe: null },
+    select: { id: true },
+  });
+  if (!site) return { id, statut: 'refusee', raison: 'Site inconnu' };
+
+  const { count } = await prisma.secteur.createMany({
+    data: [{ ...donnees, id, modifieLe: new Date(modifieLe) }],
+    skipDuplicates: true,
+  });
+  if (count === 1) return { id, statut: 'ok' };
+
+  const existant = await prisma.secteur.findUnique({
+    where: { id },
+    select: { site: { select: { utilisateurId: true } } },
+  });
+  return doublon(id, existant?.site.utilisateurId === utilisateurId);
+}
+
+async function creerLigne(
+  utilisateurId: string,
+  { id, donnees, modifieLe }: Extract<Operation, { type: 'ligne' }>,
+): Promise<Resultat> {
+  const secteur = await prisma.secteur.findFirst({
+    where: { id: donnees.secteurId, supprimeLe: null, site: { utilisateurId, supprimeLe: null } },
+    select: { site: { select: { type: true } } },
+  });
+  if (!secteur) return { id, statut: 'refusee', raison: 'Secteur inconnu' };
+
+  const ligne = ligneSchema(secteur.site.type).safeParse(donnees);
+  if (!ligne.success) return { id, statut: 'refusee', raison: ligne.error.issues[0].message };
+
+  const { cotation, discipline } = ligne.data;
+  const { count } = await prisma.ligne.createMany({
+    data: [
+      {
+        ...ligne.data,
+        id,
+        rang: cotation ? rang(discipline, cotation) : null,
+        modifieLe: new Date(modifieLe),
+      },
+    ],
+    skipDuplicates: true,
+  });
+  if (count === 1) return { id, statut: 'ok' };
+
+  const existante = await prisma.ligne.findUnique({
+    where: { id },
+    select: { secteur: { select: { site: { select: { utilisateurId: true } } } } },
+  });
+  return doublon(id, existante?.secteur.site.utilisateurId === utilisateurId);
 }
 
 async function creerSeance(
