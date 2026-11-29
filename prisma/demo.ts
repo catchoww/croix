@@ -333,10 +333,12 @@ for (let jour = JOURS; jour >= 1; jour--) {
     const difference = ecart(choisie);
 
     const chance = passe.enchainee
-      ? 0.9
-      : Math.min(0.92, 0.45 - difference * 0.025 + passe.seances * 0.12);
+      ? 0.8
+      : Math.min(0.85, 0.35 - difference * 0.015 + passe.seances * 0.1);
     const enchainee = alea() < chance;
-    const premierEssai = enchainee && !dejaEssayee && difference <= -10 && alea() < 0.6;
+    // les lignes sous le niveau partent souvent du premier coup, celles au niveau plus rarement
+    const premierEssai =
+      enchainee && !dejaEssayee && difference <= 0 && alea() < (difference <= -10 ? 0.75 : 0.35);
     let essais = entre(2, enchainee ? 5 : 8);
     if (premierEssai) essais = 1;
     else if (passe.enchainee || choisie.discipline === 'VOIE') essais = entre(1, 2);
