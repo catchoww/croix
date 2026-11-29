@@ -1,5 +1,5 @@
 import { VERSION_SYNCHRO, type Resultat } from '@/domaine/synchro';
-import { appliquerResultats, enregistrerDonnees, lireFile } from './base';
+import { appliquerResultats, enregistrerDonnees, estEnAttente, lireFile } from './base';
 
 export type EtatSynchro = 'a-jour' | 'hors-ligne' | 'connexion-requise' | 'erreur';
 
@@ -14,7 +14,7 @@ export function synchroniser() {
 }
 
 async function envoyerPuisRecevoir(): Promise<EtatSynchro> {
-  const operations = (await lireFile()).filter((operation) => !operation.refusee);
+  const operations = (await lireFile()).filter(estEnAttente);
   if (operations.length > 0) {
     const reponse = await appeler({
       method: 'POST',

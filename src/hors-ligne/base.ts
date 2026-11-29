@@ -89,14 +89,24 @@ export async function listerSeances() {
   return (await (await ouvrir()).getAllFromIndex('seances', 'parDate')).reverse();
 }
 
-// ce qui attend dans la file n'est pas encore sur le serveur : put ne l'écrase pas
+export function estEnAttente(operation: OperationEnAttente) {
+  return !operation.refusee;
+}
+
+// Ce qui attend dans la file est plus récent que la copie du serveur : le téléphone garde sa version.
+// put n'efface rien, une création pas encore envoyée reste en place.
 export async function enregistrerDonnees(donnees: Donnees) {
   const db = await ouvrir();
-  const tx = db.transaction(['sites', 'secteurs', 'lignes', 'seances'], 'readwrite');
-  donnees.sites.forEach((site) => tx.objectStore('sites').put(site));
-  donnees.secteurs.forEach((secteur) => tx.objectStore('secteurs').put(secteur));
-  donnees.lignes.forEach((ligne) => tx.objectStore('lignes').put(ligne));
-  donnees.seances.forEach((seance) => tx.objectStore('seances').put(seance));
+  const tx = db.transaction(['sites', 'secteurs', 'lignes', 'seances', 'file'], 'readwrite');
+  const file = (await tx.objectStore('file').getAll()) as OperationEnAttente[];
+  const enAttente = new Set(file.filter(estEnAttente).map((operation) => operation.id));
+  const aJour = <T extends { id: string }>(copies: T[]) =>
+    copies.filter((copie) => !enAttente.has(copie.id));
+
+  aJour(donnees.sites).forEach((site) => tx.objectStore('sites').put(site));
+  aJour(donnees.secteurs).forEach((secteur) => tx.objectStore('secteurs').put(secteur));
+  aJour(donnees.lignes).forEach((ligne) => tx.objectStore('lignes').put(ligne));
+  aJour(donnees.seances).forEach((seance) => tx.objectStore('seances').put(seance));
   await tx.done;
 }
 

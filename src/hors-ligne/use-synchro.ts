@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { lireFile, type OperationEnAttente } from './base';
+import { estEnAttente, lireFile, type OperationEnAttente } from './base';
 import { synchroniser, type EtatSynchro } from './synchro';
 
 const DELAI_INITIAL = 5_000;
@@ -53,7 +53,7 @@ export function useSynchro() {
   return {
     etat,
     versionDonnees,
-    enAttente: file.filter((operation) => !operation.refusee),
+    enAttente: file.filter(estEnAttente),
     refusees: file.filter((operation) => operation.refusee),
     synchroniser: relancer,
   };
