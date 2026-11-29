@@ -37,7 +37,7 @@ Lieux : un site (falaise, site de bloc ou salle) contient des secteurs, qui cont
 
 ### Version 1
 
-**Comptes** : connexion avec Auth.js, par code à usage unique envoyé par e-mail ou par GitHub. Le code se saisit dans l’app : sur iPhone, un lien magique s’ouvrirait dans Safari, qui ne partage pas ses cookies avec l’app installée. Les sessions durent 90 jours, on ne se reconnecte pas au pied d’un bloc. Chaque grimpeur ne voit que ses données.
+**Comptes** : connexion avec Better Auth, par code à usage unique envoyé par e-mail ou par GitHub. Le code se saisit dans l’app : sur iPhone, un lien magique s’ouvrirait dans Safari, qui ne partage pas ses cookies avec l’app installée. Les sessions durent 90 jours, on ne se reconnecte pas au pied d’un bloc. Chaque grimpeur ne voit que ses données.
 
 **Compte démo** : en lecture seule, avec des données réalistes, pour voir le carnet et la progression sans créer de compte.
 
@@ -220,7 +220,7 @@ Lecture en Server Components, écriture en Server Actions validées par Zod. `/s
 
 - Next.js (App Router), TypeScript strict
 - PostgreSQL et Prisma
-- Auth.js : code à usage unique par e-mail, GitHub
+- Better Auth : code à usage unique par e-mail, GitHub
 - Zod pour la validation, partagée entre formulaires, synchro et serveur
 - Tailwind CSS
 - Serwist (service worker) et idb pour IndexedDB
@@ -256,7 +256,7 @@ Image Docker en sortie standalone de Next.js, PostgreSQL dans un second conteneu
 
 ## Jalons indicatifs
 
-- **Semaine 1** : homelab en HTTPS, connexion testée dans l’app installée sur le téléphone, et un prototype hors ligne : une page en cache, une écriture dans IndexedDB, un envoi à `/api/sync`. C’est aussi le moment de vérifier Serwist avec Turbopack (sinon `next build --webpack`) et de comparer Auth.js avec Better Auth, dont l’équipe maintient Auth.js depuis 2025.
+- **Semaine 1** : homelab en HTTPS, connexion testée dans l’app installée sur le téléphone, et un prototype hors ligne : une page en cache, une écriture dans IndexedDB, un envoi à `/api/sync`. Serwist tourne avec Turbopack grâce à `@serwist/turbopack`. La connexion passe par Better Auth plutôt qu’Auth.js : son équipe maintient Auth.js depuis 2025, et son plugin de code par e-mail évite le lien magique qui s’ouvre hors de l’app sur iPhone.
 - **Semaine 2** : modèle Prisma, sites, secteurs et lignes.
 - **Semaine 3** : saisie de séance directement en local-first, et carnet.
 - **Semaine 4** : progression (pyramide, cotation max, volume).
