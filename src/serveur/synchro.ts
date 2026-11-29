@@ -49,7 +49,7 @@ async function creerSite(
   { id, donnees, modifieLe }: Extract<Operation, { type: 'site' }>,
 ): Promise<Resultat> {
   const { count } = await prisma.site.createMany({
-    data: [{ ...donnees, id, utilisateurId, modifieLe: new Date(modifieLe) }],
+    data: [{ ...donnees, id, utilisateurId, ...horodatage(modifieLe) }],
     skipDuplicates: true,
   });
   if (count === 1) return { id, statut: 'ok' };
@@ -69,7 +69,7 @@ export async function creerSecteur(
   if (!site) return { id, statut: 'refusee', raison: 'Site inconnu' };
 
   const { count } = await prisma.secteur.createMany({
-    data: [{ ...donnees, id, modifieLe: new Date(modifieLe) }],
+    data: [{ ...donnees, id, ...horodatage(modifieLe) }],
     skipDuplicates: true,
   });
   if (count === 1) return { id, statut: 'ok' };
@@ -101,7 +101,7 @@ export async function creerLigne(
         ...ligne.data,
         id,
         rang: cotation ? rang(discipline, cotation) : null,
-        modifieLe: new Date(modifieLe),
+        ...horodatage(modifieLe),
       },
     ],
     skipDuplicates: true,
@@ -132,7 +132,7 @@ async function creerSeance(
         id,
         utilisateurId,
         date: new Date(donnees.date),
-        modifieLe: new Date(modifieLe),
+        ...horodatage(modifieLe),
       },
     ],
     skipDuplicates: true,
@@ -144,6 +144,13 @@ async function creerSeance(
     select: { utilisateurId: true },
   });
   return doublon(id, existante?.utilisateurId === utilisateurId);
+}
+
+// une création porte l'heure du téléphone : la séance notée hors ligne garde sa place
+// parmi celles du même jour, même synchronisée plus tard
+function horodatage(modifieLe: string) {
+  const le = new Date(modifieLe);
+  return { creeLe: le, modifieLe: le };
 }
 
 // la création a été ignorée : soit un renvoi du même téléphone, soit l'identifiant d'un autre
