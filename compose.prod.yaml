@@ -1,0 +1,44 @@
+# Production sur le homelab, derrière le reverse proxy en HTTPS.
+# Les variables viennent de .env.production, à écrire à partir de .env.example.
+# Un nom à part : sans lui, le projet et son volume seraient ceux de compose.yaml.
+name: croix-prod
+
+services:
+  postgres:
+    image: postgres:18.7-alpine
+    restart: unless-stopped
+    env_file: .env.production
+    environment:
+      POSTGRES_USER: croix
+      POSTGRES_DB: croix
+    volumes:
+      - postgres:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD', 'pg_isready', '-U', 'croix']
+      interval: 5s
+      retries: 10
+
+  migration:
+    build:
+      context: .
+      target: migration
+    env_file: .env.production
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  app:
+    build:
+      context: .
+      target: app
+    restart: unless-stopped
+    env_file: .env.production
+    # seul le reverse proxy, sur la même machine, joint l'app
+    ports:
+      - '127.0.0.1:3000:3000'
+    depends_on:
+      migration:
+        condition: service_completed_successfully
+
+volumes:
+  postgres:
