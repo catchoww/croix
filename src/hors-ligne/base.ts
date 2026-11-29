@@ -1,14 +1,21 @@
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
 import type { z } from 'zod';
-import type { seanceSchema, siteSchema } from '@/domaine/schemas';
+import {
+  nomSecteurGeneral,
+  type seanceSchema,
+  type secteurSchema,
+  type siteSchema,
+} from '@/domaine/schemas';
 import type { Operation } from '@/domaine/synchro';
 
 export type SiteLocal = z.infer<typeof siteSchema>;
+export type SecteurLocal = z.infer<typeof secteurSchema>;
 export type SeanceLocale = z.infer<typeof seanceSchema>;
 export type OperationEnAttente = Operation & { numero: number; refusee?: string };
 
 interface BaseCroix extends DBSchema {
   sites: { key: string; value: SiteLocal };
+  secteurs: { key: string; value: SecteurLocal; indexes: { parSite: string } };
   seances: { key: string; value: SeanceLocale; indexes: { parDate: string } };
   file: { key: number; value: Omit<OperationEnAttente, 'numero'> & { numero?: number } };
 }
@@ -16,26 +23,41 @@ interface BaseCroix extends DBSchema {
 let base: Promise<IDBPDatabase<BaseCroix>> | undefined;
 
 function ouvrir() {
-  base ??= openDB<BaseCroix>('croix', 1, {
-    upgrade(db) {
-      db.createObjectStore('sites', { keyPath: 'id' });
-      db.createObjectStore('seances', { keyPath: 'id' }).createIndex('parDate', 'date');
-      db.createObjectStore('file', { keyPath: 'numero', autoIncrement: true });
+  base ??= openDB<BaseCroix>('croix', 2, {
+    upgrade(db, version) {
+      if (version < 1) {
+        db.createObjectStore('sites', { keyPath: 'id' });
+        db.createObjectStore('seances', { keyPath: 'id' }).createIndex('parDate', 'date');
+        db.createObjectStore('file', { keyPath: 'numero', autoIncrement: true });
+      }
+      if (version < 2) {
+        db.createObjectStore('secteurs', { keyPath: 'id' }).createIndex('parSite', 'siteId');
+      }
     },
   });
   return base;
 }
 
 export async function creerSite(site: SiteLocal) {
+  const general = { id: crypto.randomUUID(), siteId: site.id, nom: nomSecteurGeneral };
+  const modifieLe = new Date().toISOString();
   const db = await ouvrir();
-  const tx = db.transaction(['sites', 'file'], 'readwrite');
+  const tx = db.transaction(['sites', 'secteurs', 'file'], 'readwrite');
   tx.objectStore('sites').put(site);
+  tx.objectStore('secteurs').put(general);
   tx.objectStore('file').add({
     type: 'site',
     action: 'creer',
     id: site.id,
     donnees: site,
-    modifieLe: new Date().toISOString(),
+    modifieLe,
+  });
+  tx.objectStore('file').add({
+    type: 'secteur',
+    action: 'creer',
+    id: general.id,
+    donnees: general,
+    modifieLe,
   });
   await tx.done;
 }

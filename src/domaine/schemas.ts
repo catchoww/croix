@@ -6,6 +6,8 @@ export const styles = ['A_VUE', 'FLASH', 'APRES_TRAVAIL'] as const;
 export const modes = ['TETE', 'MOULINETTE'] as const;
 export const ressentis = ['PLUS_FACILE', 'JUSTE', 'PLUS_DUR'] as const;
 
+export const nomSecteurGeneral = 'Général';
+
 export type TypeSite = (typeof typesSite)[number];
 export type Style = (typeof styles)[number];
 export type Mode = (typeof modes)[number];
