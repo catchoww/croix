@@ -126,8 +126,18 @@ model Seance {
   modifieLe     DateTime    @updatedAt
   supprimeLe    DateTime?
   tentatives    Tentative[]
+  partage       Partage?
 
   @@index([utilisateurId, date])
+}
+
+// Le lien public d'une séance : un jeton tiré au hasard, qu'on retire sans toucher à la séance,
+// donc sans changer sa date de modification, qui départage la synchro
+model Partage {
+  jeton    String   @id
+  seanceId String   @unique @db.Uuid
+  seance   Seance   @relation(fields: [seanceId], references: [id], onDelete: Cascade)
+  creeLe   DateTime @default(now())
 }
 
 enum Style {
