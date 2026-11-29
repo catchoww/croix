@@ -1,0 +1,274 @@
+# Croix
+
+Carnet de grimpe en Next.js. On y note ses séances de bloc et de voie, même sans réseau au pied des rochers, et on suit sa progression cotation par cotation.
+
+> « Faire une croix », c’est enchaîner un bloc ou une voie, et la noter dans son carnet.
+
+Pitch pour le portfolio, une fois le projet en ligne :
+
+- **FR** : Mon carnet de grimpe : je note mes séances de bloc et de voie, même sans réseau au pied des rochers, et je suis ma progression par cotation.
+- **EN** : My climbing logbook: I log bouldering and route sessions, even with no signal at the crag, and track my progress grade by grade.
+
+## Pourquoi
+
+- Je grimpe surtout en bloc, en milieu naturel. Au pied des blocs, il n’y a souvent pas de réseau : l’app doit marcher hors ligne et synchroniser au retour.
+- Le bloc et la voie n’ont ni la même échelle de cotation ni les mêmes styles. Un seul outil pour les deux, sans jamais mélanger les cotations.
+- Un carnet papier ne dit pas si je progresse. Je veux voir ma pyramide et l’évolution de mon niveau max.
+
+## Vocabulaire
+
+| | Bloc | Voie |
+|---|---|---|
+| Ce qu’on grimpe | un bloc (un « problème »), quelques mètres, sans corde, au-dessus de crash pads | une voie, souvent 15 à 35 m, encordé, en mousquetonnant des dégaines jusqu’au relais |
+| Échelle | Fontainebleau, en majuscules : 5+, 6A, 6B+, 7A | française, en minuscules : 5c, 6a, 6b+, 7a |
+| Styles d’enchaînement | flash, après travail | à vue, flash, après travail |
+| Mode | sans objet | en tête, en moulinette |
+| Infos utiles | hauteur, départ assis, circuit (couleur et numéro, comme à Bleau) | hauteur, nombre de dégaines |
+
+- **À vue** : réussie au premier essai, sans aucune information préalable (voie seulement : en bloc, on regroupe à vue et flash sous « flash »).
+- **Flash** : réussie au premier essai, en ayant vu quelqu’un la grimper ou avec des conseils.
+- **Après travail** : réussie après un ou plusieurs essais ratés, dans la séance ou avant.
+- **Pas enchaînée** : essayée, pas encore réussie, donc sans style. Ces essais comptent pour savoir si une croix future est un flash ou non.
+- **Croix** : le premier enchaînement d’une ligne. Les suivants sont des **répétitions** : ils restent dans le carnet mais ne comptent pas dans la pyramide.
+
+Lieux : un site (falaise, site de bloc ou salle) contient des secteurs, qui contiennent des lignes. Une ligne est soit un bloc, soit une voie. Chaque site a un secteur « Général », créé avec lui, pour ne pas avoir à en saisir un en salle ou sur un petit spot.
+
+## Fonctionnalités
+
+### Version 1
+
+**Comptes** : connexion avec Auth.js, par code à usage unique envoyé par e-mail ou par GitHub. Le code se saisit dans l’app : sur iPhone, un lien magique s’ouvrirait dans Safari, qui ne partage pas ses cookies avec l’app installée. Les sessions durent 90 jours, on ne se reconnecte pas au pied d’un bloc. Chaque grimpeur ne voit que ses données.
+
+**Compte démo** : en lecture seule, avec des données réalistes, pour voir le carnet et la progression sans créer de compte.
+
+**Sites, secteurs, lignes** : création rapide depuis le terrain. Type de site, position GPS facultative. En V1, un site et tout ce qu’il contient restent privés à celui qui l’a créé.
+
+**Séance** : je choisis le site, puis j’ajoute les lignes tentées (recherche ou création à la volée). Une séance peut mélanger bloc et voie, comme souvent en salle : la discipline se choisit par ligne, et l’app propose celle du type de site (bloc pour un site de bloc, voie pour une falaise, la dernière utilisée en salle). En choisissant une ligne, je vois si je l’ai déjà essayée. Pour chaque ligne : nombre d’essais, enchaînée ou non, style, mode en voie, ressenti de cotation (plus facile, juste, plus dur).
+
+**Carnet** : toutes mes croix et répétitions, filtrables par discipline, site, plage de cotations, style et période.
+
+**Progression**, une vue par discipline :
+
+- pyramide des croix par cotation (flash et à vue d’une couleur, après travail d’une autre), où chaque ligne compte une fois ;
+- cotation max par mois ;
+- volume par séance : lignes tentées, enchaînées ou non.
+
+La moulinette est exclue par défaut des vues voie, avec une case pour l’inclure. Les lignes sans cotation (certaines salles) n’entrent pas dans les statistiques.
+
+**Hors ligne (PWA)** : installable sur le téléphone. Une séance complète se saisit sans réseau et se synchronise au retour, sans doublon.
+
+### Ensuite
+
+- Topo photo : photo du bloc ou de la paroi, tracé de la ligne au doigt, stocké en points normalisés pour s’adapter à toutes les tailles d’écran.
+- Carte des sites avec Leaflet et OpenStreetMap.
+- Pluie des dernières 48 h sur le site via Open-Meteo : le grès de Fontainebleau est fragile mouillé, on ne grimpe pas dessus après la pluie.
+- Grandes voies (plusieurs longueurs, une cotation par longueur).
+- Profil public et partage d’une séance par lien. C’est là que la visibilité publique d’un site servira.
+- Import et export CSV du carnet.
+
+## Règles métier
+
+| Règle | Où elle est vérifiée |
+|---|---|
+| La cotation appartient à l’échelle de la discipline (6A+ pour un bloc, 6a+ pour une voie) | schéma Zod partagé client et serveur |
+| La cotation est obligatoire, sauf pour une ligne de salle | Zod |
+| À vue n’existe qu’en voie | schéma Zod de la tentative, construit selon la discipline de la ligne |
+| Le mode (tête ou moulinette) est obligatoire en voie, absent en bloc | schéma Zod de la tentative, construit selon la discipline de la ligne |
+| Le style est renseigné si et seulement si la ligne est enchaînée | Zod |
+| Plus d’un essai pour réussir donne forcément « après travail » | Zod |
+| À vue et flash exigent un seul essai et aucune tentative antérieure sur cette ligne | fonction du domaine appelée par les Server Actions et par `/api/sync`, avec tests unitaires |
+| Une tentative est antérieure si sa séance a une date plus ancienne, ou la même date et a été créée avant | même fonction |
+| Un flash reçu par la synchro qui viole cette règle (essai raté saisi ailleurs, séance plus ancienne saisie après coup) est requalifié en après travail, et l’interface le signale | `/api/sync`, avec tests unitaires |
+| Une ligne n’apparaît qu’une fois par séance | contrainte d’unicité sur `(seanceId, ligneId)` |
+| Une tentative envoyée deux fois par la synchro n’est enregistrée qu’une fois | identifiant généré côté client, création ignorée s’il existe déjà |
+| Chacun ne lit et n’écrit que ses propres données | chaque Server Action et chaque opération de `/api/sync` |
+| Seule la première croix d’une ligne compte dans la pyramide et la cotation max | calcul de la progression, avec tests unitaires |
+| Une ligne démontée ou disparue reste dans le carnet mais n’est plus proposée en séance | champ `retireeLe` |
+
+Chaque cotation est stockée avec son rang numérique dans son échelle, pour trier et calculer la pyramide. Les rangs avancent de 10 en 10, pour pouvoir glisser une cotation intermédiaire (6b/6b+) sans tout renuméroter. Il n’y a pas de conversion entre bloc et voie : les deux échelles ne mesurent pas la même chose.
+
+## Modèle de données
+
+```mermaid
+erDiagram
+    Utilisateur ||--o{ Seance : note
+    Utilisateur ||--o{ Site : "crée"
+    Site ||--o{ Secteur : contient
+    Secteur ||--o{ Ligne : contient
+    Site ||--o{ Seance : accueille
+    Seance ||--o{ Tentative : regroupe
+    Ligne ||--o{ Tentative : "reçoit"
+
+    Seance {
+        uuid id PK
+        uuid utilisateurId FK
+        uuid siteId FK
+        date date
+        string notes
+    }
+    Site {
+        uuid id PK
+        uuid utilisateurId FK
+        string nom
+        enum type "FALAISE, BLOC, SALLE"
+        float lat "facultatif"
+        float lng "facultatif"
+        enum visibilite "PRIVE, PUBLIC"
+    }
+    Secteur {
+        uuid id PK
+        uuid siteId FK
+        string nom
+    }
+    Ligne {
+        uuid id PK
+        uuid secteurId FK
+        enum discipline "BLOC, VOIE"
+        string nom
+        string cotation "6B+ ou 6b+, facultative en salle"
+        int rang "ordre dans l'échelle, de 10 en 10"
+        int hauteur "en mètres, facultatif"
+        boolean departAssis "bloc"
+        string circuitCouleur "bloc"
+        string circuitNumero "bloc, 12 ou 12bis"
+        int degaines "voie"
+        date retireeLe "salle démontée, bloc cassé ou interdit"
+    }
+    Tentative {
+        uuid id PK
+        uuid seanceId FK
+        uuid ligneId FK
+        int essais "essai réussi compris"
+        boolean enchainee
+        enum style "A_VUE, FLASH, APRES_TRAVAIL, vide si pas enchaînée"
+        enum mode "TETE, MOULINETTE (voie)"
+        enum ressenti "PLUS_FACILE, JUSTE, PLUS_DUR, facultatif"
+    }
+```
+
+- Les tables synchronisées (site, secteur, ligne, séance, tentative) ont aussi `creeLe`, `modifieLe` et `supprimeLe`, absents du schéma pour le garder lisible. La suppression est logique : une suppression faite hors ligne doit pouvoir se synchroniser.
+- En voie, le mode enregistré est celui de l’essai réussi, ou du dernier essai si la ligne n’est pas enchaînée.
+- Un départ assis et un départ debout sont deux lignes, chacune avec sa cotation.
+
+Base PostgreSQL, schéma et migrations avec Prisma. Les identifiants sont des UUID générés côté client : une séance créée hors ligne a déjà son identifiant définitif, il n’y a rien à renuméroter à la synchro.
+
+## Hors ligne et synchronisation
+
+La saisie de séance est local-first : elle écrit toujours d’abord sur le téléphone, même avec du réseau, puis une file d’attente envoie les changements au serveur. Il n’y a qu’un chemin d’écriture pour les séances, et il sert à chaque séance, pas seulement en zone blanche.
+
+### Sur le téléphone
+
+- Le service worker (Serwist) met en cache l’application, dont la page de saisie de séance. C’est un Client Component qui lit l’identifiant dans l’URL et les données dans IndexedDB : une séance créée hors ligne n’existe pas encore sur le serveur, un Server Component ne pourrait pas l’afficher.
+- Au lancement, avec du réseau, l’app copie dans IndexedDB toutes les données de l’utilisateur : sites, secteurs, lignes et tentatives. Un carnet personnel pèse peu. On peut donc partir sur un site jamais ouvert, chercher une ligne, et savoir si on l’a déjà essayée.
+- L’app demande un stockage persistant (`navigator.storage.persist()`), pour que le navigateur ne vide pas une file pas encore envoyée.
+
+### La file d’attente
+
+- Chaque création, modification ou suppression part dans une file, stockée dans IndexedDB.
+- La file est envoyée à `POST /api/sync` au lancement de l’app, à l’événement `online`, quand l’app revient au premier plan (`visibilitychange`) et après chaque écriture. En cas d’échec, l’app réessaie avec un délai croissant. `online` ne suffit pas : il indique qu’une interface réseau existe, pas qu’internet répond. C’est l’échec de la requête qui dit qu’on est hors ligne.
+- L’interface affiche ce qui attend d’être synchronisé, et ce que le serveur a refusé ou requalifié.
+- Si la session a expiré, la file reste intacte et l’app demande de se reconnecter.
+
+### Côté serveur
+
+```ts
+type Operation = {
+  type: "site" | "secteur" | "ligne" | "seance" | "tentative";
+  action: "creer" | "modifier" | "supprimer";
+  id: string;
+  donnees?: unknown;
+  modifieLe: string;
+};
+
+type Lot = { version: number; operations: Operation[] };
+
+type Reponse = {
+  id: string;
+  statut: "ok" | "deja_recu" | "requalifiee" | "refusee";
+  raison?: string;
+}[];
+```
+
+- Le serveur traite les opérations dans l’ordre des dépendances (site, secteur, ligne, séance, tentative) et répond pour chacune.
+- Création : si l’identifiant existe déjà chez cet utilisateur, l’opération est ignorée et répond `deja_recu`. C’est le cas courant : la réponse s’est perdue, le téléphone renvoie le lot.
+- Modification : la version la plus récente gagne, d’après `modifieLe`.
+- Suppression : `supprimeLe` est renseigné, rien n’est effacé.
+- Propriétaire : un identifiant qui existe chez un autre utilisateur est refusé, comme une tentative qui pointe vers la séance ou la ligne d’un autre.
+- Une opération refusée ne bloque pas la file : elle en sort et apparaît « à corriger » dans l’interface.
+- Le lot porte un numéro de version : après un déploiement, une ancienne version de l’app peut encore envoyer l’ancien format.
+
+La synchro passe par une route API et pas par une Server Action : les identifiants des Server Actions changent à chaque build, et une PWA qui a gardé l’ancienne version en cache recevrait une erreur après un déploiement. La route garde un contrat stable et versionné, testable avec curl. Pour les autres Server Actions, l’app propose de recharger quand un nouveau service worker est installé.
+
+L’API Background Sync n’existe pas sur Safari, d’où la synchro déclenchée par l’app elle-même.
+
+## Écrans et routes
+
+| Route | Contenu |
+|---|---|
+| `/` | dernière séance, croix récentes, état de la synchro, raccourci « nouvelle séance » |
+| `/connexion` | code par e-mail, GitHub, compte démo |
+| `/seance` | nouvelle séance : choix du site, lu dans IndexedDB pour marcher hors ligne |
+| `/seance?id=<uuid>` | saisie d’une séance : grosses cibles (+1 essai, enchaînée, style), utilisables d’une main, mains pleines de magnésie, et lisibles en plein soleil |
+| `/carnet` | toutes les croix et répétitions, filtres dans l’URL pour pouvoir partager une vue |
+| `/progression` | onglets bloc et voie : pyramide, cotation max, volume |
+| `/sites`, `/sites/[id]`, `/lignes/[id]` | lieux, secteurs, historique d’une ligne |
+| `/api/sync` | point d’entrée de la synchronisation |
+
+Lecture en Server Components, écriture en Server Actions validées par Zod. `/seance` fait exception : c’est une page statique en cache, rendue côté client depuis IndexedDB, qui écrit dans la file et passe par `/api/sync`, avec ou sans réseau. Hors ligne, les autres pages affichent leur dernière version en cache, si elles ont déjà été consultées.
+
+## Stack
+
+- Next.js (App Router), TypeScript strict
+- PostgreSQL et Prisma
+- Auth.js : code à usage unique par e-mail, GitHub
+- Zod pour la validation, partagée entre formulaires, synchro et serveur
+- Tailwind CSS
+- Serwist (service worker) et idb pour IndexedDB
+- Recharts pour les graphiques
+- Vitest et Playwright
+- Docker, GitHub Actions
+
+## Tests et CI
+
+- **Vitest** : échelles de cotation (ordre, rang, validation), règles de style, règle d’historique (y compris une séance saisie après coup), calcul de la pyramide (répétitions exclues), traitement d’un lot de synchro (doublon, ordre, refus, requalification, propriétaire).
+- **Playwright**, contre un build de production, car le service worker ne tourne pas en dev :
+  - passer hors ligne, créer une séance avec deux tentatives, revenir en ligne, vérifier que le carnet contient les deux croix et aucune en double ;
+  - laisser un envoi à `/api/sync` arriver au serveur mais couper sa réponse, laisser l’app renvoyer le lot, vérifier qu’il n’y a toujours aucun doublon.
+- **Connexion dans les tests** : une session créée directement en base, son cookie posé par Playwright. Aucun mode de connexion de test n’existe en production.
+- **GitHub Actions** sur chaque push : lint, `tsc --noEmit`, Vitest, build, puis Playwright contre ce build avec un PostgreSQL en service.
+
+## Déploiement
+
+Image Docker en sortie standalone de Next.js, PostgreSQL dans un second conteneur, sur mon homelab derrière un reverse proxy en HTTPS.
+
+- HTTPS dès la première semaine : le service worker et `crypto.randomUUID()` ne fonctionnent qu’en contexte sécurisé, il en faut un pour tester sur le téléphone.
+- La sortie standalone n’embarque pas la CLI Prisma. Un conteneur de migration, construit depuis une étape dédiée du Dockerfile, lance `prisma migrate deploy` avant le démarrage de l’app.
+- Les e-mails partent par un fournisseur SMTP transactionnel : envoyés depuis l’IP du homelab, ils finiraient en spam.
+- `pg_dump` chaque nuit, copié hors du serveur.
+
+## Ce que le projet montre
+
+- Une vraie modélisation métier : deux disciplines, deux échelles, des règles qui dépendent de l’historique.
+- Next.js récent : Server Components, Server Actions, route handler, PWA.
+- Le hors ligne en local-first, avec une synchro idempotente : un problème courant en entreprise.
+- Des règles métier couvertes par des tests, et des tests de bout en bout des parcours les plus risqués.
+- Une app que j’utilise moi-même, déployée sur mon propre serveur, et visible sans inscription grâce au compte démo.
+
+## Jalons indicatifs
+
+- **Semaine 1** : homelab en HTTPS, connexion testée dans l’app installée sur le téléphone, et un prototype hors ligne : une page en cache, une écriture dans IndexedDB, un envoi à `/api/sync`. C’est aussi le moment de vérifier Serwist avec Turbopack (sinon `next build --webpack`) et de comparer Auth.js avec Better Auth, dont l’équipe maintient Auth.js depuis 2025.
+- **Semaine 2** : modèle Prisma, sites, secteurs et lignes.
+- **Semaine 3** : saisie de séance directement en local-first, et carnet.
+- **Semaine 4** : progression (pyramide, cotation max, volume).
+- **Semaines 5 et 6** : synchro complète (modifications, suppressions, refus, requalification), tests de bout en bout, compte démo.
+- **Ensuite** : captures, vidéo du parcours hors ligne (mode avion, séance, retour du réseau) et fiche sur le portfolio.
+
+Si le temps manque, on coupe dans cet ordre : la connexion GitHub, le filtre par période, le graphique de volume.
+
+## Points d’attention
+
+- **Topos** : les topos publiés sont protégés par le droit d’auteur. Pas d’import de guides, chacun saisit ses propres lignes.
+- **Sites sensibles** : certains sites ont des accès négociés ou des interdictions temporaires (nidification). Les sites sont privés et la position GPS reste facultative. Les photos du futur topo perdront leurs métadonnées EXIF, position comprise, à l’envoi.
+- **Cotations subjectives** : on garde la cotation officielle et le ressenti du grimpeur, sans modifier la première.
+- **Salles** : les lignes changent tous les quelques mois, d’où `retireeLe` plutôt qu’une suppression. Certaines salles cotent par couleur : la cotation y est facultative.
+- **iPhone** : une PWA installée n’y partage pas ses cookies avec Safari et n’a pas de Background Sync. La connexion et la synchro se testent aussi sur un vrai iPhone, pas seulement sur Android.
