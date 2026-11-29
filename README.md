@@ -305,3 +305,13 @@ Si le temps manque, on coupe dans cet ordre : la connexion GitHub, le filtre par
 - **Cotations subjectives** : on garde la cotation officielle et le ressenti du grimpeur, sans modifier la première.
 - **Salles** : les lignes changent tous les quelques mois, d’où `retireeLe` plutôt qu’une suppression. Certaines salles cotent par couleur : la cotation y est facultative.
 - **iPhone** : une PWA installée n’y partage pas ses cookies avec Safari et n’a pas de Background Sync. La connexion et la synchro se testent aussi sur un vrai iPhone, pas seulement sur Android.
+
+## Contribuer
+
+On ne commite pas directement sur `main` : chaque changement part d’une branche, puis il est fusionné.
+
+Les branches prennent le type du commit en préfixe : `feat/offline-session`, `fix/sync-order`, `docs/readme-setup`, `chore/docker-compose`. Les messages de commit suivent la spécification [Conventional Commits](https://www.conventionalcommits.org/fr/v1.0.0/) et sont écrits en anglais.
+
+Un commit porte un seul changement : une dépendance, une configuration, un modèle, une fonctionnalité ou une suite de tests. Pas deux.
+
+À chaque commit, Husky lance lint-staged sur les fichiers indexés (ESLint et Prettier, qui trie aussi les classes Tailwind), et commitlint refuse un message hors convention.
