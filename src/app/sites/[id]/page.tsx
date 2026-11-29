@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import { z } from 'zod';
+import { nomSecteurGeneral } from '@/domaine/schemas';
 import { siteDe } from '@/serveur/lieux';
 import { utilisateurConnecte } from '@/serveur/session';
 import { Chevron } from '../../chevron';
@@ -11,8 +12,10 @@ import { detailsLigne } from '../../details-ligne';
 import { libellesType } from '../../libelles';
 import { Retour } from '../../retour';
 import { TuileCotation } from '../../tuile-cotation';
+import { renommerSecteur, renommerSite, supprimerSecteur, supprimerSite } from '../actions';
 import { FormulaireLigne } from './formulaire-ligne';
 import { FormulaireSecteur } from './formulaire-secteur';
+import { NomModifiable } from './nom-modifiable';
 
 export const metadata: Metadata = { title: 'Site · Croix' };
 
@@ -37,12 +40,23 @@ async function ContenuSite({ params }: { params: Promise<{ id: string }> }) {
   if (!site) notFound();
 
   const lignes = site.secteurs.flatMap((secteur) => secteur.lignes);
+  const seances = site._count.seances;
   const plusieursSecteurs = site.secteurs.length > 1;
+  const salle = site.type === 'SALLE';
 
   return (
     <>
       <header className="flex flex-col gap-1">
-        <h1 className="text-3xl font-medium tracking-tight">{site.nom}</h1>
+        <NomModifiable
+          id={site.id}
+          nom={site.nom}
+          titre="h1"
+          libelleChamp="Nom du site"
+          renommer={renommerSite}
+          supprimer={supprimerSite}
+          libelleSuppression="Supprimer le site"
+          question={questionSite(lignes.length, seances)}
+        />
         <p className="text-gris">{libellesType[site.type]}</p>
         <div className="mt-4 flex gap-8">
           <Chiffre valeur={lignes.length} libelle={lignes.length > 1 ? 'lignes' : 'ligne'} />
@@ -62,13 +76,31 @@ async function ContenuSite({ params }: { params: Promise<{ id: string }> }) {
 
       {site.secteurs.map((secteur) => (
         <section key={secteur.id} className="flex flex-col gap-2">
-          {plusieursSecteurs && <h2 className="text-lg font-medium">{secteur.nom}</h2>}
+          {plusieursSecteurs &&
+            (secteur.nom === nomSecteurGeneral ? (
+              <h2 className="text-lg font-medium">{secteur.nom}</h2>
+            ) : (
+              <NomModifiable
+                id={secteur.id}
+                nom={secteur.nom}
+                titre="h2"
+                libelleChamp="Nom du secteur"
+                renommer={renommerSecteur}
+                supprimer={supprimerSecteur}
+                libelleSuppression="Supprimer le secteur"
+                question={
+                  secteur.lignes.length > 0
+                    ? `Le secteur sera supprimé avec ${pluriel(secteur.lignes.length, 'ligne')} et tous leurs passages.`
+                    : 'Le secteur sera supprimé.'
+                }
+              />
+            ))}
           {secteur.lignes.length === 0 ? (
             <p className="text-gris">Pas encore de ligne ici.</p>
           ) : (
             <ul className="border-t border-trait">
               {secteur.lignes.map((ligne) => (
-                <LigneDuSite key={ligne.id} ligne={ligne} salle={site.type === 'SALLE'} />
+                <LigneDuSite key={ligne.id} ligne={ligne} salle={salle} />
               ))}
             </ul>
           )}
@@ -87,6 +119,18 @@ async function ContenuSite({ params }: { params: Promise<{ id: string }> }) {
       </section>
     </>
   );
+}
+
+const pluriel = (nombre: number, mot: string) =>
+  nombre > 1 ? `ses ${nombre} ${mot}s` : `sa ${mot}`;
+
+function questionSite(lignes: number, seances: number) {
+  const avec = [lignes > 0 && pluriel(lignes, 'ligne'), seances > 0 && pluriel(seances, 'séance')]
+    .filter(Boolean)
+    .join(' et ');
+  return avec
+    ? `Le site sera supprimé avec ${avec}, sur ce téléphone comme sur le serveur.`
+    : 'Le site sera supprimé.';
 }
 
 function LigneDuSite({ ligne, salle }: { ligne: Ligne; salle: boolean }) {

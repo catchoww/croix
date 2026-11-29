@@ -48,6 +48,50 @@ export async function ajouterSite(
   redirect(`/sites/${site.data.id}`);
 }
 
+export async function renommerSite(
+  _etat: EtatFormulaire,
+  formData: FormData,
+): Promise<EtatFormulaire> {
+  const utilisateur = await utilisateurConnecte();
+  const id = idDe(formData);
+  const existant =
+    id &&
+    (await prisma.site.findFirst({
+      where: { id, utilisateurId: utilisateur.id, supprimeLe: null },
+      select: { id: true, type: true, lat: true, lng: true },
+    }));
+  if (!existant) return { erreur: 'Site introuvable' };
+  const site = siteSchema.safeParse({ ...existant, nom: formData.get('nom') });
+  if (!site.success) return { erreur: site.error.issues[0].message };
+
+  const erreur = echec(
+    await traiter(utilisateur.id, {
+      type: 'site',
+      action: 'modifier',
+      id: existant.id,
+      donnees: site.data,
+      modifieLe: maintenant(),
+    }),
+  );
+  if (erreur) return { erreur };
+  refresh();
+  return { enregistre: true };
+}
+
+export async function supprimerSite(formData: FormData) {
+  const utilisateur = await utilisateurConnecte();
+  const id = idDe(formData);
+  if (id) {
+    await traiter(utilisateur.id, {
+      type: 'site',
+      action: 'supprimer',
+      id,
+      modifieLe: maintenant(),
+    });
+  }
+  redirect('/sites');
+}
+
 const texte = (valeur: FormDataEntryValue | null) =>
   (typeof valeur === 'string' && valeur.trim()) || null;
 
@@ -199,4 +243,47 @@ export async function ajouterSecteur(
 
   refresh();
   return { ajoute: secteur.data.nom };
+}
+
+export async function renommerSecteur(
+  _etat: EtatFormulaire,
+  formData: FormData,
+): Promise<EtatFormulaire> {
+  const utilisateur = await utilisateurConnecte();
+  const id = idDe(formData);
+  const existant =
+    id &&
+    (await prisma.secteur.findFirst({
+      where: { id, supprimeLe: null, site: { utilisateurId: utilisateur.id, supprimeLe: null } },
+      select: { id: true, siteId: true },
+    }));
+  if (!existant) return { erreur: 'Secteur introuvable' };
+  const secteur = secteurSchema.safeParse({ ...existant, nom: formData.get('nom') });
+  if (!secteur.success) return { erreur: secteur.error.issues[0].message };
+
+  const erreur = echec(
+    await traiter(utilisateur.id, {
+      type: 'secteur',
+      action: 'modifier',
+      id: existant.id,
+      donnees: secteur.data,
+      modifieLe: maintenant(),
+    }),
+  );
+  if (erreur) return { erreur };
+  refresh();
+  return { enregistre: true };
+}
+
+export async function supprimerSecteur(formData: FormData) {
+  const utilisateur = await utilisateurConnecte();
+  const id = idDe(formData);
+  if (!id) return;
+  await traiter(utilisateur.id, {
+    type: 'secteur',
+    action: 'supprimer',
+    id,
+    modifieLe: maintenant(),
+  });
+  refresh();
 }

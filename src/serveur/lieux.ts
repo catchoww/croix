@@ -30,6 +30,7 @@ export function siteDe(utilisateurId: string, id: string) {
       id: true,
       nom: true,
       type: true,
+      _count: { select: { seances: { where: { supprimeLe: null } } } },
       secteurs: {
         where: { supprimeLe: null },
         orderBy: { creeLe: 'asc' },
