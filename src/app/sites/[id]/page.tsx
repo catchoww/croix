@@ -18,6 +18,7 @@ import { FormulaireLigne } from './formulaire-ligne';
 import { FormulaireSecteur } from './formulaire-secteur';
 import { LieuDuSite } from './lieu-du-site';
 import { NomModifiable } from './nom-modifiable';
+import { PluieRecente } from './pluie-recente';
 
 export const metadata: Metadata = { title: 'Site · Croix' };
 
@@ -80,6 +81,12 @@ async function ContenuSite({ params }: { params: Promise<{ id: string }> }) {
         site={{ id: site.id, nom: site.nom, adresse: site.adresse, lat: site.lat, lng: site.lng }}
         lectureSeule={lectureSeule}
       />
+
+      {!salle && site.lat != null && site.lng != null && (
+        <Suspense fallback={null}>
+          <PluieRecente lat={site.lat} lng={site.lng} bloc={site.type === 'BLOC'} />
+        </Suspense>
+      )}
 
       {lectureSeule ? null : site.secteurs.length > 0 ? (
         <FormulaireLigne
