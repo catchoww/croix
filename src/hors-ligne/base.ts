@@ -1,4 +1,10 @@
-import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
+import {
+  openDB,
+  type DBSchema,
+  type IDBPDatabase,
+  type IDBPObjectStore,
+  type StoreNames,
+} from 'idb';
 import type { z } from 'zod';
 import type { Discipline } from '@/domaine/cotations';
 import {
@@ -19,12 +25,10 @@ export type NouvelleLigne = z.infer<ReturnType<typeof ligneSchema>>;
 export type NouvelleSeance = z.infer<typeof seanceSchema>;
 export type SeanceLocale = NouvelleSeance & { creeLe: string };
 export type TentativeLocale = Donnees['tentatives'][number];
+export type Compte = Donnees['compte'];
 // refusée ou requalifiée, l'opération sort de l'envoi et reste affichée jusqu'à ce qu'on l'écarte
-export type OperationEnAttente = Operation & {
-  numero: number;
-  refusee?: string;
-  requalifiee?: string;
-};
+type Suivi = { refusee?: string; requalifiee?: string };
+export type OperationEnAttente = Operation & Suivi & { numero: number };
 
 interface BaseCroix extends DBSchema {
   sites: { key: string; value: SiteLocal };
@@ -32,13 +36,16 @@ interface BaseCroix extends DBSchema {
   lignes: { key: string; value: LigneLocale; indexes: { parSecteur: string } };
   seances: { key: string; value: SeanceLocale; indexes: { parDate: string } };
   tentatives: { key: string; value: TentativeLocale };
-  file: { key: number; value: Omit<OperationEnAttente, 'numero'> & { numero?: number } };
+  file: { key: number; value: Operation & Suivi & { numero?: number } };
+  compte: { key: string; value: Compte };
 }
+
+type Magasin = 'sites' | 'secteurs' | 'lignes' | 'seances' | 'tentatives';
 
 let base: Promise<IDBPDatabase<BaseCroix>> | undefined;
 
 function ouvrir() {
-  base ??= openDB<BaseCroix>('croix', 3, {
+  base ??= openDB<BaseCroix>('croix', 4, {
     upgrade(db, version) {
       if (version < 1) {
         db.createObjectStore('sites', { keyPath: 'id' });
@@ -51,6 +58,9 @@ function ouvrir() {
       }
       if (version < 3) {
         db.createObjectStore('tentatives', { keyPath: 'id' });
+      }
+      if (version < 4) {
+        db.createObjectStore('compte');
       }
     },
   });
@@ -104,6 +114,7 @@ export function versLigneLocale(ligne: NouvelleLigne): LigneLocale {
     circuitCouleur: null,
     circuitNumero: null,
     degaines: null,
+    retireeLe: null,
     ...ligne,
   };
 }
@@ -144,24 +155,76 @@ export async function enregistrerTentative(
   const donnees = tentativeSchema(discipline).parse(tentative);
   const db = await ouvrir();
   const tx = db.transaction(['tentatives', 'file'], 'readwrite');
-  const file = tx.objectStore('file');
   tx.objectStore('tentatives').put(tentative);
-  if (action === 'modifier') {
-    for (const operation of (await file.getAll()) as OperationEnAttente[]) {
-      if (
-        operation.id === tentative.id &&
-        operation.action === 'modifier' &&
-        estEnAttente(operation)
-      ) {
-        file.delete(operation.numero);
-      }
-    }
-  }
-  file.add({
+  if (action === 'modifier') await oublierModifications(tx.objectStore('file'), tentative.id);
+  tx.objectStore('file').add({
     type: 'tentative',
     action,
     id: tentative.id,
     donnees,
+    modifieLe: new Date().toISOString(),
+  });
+  await tx.done;
+}
+
+type File = IDBPObjectStore<BaseCroix, ArrayLike<StoreNames<BaseCroix>>, 'file', 'readwrite'>;
+
+// une modification remplace la précédente qui attend encore : le serveur n'a besoin que de la
+// dernière version, et la file reste courte après une séance passée hors ligne
+async function oublierModifications(file: File, id: string) {
+  for (const operation of (await file.getAll()) as OperationEnAttente[]) {
+    if (operation.id === id && operation.action === 'modifier' && estEnAttente(operation)) {
+      await file.delete(operation.numero);
+    }
+  }
+}
+
+export async function modifierSeance(seance: SeanceLocale) {
+  const { creeLe, ...donnees } = seance;
+  const db = await ouvrir();
+  const tx = db.transaction(['seances', 'file'], 'readwrite');
+  tx.objectStore('seances').put({ ...donnees, creeLe });
+  await oublierModifications(tx.objectStore('file'), seance.id);
+  tx.objectStore('file').add({
+    type: 'seance',
+    action: 'modifier',
+    id: seance.id,
+    donnees,
+    modifieLe: new Date().toISOString(),
+  });
+  await tx.done;
+}
+
+// Le serveur supprime aussi les tentatives de la séance : une seule opération suffit
+export async function supprimerSeance(id: string) {
+  const db = await ouvrir();
+  const tx = db.transaction(['seances', 'tentatives', 'file'], 'readwrite');
+  tx.objectStore('seances').delete(id);
+  const tentatives = tx.objectStore('tentatives');
+  for (const tentative of await tentatives.getAll()) {
+    if (tentative.seanceId === id) await tentatives.delete(tentative.id);
+  }
+  await oublierModifications(tx.objectStore('file'), id);
+  tx.objectStore('file').add({
+    type: 'seance',
+    action: 'supprimer',
+    id,
+    modifieLe: new Date().toISOString(),
+  });
+  await tx.done;
+}
+
+// La création reste dans la file même si elle n'est pas encore partie : elle est peut-être
+// en cours d'envoi, et le serveur traite la suppression après elle
+export async function supprimerTentative(id: string) {
+  const db = await ouvrir();
+  const tx = db.transaction(['tentatives', 'file'], 'readwrite');
+  tx.objectStore('tentatives').delete(id);
+  await oublierModifications(tx.objectStore('file'), id);
+  tx.objectStore('file').add({
+    type: 'tentative',
+    action: 'supprimer',
+    id,
     modifieLe: new Date().toISOString(),
   });
   await tx.done;
@@ -217,24 +280,45 @@ export function estEnAttente(operation: OperationEnAttente) {
   return !operation.refusee && !operation.requalifiee;
 }
 
-// Ce qui attend dans la file est plus récent que la copie du serveur : le téléphone garde sa version.
-// put n'efface rien, une création pas encore envoyée reste en place.
+// La copie du serveur remplace celle du téléphone : ce qui a été supprimé ailleurs disparaît.
+// Ce qui attend dans la file est plus récent et reste tel quel, création pas encore envoyée comprise.
 export async function enregistrerDonnees(donnees: Donnees) {
   const db = await ouvrir();
-  const tx = db.transaction(
-    ['sites', 'secteurs', 'lignes', 'seances', 'tentatives', 'file'],
-    'readwrite',
-  );
+  const magasins: Magasin[] = ['sites', 'secteurs', 'lignes', 'seances', 'tentatives'];
+  const tx = db.transaction([...magasins, 'file', 'compte'], 'readwrite');
   const file = (await tx.objectStore('file').getAll()) as OperationEnAttente[];
   const enAttente = new Set(file.filter(estEnAttente).map((operation) => operation.id));
-  const aJour = <T extends { id: string }>(copies: T[]) =>
-    copies.filter((copie) => !enAttente.has(copie.id));
 
-  aJour(donnees.sites).forEach((site) => tx.objectStore('sites').put(site));
-  aJour(donnees.secteurs).forEach((secteur) => tx.objectStore('secteurs').put(secteur));
-  aJour(donnees.lignes).forEach((ligne) => tx.objectStore('lignes').put(ligne));
-  aJour(donnees.seances).forEach((seance) => tx.objectStore('seances').put(seance));
-  aJour(donnees.tentatives).forEach((tentative) => tx.objectStore('tentatives').put(tentative));
+  async function remplacer<M extends Magasin>(magasin: M, copies: BaseCroix[M]['value'][]) {
+    const store = tx.objectStore(magasin);
+    const recues = new Set(copies.map((copie) => copie.id));
+    for (const id of await store.getAllKeys()) {
+      if (!recues.has(id) && !enAttente.has(id)) await store.delete(id);
+    }
+    for (const copie of copies) {
+      if (!enAttente.has(copie.id)) await store.put(copie);
+    }
+  }
+
+  await remplacer('sites', donnees.sites);
+  await remplacer('secteurs', donnees.secteurs);
+  await remplacer('lignes', donnees.lignes);
+  await remplacer('seances', donnees.seances);
+  await remplacer('tentatives', donnees.tentatives);
+  await tx.objectStore('compte').put(donnees.compte, 'actuel');
+  await tx.done;
+}
+
+export async function lireCompte() {
+  return (await ouvrir()).get('compte', 'actuel');
+}
+
+// File comprise : rien ne doit partir au nom du compte suivant
+export async function oublierTout() {
+  const db = await ouvrir();
+  const magasins = [...db.objectStoreNames];
+  const tx = db.transaction(magasins, 'readwrite');
+  await Promise.all(magasins.map((magasin) => tx.objectStore(magasin).clear()));
   await tx.done;
 }
 

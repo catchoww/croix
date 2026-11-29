@@ -14,6 +14,7 @@ import {
   type TentativeLocale,
 } from '@/hors-ligne/base';
 import type { Synchro } from '@/hors-ligne/use-synchro';
+import { AvisLectureSeule } from '../avis-lecture-seule';
 import { Chevron } from '../chevron';
 import { aujourdhui, jourDe } from '../dates';
 import { libellesType } from '../libelles';
@@ -40,7 +41,7 @@ function contenu(compte: Compte | undefined) {
 }
 
 export function ListeSeances({ synchro }: { synchro: Synchro }) {
-  const { versionDonnees, synchroniser } = synchro;
+  const { versionDonnees, synchroniser, lectureSeule } = synchro;
   const [sites, setSites] = useState<SiteLocal[]>([]);
   const [seances, setSeances] = useState<SeanceLocale[]>([]);
   const [comptes, setComptes] = useState(new Map<string, Compte>());
@@ -99,67 +100,75 @@ export function ListeSeances({ synchro }: { synchro: Synchro }) {
         <EtatSynchro synchro={synchro} />
       </header>
 
-      <form onSubmit={commencer} className="flex flex-col gap-3">
-        <h2 className="text-lg font-medium">Commencer une séance</h2>
-        {sites.length === 0 ? (
-          <p className="text-gris">Ajoute d’abord un site.</p>
-        ) : (
-          <div className="relative">
-            <select
-              value={siteId}
-              onChange={(event) => setSiteChoisi(event.target.value)}
-              aria-label="Site"
-              className="h-14 champ appearance-none pr-12 text-lg"
-            >
-              {sites.map((site) => (
-                <option key={site.id} value={site.id}>
-                  {site.nom} ({libellesType[site.type]})
-                </option>
-              ))}
-            </select>
-            <Chevron className="pointer-events-none absolute top-1/2 right-4 size-5 -translate-y-1/2 text-gris" />
-          </div>
-        )}
-        <button
-          disabled={!siteId}
-          className="bouton h-16 rounded-2xl bg-accent text-xl text-white active:bg-accent-fonce"
-        >
-          Commencer
-        </button>
-      </form>
-
-      <form onSubmit={ajouterSite} className="flex flex-col gap-3">
-        <h2 className="text-lg font-medium">Nouveau site</h2>
-        <input
-          value={nomSite}
-          onChange={(event) => setNomSite(event.target.value)}
-          aria-label="Nom du site"
-          placeholder="Cuvier, Apremont, la salle du coin…"
-          required
-          maxLength={100}
-          className="h-14 champ text-lg"
-        />
-        <div
-          role="group"
-          aria-label="Type de site"
-          className="grid grid-cols-3 gap-1 rounded-2xl border border-trait bg-white p-1"
-        >
-          {typesSite.map((type) => (
+      {lectureSeule ? (
+        <AvisLectureSeule>
+          Compte démo : ouvre une séance pour voir son détail. Rien ne peut y être ajouté.
+        </AvisLectureSeule>
+      ) : (
+        <>
+          <form onSubmit={commencer} className="flex flex-col gap-3">
+            <h2 className="text-lg font-medium">Commencer une séance</h2>
+            {sites.length === 0 ? (
+              <p className="text-gris">Ajoute d’abord un site.</p>
+            ) : (
+              <div className="relative">
+                <select
+                  value={siteId}
+                  onChange={(event) => setSiteChoisi(event.target.value)}
+                  aria-label="Site"
+                  className="h-14 champ appearance-none pr-12 text-lg"
+                >
+                  {sites.map((site) => (
+                    <option key={site.id} value={site.id}>
+                      {site.nom} ({libellesType[site.type]})
+                    </option>
+                  ))}
+                </select>
+                <Chevron className="pointer-events-none absolute top-1/2 right-4 size-5 -translate-y-1/2 text-gris" />
+              </div>
+            )}
             <button
-              key={type}
-              type="button"
-              onClick={() => setTypeSite(type)}
-              aria-pressed={typeSite === type}
-              className="bouton h-12 rounded-xl font-normal text-gris aria-pressed:bg-accent-pale aria-pressed:font-medium aria-pressed:text-accent-fonce"
+              disabled={!siteId}
+              className="bouton h-16 rounded-2xl bg-accent text-xl text-white active:bg-accent-fonce"
             >
-              {libellesType[type]}
+              Commencer
             </button>
-          ))}
-        </div>
-        <button className="bouton h-14 rounded-2xl border border-trait bg-white text-lg active:bg-craie">
-          Ajouter le site
-        </button>
-      </form>
+          </form>
+
+          <form onSubmit={ajouterSite} className="flex flex-col gap-3">
+            <h2 className="text-lg font-medium">Nouveau site</h2>
+            <input
+              value={nomSite}
+              onChange={(event) => setNomSite(event.target.value)}
+              aria-label="Nom du site"
+              placeholder="Cuvier, Apremont, la salle du coin…"
+              required
+              maxLength={100}
+              className="h-14 champ text-lg"
+            />
+            <div
+              role="group"
+              aria-label="Type de site"
+              className="grid grid-cols-3 gap-1 rounded-2xl border border-trait bg-white p-1"
+            >
+              {typesSite.map((type) => (
+                <button
+                  key={type}
+                  type="button"
+                  onClick={() => setTypeSite(type)}
+                  aria-pressed={typeSite === type}
+                  className="bouton h-12 rounded-xl font-normal text-gris aria-pressed:bg-accent-pale aria-pressed:font-medium aria-pressed:text-accent-fonce"
+                >
+                  {libellesType[type]}
+                </button>
+              ))}
+            </div>
+            <button className="bouton h-14 rounded-2xl border border-trait bg-white text-lg active:bg-craie">
+              Ajouter le site
+            </button>
+          </form>
+        </>
+      )}
 
       <section className="flex flex-col gap-3">
         <div className="flex items-baseline justify-between">

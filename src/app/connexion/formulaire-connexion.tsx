@@ -2,6 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
+import { arriverSurLeCompte } from '@/hors-ligne/compte';
 import { authClient } from '@/lib/auth-client';
 
 export function FormulaireConnexion() {
@@ -28,12 +29,30 @@ export function FormulaireConnexion() {
   async function seConnecter(event: FormEvent) {
     event.preventDefault();
     setEnCours(true);
-    const { error } = await authClient.signIn.emailOtp({ email, otp: code });
-    setEnCours(false);
+    const { data, error } = await authClient.signIn.emailOtp({ email, otp: code });
     if (error) {
+      setEnCours(false);
       setErreur('Code incorrect ou expiré.');
       return;
     }
+    await entrer(data.user.id);
+  }
+
+  async function entrerEnDemo() {
+    setEnCours(true);
+    const { data, error } = await authClient.$fetch<{ utilisateurId: string }>('/demo', {
+      method: 'POST',
+    });
+    if (error) {
+      setEnCours(false);
+      setErreur('Le compte démo n’est pas disponible pour le moment.');
+      return;
+    }
+    await entrer(data.utilisateurId);
+  }
+
+  async function entrer(utilisateurId: string) {
+    await arriverSurLeCompte(utilisateurId);
     router.replace('/');
     router.refresh();
   }
@@ -77,30 +96,43 @@ export function FormulaireConnexion() {
       </button>
     </form>
   ) : (
-    <form onSubmit={demanderCode} className="flex flex-col gap-4">
-      <label className="flex flex-col gap-2 text-sm text-gris">
-        Adresse e-mail
-        <input
-          type="email"
-          value={email}
-          onChange={(event) => setEmail(event.target.value)}
-          autoComplete="email"
-          placeholder="toi@exemple.fr"
-          required
-          className="h-14 champ text-lg"
-        />
-      </label>
-      {erreur && (
-        <p role="alert" className="text-sm text-erreur">
-          {erreur}
-        </p>
-      )}
-      <button
-        disabled={enCours}
-        className="bouton h-14 rounded-2xl bg-accent text-lg text-white active:bg-accent-fonce"
-      >
-        {enCours ? 'Envoi du code…' : 'Recevoir un code'}
-      </button>
-    </form>
+    <>
+      <form onSubmit={demanderCode} className="flex flex-col gap-4">
+        <label className="flex flex-col gap-2 text-sm text-gris">
+          Adresse e-mail
+          <input
+            type="email"
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+            autoComplete="email"
+            placeholder="toi@exemple.fr"
+            required
+            className="h-14 champ text-lg"
+          />
+        </label>
+        {erreur && (
+          <p role="alert" className="text-sm text-erreur">
+            {erreur}
+          </p>
+        )}
+        <button
+          disabled={enCours}
+          className="bouton h-14 rounded-2xl bg-accent text-lg text-white active:bg-accent-fonce"
+        >
+          {enCours ? 'Envoi du code…' : 'Recevoir un code'}
+        </button>
+      </form>
+      <div className="flex flex-col gap-2 border-t border-trait pt-8">
+        <button
+          type="button"
+          onClick={entrerEnDemo}
+          disabled={enCours}
+          className="bouton h-12 rounded-2xl border border-trait bg-white active:bg-craie"
+        >
+          Voir le compte démo
+        </button>
+        <p className="text-center text-sm text-gris">Huit mois de séances, en lecture seule.</p>
+      </div>
+    </>
   );
 }

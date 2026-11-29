@@ -20,10 +20,6 @@ export default function Sites() {
       <Suspense fallback={<p className="text-gris">Chargement des sites…</p>}>
         <ListeSites />
       </Suspense>
-      <section className="flex flex-col gap-3">
-        <h2 className="text-lg font-medium">Nouveau site</h2>
-        <FormulaireSite />
-      </section>
     </main>
   );
 }
@@ -32,10 +28,24 @@ async function ListeSites() {
   const utilisateur = await utilisateurConnecte();
   const sites = await sitesDe(utilisateur.id);
 
-  if (sites.length === 0) {
-    return <p className="text-gris">Tes sites apparaîtront ici dès le premier ajouté.</p>;
-  }
+  return (
+    <>
+      {sites.length === 0 ? (
+        <p className="text-gris">Tes sites apparaîtront ici dès le premier ajouté.</p>
+      ) : (
+        <Liste sites={sites} />
+      )}
+      {!utilisateur.lectureSeule && (
+        <section className="flex flex-col gap-3">
+          <h2 className="text-lg font-medium">Nouveau site</h2>
+          <FormulaireSite />
+        </section>
+      )}
+    </>
+  );
+}
 
+function Liste({ sites }: { sites: Awaited<ReturnType<typeof sitesDe>> }) {
   return (
     <ul className="border-t border-trait">
       {sites.map((site) => (

@@ -2,18 +2,36 @@
 
 import { refresh } from 'next/cache';
 import { redirect } from 'next/navigation';
+import { z } from 'zod';
 import { ligneSchema, nomSecteurGeneral, secteurSchema, siteSchema } from '@/domaine/schemas';
+import type { Resultat } from '@/domaine/synchro';
 import { prisma } from '@/lib/prisma';
-import { utilisateurConnecte } from '@/serveur/session';
-import { creerLigne, creerSecteur } from '@/serveur/synchro';
+import { refusLectureSeule, utilisateurQuiEcrit } from '@/serveur/session';
+import { creerLigne, creerSecteur, traiter } from '@/serveur/synchro';
 
-export type EtatFormulaire = { erreur?: string; ajoute?: string };
+export type EtatFormulaire = { erreur?: string; ajoute?: string; enregistre?: boolean };
+
+const maintenant = () => new Date().toISOString();
+
+function idDe(formData: FormData) {
+  const id = z.uuid().safeParse(formData.get('id'));
+  return id.success ? id.data : null;
+}
+
+// Les pages passent par les mêmes règles que la synchro : une modification plus récente,
+// venue d'un téléphone, l'emporte aussi sur celle-ci
+function echec(resultat: Resultat) {
+  if (resultat.statut === 'refusee') return resultat.raison;
+  if (resultat.statut === 'deja_recu') return 'Une modification plus récente est déjà enregistrée';
+  return undefined;
+}
 
 export async function ajouterSite(
   _etat: EtatFormulaire,
   formData: FormData,
 ): Promise<EtatFormulaire> {
-  const utilisateur = await utilisateurConnecte();
+  const utilisateur = await utilisateurQuiEcrit();
+  if (!utilisateur) return { erreur: refusLectureSeule };
   const site = siteSchema.safeParse({
     id: crypto.randomUUID(),
     nom: formData.get('nom'),
@@ -31,22 +49,64 @@ export async function ajouterSite(
   redirect(`/sites/${site.data.id}`);
 }
 
+export async function renommerSite(
+  _etat: EtatFormulaire,
+  formData: FormData,
+): Promise<EtatFormulaire> {
+  const utilisateur = await utilisateurQuiEcrit();
+  if (!utilisateur) return { erreur: refusLectureSeule };
+  const id = idDe(formData);
+  const existant =
+    id &&
+    (await prisma.site.findFirst({
+      where: { id, utilisateurId: utilisateur.id, supprimeLe: null },
+      select: { id: true, type: true, lat: true, lng: true },
+    }));
+  if (!existant) return { erreur: 'Site introuvable' };
+  const site = siteSchema.safeParse({ ...existant, nom: formData.get('nom') });
+  if (!site.success) return { erreur: site.error.issues[0].message };
+
+  const erreur = echec(
+    await traiter(utilisateur.id, {
+      type: 'site',
+      action: 'modifier',
+      id: existant.id,
+      donnees: site.data,
+      modifieLe: maintenant(),
+    }),
+  );
+  if (erreur) return { erreur };
+  refresh();
+  return { enregistre: true };
+}
+
+export async function supprimerSite(formData: FormData) {
+  const utilisateur = await utilisateurQuiEcrit();
+  if (!utilisateur) return;
+  const id = idDe(formData);
+  if (id) {
+    await traiter(utilisateur.id, {
+      type: 'site',
+      action: 'supprimer',
+      id,
+      modifieLe: maintenant(),
+    });
+  }
+  redirect('/sites');
+}
+
 const texte = (valeur: FormDataEntryValue | null) =>
   (typeof valeur === 'string' && valeur.trim()) || null;
 
 const nombre = (valeur: FormDataEntryValue | null) =>
   typeof valeur === 'string' && valeur !== '' ? Number(valeur) : null;
 
-export async function ajouterLigne(
-  _etat: EtatFormulaire,
-  formData: FormData,
-): Promise<EtatFormulaire> {
-  const utilisateur = await utilisateurConnecte();
-  // schéma de salle, le plus permissif : creerLigne revérifie la cotation selon le type du site
-  const ligne = ligneSchema('SALLE').safeParse({
-    id: crypto.randomUUID(),
+// schéma de salle, le plus permissif : le serveur revérifie la cotation selon le type du site
+function ligneDuFormulaire(formData: FormData, id: string, discipline: unknown) {
+  return ligneSchema('SALLE').safeParse({
+    id,
     secteurId: formData.get('secteurId'),
-    discipline: formData.get('discipline'),
+    discipline,
     nom: formData.get('nom'),
     cotation: formData.get('cotation'),
     hauteur: nombre(formData.get('hauteur')),
@@ -55,6 +115,39 @@ export async function ajouterLigne(
     circuitNumero: texte(formData.get('circuitNumero')),
     degaines: nombre(formData.get('degaines')),
   });
+}
+
+function ligneEnregistree(utilisateurId: string, id: string) {
+  return prisma.ligne.findFirst({
+    where: {
+      id,
+      supprimeLe: null,
+      secteur: { supprimeLe: null, site: { utilisateurId, supprimeLe: null } },
+    },
+    select: {
+      id: true,
+      secteurId: true,
+      discipline: true,
+      nom: true,
+      cotation: true,
+      hauteur: true,
+      departAssis: true,
+      circuitCouleur: true,
+      circuitNumero: true,
+      degaines: true,
+      retireeLe: true,
+      secteur: { select: { siteId: true } },
+    },
+  });
+}
+
+export async function ajouterLigne(
+  _etat: EtatFormulaire,
+  formData: FormData,
+): Promise<EtatFormulaire> {
+  const utilisateur = await utilisateurQuiEcrit();
+  if (!utilisateur) return { erreur: refusLectureSeule };
+  const ligne = ligneDuFormulaire(formData, crypto.randomUUID(), formData.get('discipline'));
   if (!ligne.success) return { erreur: ligne.error.issues[0].message };
 
   const resultat = await creerLigne(utilisateur.id, {
@@ -62,7 +155,7 @@ export async function ajouterLigne(
     action: 'creer',
     id: ligne.data.id,
     donnees: ligne.data,
-    modifieLe: new Date().toISOString(),
+    modifieLe: maintenant(),
   });
   if (resultat.statut === 'refusee') return { erreur: resultat.raison };
 
@@ -70,11 +163,76 @@ export async function ajouterLigne(
   return { ajoute: ligne.data.nom };
 }
 
+export async function modifierLigne(
+  _etat: EtatFormulaire,
+  formData: FormData,
+): Promise<EtatFormulaire> {
+  const utilisateur = await utilisateurQuiEcrit();
+  if (!utilisateur) return { erreur: refusLectureSeule };
+  const id = idDe(formData);
+  const existante = id && (await ligneEnregistree(utilisateur.id, id));
+  if (!existante) return { erreur: 'Ligne introuvable' };
+  const ligne = ligneDuFormulaire(formData, existante.id, existante.discipline);
+  if (!ligne.success) return { erreur: ligne.error.issues[0].message };
+
+  const erreur = echec(
+    await traiter(utilisateur.id, {
+      type: 'ligne',
+      action: 'modifier',
+      id: existante.id,
+      donnees: { ...ligne.data, retireeLe: existante.retireeLe?.toISOString() ?? null },
+      modifieLe: maintenant(),
+    }),
+  );
+  if (erreur) return { erreur };
+  refresh();
+  return { enregistre: true };
+}
+
+// Une ligne démontée en salle reste dans l'historique : retirée, elle n'est plus proposée
+export async function basculerRetrait(formData: FormData) {
+  const utilisateur = await utilisateurQuiEcrit();
+  if (!utilisateur) return;
+  const id = idDe(formData);
+  const existante = id && (await ligneEnregistree(utilisateur.id, id));
+  if (!existante) return;
+
+  await traiter(utilisateur.id, {
+    type: 'ligne',
+    action: 'modifier',
+    id: existante.id,
+    // le schéma ne garde que les champs de la ligne
+    donnees: {
+      ...ligneSchema('SALLE').parse(existante),
+      retireeLe: existante.retireeLe ? null : maintenant(),
+    },
+    modifieLe: maintenant(),
+  });
+  refresh();
+}
+
+export async function supprimerLigne(formData: FormData) {
+  const utilisateur = await utilisateurQuiEcrit();
+  if (!utilisateur) return;
+  const id = idDe(formData);
+  const existante = id && (await ligneEnregistree(utilisateur.id, id));
+  if (!existante) redirect('/sites');
+
+  await traiter(utilisateur.id, {
+    type: 'ligne',
+    action: 'supprimer',
+    id: existante.id,
+    modifieLe: maintenant(),
+  });
+  redirect(`/sites/${existante.secteur.siteId}`);
+}
+
 export async function ajouterSecteur(
   _etat: EtatFormulaire,
   formData: FormData,
 ): Promise<EtatFormulaire> {
-  const utilisateur = await utilisateurConnecte();
+  const utilisateur = await utilisateurQuiEcrit();
+  if (!utilisateur) return { erreur: refusLectureSeule };
   const secteur = secteurSchema.safeParse({
     id: crypto.randomUUID(),
     siteId: formData.get('siteId'),
@@ -87,10 +245,55 @@ export async function ajouterSecteur(
     action: 'creer',
     id: secteur.data.id,
     donnees: secteur.data,
-    modifieLe: new Date().toISOString(),
+    modifieLe: maintenant(),
   });
   if (resultat.statut === 'refusee') return { erreur: resultat.raison };
 
   refresh();
   return { ajoute: secteur.data.nom };
+}
+
+export async function renommerSecteur(
+  _etat: EtatFormulaire,
+  formData: FormData,
+): Promise<EtatFormulaire> {
+  const utilisateur = await utilisateurQuiEcrit();
+  if (!utilisateur) return { erreur: refusLectureSeule };
+  const id = idDe(formData);
+  const existant =
+    id &&
+    (await prisma.secteur.findFirst({
+      where: { id, supprimeLe: null, site: { utilisateurId: utilisateur.id, supprimeLe: null } },
+      select: { id: true, siteId: true },
+    }));
+  if (!existant) return { erreur: 'Secteur introuvable' };
+  const secteur = secteurSchema.safeParse({ ...existant, nom: formData.get('nom') });
+  if (!secteur.success) return { erreur: secteur.error.issues[0].message };
+
+  const erreur = echec(
+    await traiter(utilisateur.id, {
+      type: 'secteur',
+      action: 'modifier',
+      id: existant.id,
+      donnees: secteur.data,
+      modifieLe: maintenant(),
+    }),
+  );
+  if (erreur) return { erreur };
+  refresh();
+  return { enregistre: true };
+}
+
+export async function supprimerSecteur(formData: FormData) {
+  const utilisateur = await utilisateurQuiEcrit();
+  if (!utilisateur) return;
+  const id = idDe(formData);
+  if (!id) return;
+  await traiter(utilisateur.id, {
+    type: 'secteur',
+    action: 'supprimer',
+    id,
+    modifieLe: maintenant(),
+  });
+  refresh();
 }

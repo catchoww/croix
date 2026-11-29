@@ -30,17 +30,20 @@ export function siteDe(utilisateurId: string, id: string) {
       id: true,
       nom: true,
       type: true,
+      _count: { select: { seances: { where: { supprimeLe: null } } } },
       secteurs: {
         where: { supprimeLe: null },
         orderBy: { creeLe: 'asc' },
         select: {
           id: true,
           nom: true,
+          // les lignes retirées restent consultables, rangées à part
           lignes: {
-            where: ligneProposee,
+            where: { supprimeLe: null },
             orderBy: [{ rang: { sort: 'asc', nulls: 'last' } }, { nom: 'asc' }],
             select: {
               id: true,
+              retireeLe: true,
               discipline: true,
               nom: true,
               cotation: true,
@@ -65,6 +68,8 @@ export function ligneDe(utilisateurId: string, id: string) {
       secteur: { supprimeLe: null, site: { utilisateurId, supprimeLe: null } },
     },
     select: {
+      id: true,
+      secteurId: true,
       nom: true,
       discipline: true,
       cotation: true,
@@ -73,7 +78,24 @@ export function ligneDe(utilisateurId: string, id: string) {
       circuitCouleur: true,
       circuitNumero: true,
       degaines: true,
-      secteur: { select: { nom: true, site: { select: { id: true, nom: true, type: true } } } },
+      retireeLe: true,
+      secteur: {
+        select: {
+          nom: true,
+          site: {
+            select: {
+              id: true,
+              nom: true,
+              type: true,
+              secteurs: {
+                where: { supprimeLe: null },
+                orderBy: { creeLe: 'asc' },
+                select: { id: true, nom: true },
+              },
+            },
+          },
+        },
+      },
       tentatives: {
         where: { supprimeLe: null, seance: { supprimeLe: null } },
         select: {

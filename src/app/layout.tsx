@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { SerwistProvider } from '@serwist/turbopack/react';
 import { Barlow_Condensed, Instrument_Sans } from 'next/font/google';
 import './globals.css';
+import { NouvelleVersion } from './nouvelle-version';
 
 const instrumentSans = Instrument_Sans({
   variable: '--font-instrument-sans',
@@ -31,8 +32,15 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
       className={`${instrumentSans.variable} ${barlowCondensed.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col bg-craie text-encre">
-        <SerwistProvider swUrl="/serwist/sw.js" disable={process.env.NODE_ENV === 'development'}>
+        {/* Pas de rechargement au retour du réseau : il couperait l'envoi de la file en cours,
+            et la synchro repart d'elle-même sur l'événement online */}
+        <SerwistProvider
+          swUrl="/serwist/sw.js"
+          disable={process.env.NODE_ENV === 'development'}
+          reloadOnOnline={false}
+        >
           {children}
+          <NouvelleVersion />
         </SerwistProvider>
       </body>
     </html>

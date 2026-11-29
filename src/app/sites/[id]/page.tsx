@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import { z } from 'zod';
+import { nomSecteurGeneral } from '@/domaine/schemas';
 import { siteDe } from '@/serveur/lieux';
 import { utilisateurConnecte } from '@/serveur/session';
 import { Chevron } from '../../chevron';
@@ -11,8 +12,10 @@ import { detailsLigne } from '../../details-ligne';
 import { libellesType } from '../../libelles';
 import { Retour } from '../../retour';
 import { TuileCotation } from '../../tuile-cotation';
+import { renommerSecteur, renommerSite, supprimerSecteur, supprimerSite } from '../actions';
 import { FormulaireLigne } from './formulaire-ligne';
 import { FormulaireSecteur } from './formulaire-secteur';
+import { NomModifiable } from './nom-modifiable';
 
 export const metadata: Metadata = { title: 'Site · Croix' };
 
@@ -36,57 +39,124 @@ async function ContenuSite({ params }: { params: Promise<{ id: string }> }) {
   const site = z.uuid().safeParse(id).success ? await siteDe(utilisateur.id, id) : null;
   if (!site) notFound();
 
-  const lignes = site.secteurs.flatMap((secteur) => secteur.lignes);
+  const toutes = site.secteurs.flatMap((secteur) => secteur.lignes);
+  const retirees = toutes.filter((ligne) => ligne.retireeLe);
+  const lignes = toutes.length - retirees.length;
+  const seances = site._count.seances;
   const plusieursSecteurs = site.secteurs.length > 1;
+  const salle = site.type === 'SALLE';
+  const { lectureSeule } = utilisateur;
 
   return (
     <>
       <header className="flex flex-col gap-1">
-        <h1 className="text-3xl font-medium tracking-tight">{site.nom}</h1>
+        {lectureSeule ? (
+          <h1 className="text-3xl font-medium tracking-tight">{site.nom}</h1>
+        ) : (
+          <NomModifiable
+            id={site.id}
+            nom={site.nom}
+            titre="h1"
+            libelleChamp="Nom du site"
+            renommer={renommerSite}
+            supprimer={supprimerSite}
+            libelleSuppression="Supprimer le site"
+            question={questionSite(toutes.length, seances)}
+          />
+        )}
         <p className="text-gris">{libellesType[site.type]}</p>
         <div className="mt-4 flex gap-8">
-          <Chiffre valeur={lignes.length} libelle={lignes.length > 1 ? 'lignes' : 'ligne'} />
+          <Chiffre valeur={lignes} libelle={lignes > 1 ? 'lignes' : 'ligne'} />
           {plusieursSecteurs && <Chiffre valeur={site.secteurs.length} libelle="secteurs" />}
         </div>
       </header>
 
-      {site.secteurs.length > 0 ? (
+      {lectureSeule ? null : site.secteurs.length > 0 ? (
         <FormulaireLigne
           secteurs={site.secteurs.map(({ id, nom }) => ({ id, nom }))}
           typeSite={site.type}
-          ouvertAuDepart={lignes.length === 0}
+          ouvertAuDepart={toutes.length === 0}
         />
       ) : (
         <p className="text-gris">Ajoute d’abord un secteur pour y ranger les lignes.</p>
       )}
 
-      {site.secteurs.map((secteur) => (
-        <section key={secteur.id} className="flex flex-col gap-2">
-          {plusieursSecteurs && <h2 className="text-lg font-medium">{secteur.nom}</h2>}
-          {secteur.lignes.length === 0 ? (
-            <p className="text-gris">Pas encore de ligne ici.</p>
-          ) : (
-            <ul className="border-t border-trait">
-              {secteur.lignes.map((ligne) => (
-                <LigneDuSite key={ligne.id} ligne={ligne} salle={site.type === 'SALLE'} />
+      {site.secteurs.map((secteur) => {
+        const proposees = secteur.lignes.filter((ligne) => !ligne.retireeLe);
+        return (
+          <section key={secteur.id} className="flex flex-col gap-2">
+            {plusieursSecteurs &&
+              (secteur.nom === nomSecteurGeneral || lectureSeule ? (
+                <h2 className="text-lg font-medium">{secteur.nom}</h2>
+              ) : (
+                <NomModifiable
+                  id={secteur.id}
+                  nom={secteur.nom}
+                  titre="h2"
+                  libelleChamp="Nom du secteur"
+                  renommer={renommerSecteur}
+                  supprimer={supprimerSecteur}
+                  libelleSuppression="Supprimer le secteur"
+                  question={
+                    secteur.lignes.length > 0
+                      ? `Le secteur sera supprimé avec ${pluriel(secteur.lignes.length, 'ligne')} et tous leurs passages.`
+                      : 'Le secteur sera supprimé.'
+                  }
+                />
               ))}
-            </ul>
-          )}
-        </section>
-      ))}
+            {proposees.length === 0 ? (
+              <p className="text-gris">Pas encore de ligne ici.</p>
+            ) : (
+              <ul className="border-t border-trait">
+                {proposees.map((ligne) => (
+                  <LigneDuSite key={ligne.id} ligne={ligne} salle={salle} />
+                ))}
+              </ul>
+            )}
+          </section>
+        );
+      })}
 
-      <section className="flex flex-col gap-3">
-        <h2 className="text-lg font-medium">Nouveau secteur</h2>
-        {site.secteurs.length === 1 && (
-          <p className="text-sm text-gris">
-            Les lignes vont dans « {site.secteurs[0].nom} » tant que le site n’a pas d’autre
-            secteur.
-          </p>
-        )}
-        <FormulaireSecteur siteId={site.id} />
-      </section>
+      {retirees.length > 0 && (
+        <details className="group">
+          <summary className="flex h-12 cursor-pointer list-none items-center justify-between text-gris [&::-webkit-details-marker]:hidden">
+            {retirees.length > 1 ? `${retirees.length} lignes retirées` : '1 ligne retirée'}
+            <Chevron className="size-5 transition-transform group-open:rotate-180" />
+          </summary>
+          <ul className="border-t border-trait">
+            {retirees.map((ligne) => (
+              <LigneDuSite key={ligne.id} ligne={ligne} salle={salle} />
+            ))}
+          </ul>
+        </details>
+      )}
+
+      {!lectureSeule && (
+        <section className="flex flex-col gap-3">
+          <h2 className="text-lg font-medium">Nouveau secteur</h2>
+          {site.secteurs.length === 1 && (
+            <p className="text-sm text-gris">
+              Les lignes vont dans « {site.secteurs[0].nom} » tant que le site n’a pas d’autre
+              secteur.
+            </p>
+          )}
+          <FormulaireSecteur siteId={site.id} />
+        </section>
+      )}
     </>
   );
+}
+
+const pluriel = (nombre: number, mot: string) =>
+  nombre > 1 ? `ses ${nombre} ${mot}s` : `sa ${mot}`;
+
+function questionSite(lignes: number, seances: number) {
+  const avec = [lignes > 0 && pluriel(lignes, 'ligne'), seances > 0 && pluriel(seances, 'séance')]
+    .filter(Boolean)
+    .join(' et ');
+  return avec
+    ? `Le site sera supprimé avec ${avec}, sur ce téléphone comme sur le serveur.`
+    : 'Le site sera supprimé.';
 }
 
 function LigneDuSite({ ligne, salle }: { ligne: Ligne; salle: boolean }) {

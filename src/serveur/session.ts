@@ -7,3 +7,11 @@ export async function utilisateurConnecte() {
   if (!session) redirect('/connexion');
   return session.user;
 }
+
+export const refusLectureSeule = 'Le compte démo est en lecture seule';
+
+// Pour écrire : null quand le compte ne peut rien modifier, comme le compte démo
+export async function utilisateurQuiEcrit() {
+  const utilisateur = await utilisateurConnecte();
+  return utilisateur.lectureSeule ? null : utilisateur;
+}

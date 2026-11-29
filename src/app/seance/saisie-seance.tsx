@@ -5,21 +5,27 @@ import {
   creerLigne,
   enregistrerTentative,
   lireSeance,
+  modifierSeance,
+  supprimerSeance,
+  supprimerTentative,
   versLigneLocale,
   type LigneLocale,
   type NouvelleLigne,
+  type SeanceLocale,
   type SeanceLue,
   type SecteurLocal,
   type TentativeLocale,
 } from '@/hors-ligne/base';
 import type { Synchro } from '@/hors-ligne/use-synchro';
+import { AvisLectureSeule } from '../avis-lecture-seule';
 import { Chiffre } from '../chiffre';
 import { dateLongue } from '../dates';
 import { Retour } from '../retour';
 import { AjoutLigne } from './ajout-ligne';
 import { CarteTentative } from './carte-tentative';
+import { DetailsSeance } from './details-seance';
 import { EtatSynchro } from './etat-synchro';
-import { sansRequete } from './navigation';
+import { allerA, sansRequete } from './navigation';
 import { passagesAvant } from './passages';
 
 function Cadre({ children }: { children: ReactNode }) {
@@ -34,7 +40,7 @@ function Cadre({ children }: { children: ReactNode }) {
 }
 
 export function SaisieSeance({ id, synchro }: { id: string; synchro: Synchro }) {
-  const { versionDonnees, synchroniser } = synchro;
+  const { versionDonnees, synchroniser, lectureSeule } = synchro;
   // undefined pendant la lecture, null si la séance n'est pas sur ce téléphone
   const [lue, setLue] = useState<SeanceLue | null>();
   // null quand toutes les cartes ont été refermées
@@ -108,6 +114,34 @@ export function SaisieSeance({ id, synchro }: { id: string; synchro: Synchro }) 
     });
   }
 
+  function retirer(tentative: TentativeLocale) {
+    setLue(
+      (avant) =>
+        avant && {
+          ...avant,
+          tentatives: avant.tentatives.filter((autre) => autre.id !== tentative.id),
+        },
+    );
+    setOuverte(null);
+    ecrire(() => supprimerTentative(tentative.id));
+  }
+
+  function modifierLaSeance(seance: SeanceLocale) {
+    setLue((avant) => avant && { ...avant, seance });
+    ecrire(() => modifierSeance(seance));
+  }
+
+  // la liste relit IndexedDB en s'affichant : elle attend que la suppression y soit écrite
+  function supprimerLaSeance() {
+    ecritures.current++;
+    supprimerSeance(id)
+      .then(() => {
+        synchroniser();
+        allerA('/seance');
+      })
+      .catch(() => setEchec(true));
+  }
+
   function creerPuisNoter(nouvelle: NouvelleLigne, secteur?: SecteurLocal) {
     const ligne = versLigneLocale(nouvelle);
     setLue(
@@ -162,7 +196,13 @@ export function SaisieSeance({ id, synchro }: { id: string; synchro: Synchro }) 
             <Chiffre valeur={essais} libelle={essais > 1 ? 'essais' : 'essai'} />
           </div>
         )}
-        <EtatSynchro synchro={synchro} />
+        {lectureSeule ? (
+          <AvisLectureSeule>
+            Compte démo : la séance se consulte sans être modifiée.
+          </AvisLectureSeule>
+        ) : (
+          <EtatSynchro synchro={synchro} />
+        )}
         {echec && (
           <p role="alert" className="text-sm text-erreur">
             Le téléphone n’a pas pu enregistrer la dernière modification.
@@ -181,20 +221,34 @@ export function SaisieSeance({ id, synchro }: { id: string; synchro: Synchro }) 
               ouverte={ouverteAffichee === tentative.id}
               onBasculer={() => setOuverte(ouverteAffichee === tentative.id ? null : tentative.id)}
               onModifier={(suivante) => modifier(suivante, ligne)}
+              onRetirer={() => retirer(tentative)}
+              lectureSeule={lectureSeule}
             />
           ))}
         </ol>
       )}
 
-      <AjoutLigne
-        site={lue.site}
-        secteurs={lue.secteurs}
-        lignes={lue.lignes.filter((ligne) => !dansLaSeance.has(ligne.id))}
-        passages={passages}
-        ouvertAuDepart={notees.length === 0}
-        onChoisir={(ligne) => noter(ligne)}
-        onCreer={creerPuisNoter}
-      />
+      {!lectureSeule && (
+        <>
+          <AjoutLigne
+            site={lue.site}
+            secteurs={lue.secteurs}
+            // une ligne retirée (salle démontée, bloc cassé) n'est plus proposée
+            lignes={lue.lignes.filter((ligne) => !dansLaSeance.has(ligne.id) && !ligne.retireeLe)}
+            passages={passages}
+            ouvertAuDepart={notees.length === 0}
+            onChoisir={(ligne) => noter(ligne)}
+            onCreer={creerPuisNoter}
+          />
+
+          <DetailsSeance
+            key={lue.seance.id}
+            seance={lue.seance}
+            onModifier={modifierLaSeance}
+            onSupprimer={supprimerLaSeance}
+          />
+        </>
+      )}
     </Cadre>
   );
 }

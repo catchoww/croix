@@ -46,8 +46,10 @@ async function Grimpeur() {
   if (!session) redirect('/connexion');
 
   return (
-    <div className="mt-5 flex items-center justify-between gap-4 border-t border-trait pt-4 text-sm">
-      <p className="min-w-0 truncate text-gris">{session.user.email}</p>
+    <div className="mt-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-trait pt-4 text-sm">
+      <p className="min-w-0 truncate text-gris">
+        {session.user.lectureSeule ? 'Compte démo, en lecture seule' : session.user.email}
+      </p>
       <BoutonDeconnexion />
     </div>
   );

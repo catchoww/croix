@@ -5,12 +5,15 @@ export function GrilleCotations({
   discipline,
   requise,
   valeur,
+  defaut,
   onChange,
 }: {
   nom: string;
   discipline: Discipline;
   requise: boolean;
   valeur?: string | null;
+  // pour un formulaire non contrôlé, la cotation cochée au départ
+  defaut?: string | null;
   onChange?: (cotation: string) => void;
 }) {
   return (
@@ -29,6 +32,7 @@ export function GrilleCotations({
             value={cotation}
             required={requise}
             checked={valeur === undefined ? undefined : valeur === cotation}
+            defaultChecked={defaut === undefined ? undefined : defaut === cotation}
             onChange={() => onChange?.(cotation)}
             className="sr-only"
           />

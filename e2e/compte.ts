@@ -1,0 +1,74 @@
+import { randomUUID } from 'node:crypto';
+import { rang } from '@/domaine/cotations';
+import { nomSecteurGeneral } from '@/domaine/schemas';
+import { prisma } from '@/lib/prisma';
+
+// Un compte réservé aux tests de bout en bout, recréé à chaque lancement
+export const emailE2e = 'e2e@croix.test';
+export const lignesE2e = [
+  { nom: 'La Fissure', cotation: '6A' },
+  { nom: 'Le Toit', cotation: '6B' },
+];
+
+async function utilisateurE2e() {
+  return prisma.utilisateur.findUniqueOrThrow({ where: { email: emailE2e } });
+}
+
+export async function preparerCompte() {
+  const utilisateur = await prisma.utilisateur.upsert({
+    where: { email: emailE2e },
+    create: { id: randomUUID(), name: 'Grimpeur e2e', email: emailE2e, emailVerified: true },
+    update: {},
+  });
+
+  await prisma.$transaction([
+    // les séances d'abord : un site ne s'efface pas tant qu'une séance s'y rattache
+    prisma.seance.deleteMany({ where: { utilisateurId: utilisateur.id } }),
+    prisma.site.deleteMany({ where: { utilisateurId: utilisateur.id } }),
+    prisma.session.deleteMany({ where: { userId: utilisateur.id } }),
+  ]);
+
+  await prisma.site.create({
+    data: {
+      id: randomUUID(),
+      utilisateurId: utilisateur.id,
+      nom: 'Rocher d’essai',
+      type: 'BLOC',
+      secteurs: {
+        create: {
+          id: randomUUID(),
+          nom: nomSecteurGeneral,
+          lignes: {
+            create: lignesE2e.map((ligne) => ({
+              id: randomUUID(),
+              discipline: 'BLOC' as const,
+              ...ligne,
+              rang: rang('BLOC', ligne.cotation),
+            })),
+          },
+        },
+      },
+    },
+  });
+
+  return utilisateur;
+}
+
+export async function viderSeances() {
+  const utilisateur = await utilisateurE2e();
+  await prisma.seance.deleteMany({ where: { utilisateurId: utilisateur.id } });
+}
+
+export async function seancesEnBase() {
+  const utilisateur = await utilisateurE2e();
+  return prisma.seance.findMany({
+    where: { utilisateurId: utilisateur.id },
+    select: {
+      supprimeLe: true,
+      tentatives: {
+        select: { enchainee: true, supprimeLe: true, ligne: { select: { nom: true } } },
+        orderBy: { ligne: { nom: 'asc' } },
+      },
+    },
+  });
+}

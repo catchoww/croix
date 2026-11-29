@@ -7,11 +7,14 @@ import { nomSecteurGeneral } from '@/domaine/schemas';
 import { ligneDe } from '@/serveur/lieux';
 import { utilisateurConnecte } from '@/serveur/session';
 import { Chiffre } from '../../chiffre';
+import { Confirmation } from '../../confirmation';
 import { dateCourte, jourDe } from '../../dates';
 import { detailsLigne } from '../../details-ligne';
 import { libellesDiscipline, libellesRessenti, libellesStyle } from '../../libelles';
 import { Retour } from '../../retour';
+import { basculerRetrait, supprimerLigne } from '../../sites/actions';
 import { TuileCotation } from '../../tuile-cotation';
+import { ModifierLigne } from './modifier-ligne';
 
 export const metadata: Metadata = { title: 'Ligne · Croix' };
 
@@ -63,6 +66,11 @@ async function ContenuLigne({ params }: { params: Promise<{ id: string }> }) {
         <div className="min-w-0">
           <h1 className="text-3xl font-medium tracking-tight">{ligne.nom}</h1>
           <p className="text-gris first-letter:uppercase">{description.join(' · ')}</p>
+          {ligne.retireeLe && (
+            <p className="mt-2 inline-block rounded-full bg-trait px-3 py-1 text-sm text-gris">
+              Retirée le {dateCourte(jour(ligne.retireeLe))}
+            </p>
+          )}
         </div>
       </header>
 
@@ -81,7 +89,11 @@ async function ContenuLigne({ params }: { params: Promise<{ id: string }> }) {
       <section className="flex flex-col gap-3">
         <h2 className="text-lg font-medium">Historique</h2>
         {tentatives.length === 0 ? (
-          <p className="text-gris">Pas encore essayée. Ajoute-la à ta prochaine séance.</p>
+          <p className="text-gris">
+            {ligne.retireeLe
+              ? 'Jamais essayée.'
+              : 'Pas encore essayée. Ajoute-la à ta prochaine séance.'}
+          </p>
         ) : (
           <ul className="border-t border-trait">
             {tentatives.toReversed().map((tentative) => (
@@ -96,6 +108,50 @@ async function ContenuLigne({ params }: { params: Promise<{ id: string }> }) {
           </ul>
         )}
       </section>
+
+      {!utilisateur.lectureSeule && (
+        <section className="flex flex-col gap-4 border-t border-trait pt-6">
+          <ModifierLigne
+            ligne={{
+              id: ligne.id,
+              discipline: ligne.discipline,
+              nom: ligne.nom,
+              secteurId: ligne.secteurId,
+              cotation: ligne.cotation,
+              hauteur: ligne.hauteur,
+              departAssis: ligne.departAssis,
+              circuitCouleur: ligne.circuitCouleur,
+              circuitNumero: ligne.circuitNumero,
+              degaines: ligne.degaines,
+            }}
+            secteurs={secteur.site.secteurs}
+            cotationRequise={secteur.site.type !== 'SALLE'}
+          />
+          <form action={basculerRetrait} className="flex flex-col gap-2">
+            <input type="hidden" name="id" value={ligne.id} />
+            <button className="bouton h-12 rounded-2xl border border-trait bg-white active:bg-craie">
+              {ligne.retireeLe ? 'Remettre la ligne' : 'Retirer la ligne'}
+            </button>
+            <p className="text-sm text-gris">
+              {ligne.retireeLe
+                ? 'Elle sera de nouveau proposée en séance.'
+                : 'Démontée ou disparue ? Elle reste dans ton historique, mais n’est plus proposée en séance.'}
+            </p>
+          </form>
+          <form action={supprimerLigne} className="flex flex-col">
+            <input type="hidden" name="id" value={ligne.id} />
+            <Confirmation
+              libelle="Supprimer la ligne"
+              question={
+                tentatives.length > 0
+                  ? `Ses ${tentatives.length} ${tentatives.length > 1 ? 'passages seront supprimés' : 'passage sera supprimé'} avec elle. Pour une ligne démontée, mieux vaut la retirer.`
+                  : 'La ligne sera supprimée.'
+              }
+              confirmer="Supprimer"
+            />
+          </form>
+        </section>
+      )}
     </>
   );
 }

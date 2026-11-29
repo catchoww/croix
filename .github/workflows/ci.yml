@@ -1,0 +1,62 @@
+name: CI
+
+on: push
+
+jobs:
+  verifier:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:18.7-alpine
+        env:
+          POSTGRES_USER: croix
+          POSTGRES_PASSWORD: croix
+          POSTGRES_DB: croix
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U croix"
+          --health-interval 5s
+          --health-retries 10
+
+    env:
+      DATABASE_URL: postgresql://croix:croix@localhost:5432/croix
+      BETTER_AUTH_URL: http://localhost:3100
+      # aucun e-mail ne part pendant les tests
+      SMTP_URL: smtp://localhost:1025
+      MAIL_FROM: Croix <croix@localhost>
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Secret de session propre à ce lancement
+        run: echo "BETTER_AUTH_SECRET=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
+
+      - run: npm ci
+      - run: npx prisma migrate deploy
+
+      - run: npm run lint
+      - run: npm run format:check
+
+      # next-env.d.ts et les types des routes ne sont pas versionnés
+      - run: npx next typegen
+      - run: npx tsc --noEmit
+
+      - run: npm test
+      - run: npm run build
+
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: rapport-playwright
+          path: playwright-report
+          retention-days: 7
