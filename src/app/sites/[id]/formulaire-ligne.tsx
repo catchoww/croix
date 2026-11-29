@@ -1,9 +1,10 @@
 'use client';
 
 import { useActionState, useState } from 'react';
-import { echelle, type Discipline } from '@/domaine/cotations';
+import type { Discipline } from '@/domaine/cotations';
 import type { TypeSite } from '@/domaine/schemas';
 import { Chevron } from '../../chevron';
+import { GrilleCotations } from '../../grille-cotations';
 import { libellesDiscipline } from '../../libelles';
 import { Segments } from '../../segments';
 import { ajouterLigne } from '../actions';
@@ -76,29 +77,12 @@ export function FormulaireLigne({
         <input type="hidden" name="secteurId" value={secteurs[0].id} />
       )}
 
-      <fieldset
+      <GrilleCotations
         key={discipline}
-        className={`grid gap-2 ${discipline === 'BLOC' ? 'grid-cols-5' : 'grid-cols-6'}`}
-      >
-        <legend className="mb-2 text-sm text-gris">
-          {cotationFacultative ? 'Cotation, si la salle en donne une' : 'Cotation'}
-        </legend>
-        {echelle(discipline).map((cotation) => (
-          <label
-            key={cotation}
-            className="bouton h-11 rounded-xl border border-trait bg-white font-chiffres text-lg has-checked:border-accent has-checked:bg-accent has-checked:text-white has-focus-visible:outline-2"
-          >
-            <input
-              type="radio"
-              name="cotation"
-              value={cotation}
-              required={!cotationFacultative}
-              className="sr-only"
-            />
-            {cotation}
-          </label>
-        ))}
-      </fieldset>
+        nom="cotation"
+        discipline={discipline}
+        requise={!cotationFacultative}
+      />
 
       <details className="group rounded-2xl border border-trait bg-white">
         <summary className="flex h-12 cursor-pointer list-none items-center justify-between px-4 text-gris [&::-webkit-details-marker]:hidden">
