@@ -73,6 +73,18 @@ export function rang(discipline: Discipline, cotation: string): number | undefin
   return index === -1 ? undefined : (index + 1) * 10;
 }
 
+// La plus dure d'une liste, celle qui donne sa cotation à une grande voie
+export function laPlusDure(discipline: Discipline, cotations: readonly string[]) {
+  return cotations.reduce<string | undefined>(
+    (plusDure, cotation) =>
+      plusDure === undefined ||
+      (rang(discipline, cotation) ?? 0) > (rang(discipline, plusDure) ?? 0)
+        ? cotation
+        : plusDure,
+    undefined,
+  );
+}
+
 export function cotationDuRang(discipline: Discipline, rangCherche: number): string | undefined {
   return echelle(discipline).find((cotation) => rang(discipline, cotation) === rangCherche);
 }

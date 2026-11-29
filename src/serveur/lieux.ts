@@ -58,6 +58,7 @@ export function siteDe(utilisateurId: string, id: string) {
               circuitCouleur: true,
               circuitNumero: true,
               degaines: true,
+              longueurs: true,
             },
           },
         },
@@ -84,6 +85,7 @@ export function ligneDe(utilisateurId: string, id: string) {
       circuitCouleur: true,
       circuitNumero: true,
       degaines: true,
+      longueurs: true,
       retireeLe: true,
       secteur: {
         select: {

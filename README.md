@@ -51,11 +51,13 @@ Lieux : un site (falaise, site de bloc ou salle) contient des secteurs, qui cont
 
 **Photos et topo** : jusqu’à six photos par ligne. La première sert de topo : on y trace la ligne au doigt, du départ à la sortie. Le tracé est stocké en points de 0 à 1 et simplifié, il tombe juste à toutes les tailles d’écran. Le téléphone réduit la photo avant l’envoi, le serveur la réencode et retire ses métadonnées EXIF, position GPS comprise.
 
+**Grandes voies** : une voie peut se découper en longueurs, chacune avec sa cotation, du bas vers le haut. Elle prend la cotation de sa longueur la plus dure, celle qui compte dans la pyramide et le niveau max. Les essais et la croix se notent sur la voie entière.
+
 **Séance** : je choisis le site, puis j’ajoute les lignes tentées (recherche ou création à la volée). Une séance peut mélanger bloc et voie, comme souvent en salle : la discipline se choisit par ligne, et l’app propose celle du type de site (bloc pour un site de bloc, voie pour une falaise, la dernière utilisée en salle). En choisissant une ligne, je vois si je l’ai déjà essayée. Pour chaque ligne : nombre d’essais, enchaînée ou non, style, mode en voie, ressenti de cotation (plus facile, juste, plus dur).
 
 **Carnet** : toutes mes croix et répétitions, filtrables par discipline, site, plage de cotations, style et période.
 
-**Carnet en CSV** : depuis les réglages de l’accueil, tout le carnet s’exporte en un fichier, une ligne par passage (date, site, secteur, ligne, cotation, essais, style…), séparé par des points-virgules pour s’ouvrir tel quel dans un tableur réglé en français. Le même format s’importe : sites, secteurs, lignes et séances manquants sont créés, un passage déjà noté n’est pas ajouté deux fois, et chaque ligne fautive est signalée avec son numéro sans bloquer les autres. L’import passe par les opérations de la synchro, donc par les mêmes règles : un flash sur une ligne déjà essayée redevient après travail.
+**Carnet en CSV** : depuis les réglages de l’accueil, tout le carnet s’exporte en un fichier, une ligne par passage (date, site, secteur, ligne, cotation, longueurs d’une grande voie, essais, style…), séparé par des points-virgules pour s’ouvrir tel quel dans un tableur réglé en français. Le même format s’importe : sites, secteurs, lignes et séances manquants sont créés, un passage déjà noté n’est pas ajouté deux fois, et chaque ligne fautive est signalée avec son numéro sans bloquer les autres. L’import passe par les opérations de la synchro, donc par les mêmes règles : un flash sur une ligne déjà essayée redevient après travail.
 
 **Partage d’une séance** : depuis une séance, un lien public en lecture seule, à envoyer à ceux qui grimpaient avec soi. Il montre le site, la date, les lignes, les essais, les croix et les répétitions, mais ni les notes, ni l’adresse du site, ni le compte. Le lien ne s’ouvre que si on le connaît, n’est pas indexé, et cesse de marcher dès qu’on arrête le partage ; repartager en crée un nouveau.
 
@@ -71,7 +73,6 @@ La moulinette est exclue par défaut des vues voie, avec une case pour l’inclu
 
 ### Ensuite
 
-- Grandes voies (plusieurs longueurs, une cotation par longueur).
 - Profil public. C’est là que la visibilité publique d’un site servira.
 
 ## Règles métier
@@ -80,6 +81,7 @@ La moulinette est exclue par défaut des vues voie, avec une case pour l’inclu
 | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
 | La cotation appartient à l’échelle de la discipline (6A+ pour un bloc, 6a+ pour une voie)                                                                                         | schéma Zod partagé client et serveur                                                        |
 | La cotation est obligatoire, sauf pour une ligne de salle                                                                                                                         | Zod                                                                                         |
+| Une grande voie a au moins deux longueurs et prend la cotation de la plus dure                                                                                                    | Zod                                                                                         |
 | À vue n’existe qu’en voie                                                                                                                                                         | schéma Zod de la tentative, construit selon la discipline de la ligne                       |
 | Le mode (tête ou moulinette) est obligatoire en voie, absent en bloc                                                                                                              | schéma Zod de la tentative, construit selon la discipline de la ligne                       |
 | Le style est renseigné si et seulement si la ligne est enchaînée                                                                                                                  | Zod                                                                                         |
@@ -143,6 +145,7 @@ erDiagram
         string circuitCouleur "bloc"
         string circuitNumero "bloc, 12 ou 12bis"
         int degaines "voie"
+        string[] longueurs "grande voie : la cotation de chaque longueur"
         date retireeLe "salle démontée, bloc cassé ou interdit"
     }
     Tentative {
@@ -314,12 +317,13 @@ npm start
 
 ## Tests et CI
 
-- **Vitest** : échelles de cotation (ordre, rang, validation), règles de style, règle d’historique (y compris une séance saisie après coup), calcul de la pyramide (répétitions exclues), traitement d’un lot de synchro (doublon, ordre, refus, requalification, propriétaire), lecture et écriture du CSV (guillemets, séparateurs, formules désamorcées, aller-retour).
+- **Vitest** : échelles de cotation (ordre, rang, validation), règles de style, règle d’historique (y compris une séance saisie après coup), calcul de la pyramide (répétitions exclues), traitement d’un lot de synchro (doublon, ordre, refus, requalification, propriétaire), cotation d’une grande voie, lecture et écriture du CSV (guillemets, séparateurs, formules désamorcées, longueurs, aller-retour).
 - **Playwright**, contre un build de production, car le service worker ne tourne pas en dev :
   - passer hors ligne, créer une séance avec deux tentatives, revenir en ligne, vérifier que le carnet contient les deux croix et aucune en double ;
   - laisser un envoi à `/api/sync` arriver au serveur mais couper sa réponse, laisser l’app renvoyer le lot, vérifier qu’il n’y a toujours aucun doublon ;
   - importer un carnet en CSV, vérifier la requalification d’un flash, l’exporter puis le réimporter sans qu’aucun passage ne s’ajoute ;
   - importer un fichier avec des fautes et vérifier que seules les lignes valides entrent ;
+  - noter une grande voie en trois longueurs, vérifier qu’elle prend la cotation de la plus dure et que le formulaire repart à vide ;
   - partager une séance, l’ouvrir sans compte sans y trouver ses notes, arrêter le partage et vérifier que le lien ne mène plus nulle part.
 - **Connexion dans les tests** : une session créée directement en base, son cookie posé par Playwright. Aucun mode de connexion de test n’existe en production.
 - **GitHub Actions** sur chaque push : lint, formatage, `tsc --noEmit`, Vitest, build, puis Playwright contre ce build avec un PostgreSQL en service.
@@ -363,7 +367,7 @@ docker compose -f compose.prod.yaml run --rm migration npm run db:demo   # compt
 - **Semaine 3** : saisie de séance directement en local-first, et carnet.
 - **Semaine 4** : progression (pyramide, cotation max, volume).
 - **Semaines 5 et 6** : synchro complète (modifications, suppressions, refus, requalification), tests de bout en bout, compte démo.
-- **Semaine 7** : nouvelle interface (barre de navigation, accueil en tableau de bord), adresse et carte des sites, photos des lignes avec leur tracé, puis un thème sombre et une interface plus moderne, la pluie des dernières 48 heures sur les sites, l’export et l’import du carnet en CSV, et le partage d’une séance par lien.
+- **Semaine 7** : nouvelle interface (barre de navigation, accueil en tableau de bord), adresse et carte des sites, photos des lignes avec leur tracé, puis un thème sombre et une interface plus moderne, la pluie des dernières 48 heures sur les sites, l’export et l’import du carnet en CSV, le partage d’une séance par lien et les grandes voies.
 - **Ensuite** : captures, vidéo du parcours hors ligne (mode avion, séance, retour du réseau) et fiche sur le portfolio.
 
 Si le temps manque, on coupe dans cet ordre : la connexion GitHub, le filtre par période, le graphique de volume.
