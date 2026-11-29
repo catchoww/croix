@@ -29,6 +29,8 @@ export function useSynchro() {
       if (resultat === 'a-jour') setVersionDonnees((version) => version + 1);
 
       if (resultat === 'hors-ligne' || resultat === 'erreur') {
+        // plusieurs envois peuvent finir en échec à la suite : un seul nouvel essai programmé
+        clearTimeout(relance);
         relance = setTimeout(lancer, delai);
         delai = Math.min(delai * 2, DELAI_MAX);
       } else {
@@ -40,6 +42,12 @@ export function useSynchro() {
       if (document.visibilityState === 'visible') lancer();
     };
 
+    // les échecs hors ligne ont allongé le délai : au retour du réseau, on repart du plus court
+    const auRetourDuReseau = () => {
+      delai = DELAI_INITIAL;
+      lancer();
+    };
+
     // sans ça, le navigateur peut vider IndexedDB quand la place manque, file d'attente comprise
     navigator.storage?.persisted?.().then((persistant) => {
       if (!persistant) navigator.storage.persist();
@@ -48,11 +56,11 @@ export function useSynchro() {
     lancerMaintenant.current = lancer;
     lireCompte().then((compte) => setLectureSeule(compte?.lectureSeule ?? false));
     lancer();
-    window.addEventListener('online', lancer);
+    window.addEventListener('online', auRetourDuReseau);
     document.addEventListener('visibilitychange', auPremierPlan);
     return () => {
       clearTimeout(relance);
-      window.removeEventListener('online', lancer);
+      window.removeEventListener('online', auRetourDuReseau);
       document.removeEventListener('visibilitychange', auPremierPlan);
     };
   }, []);
