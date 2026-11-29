@@ -293,7 +293,7 @@ function doublon(id: string, memeProprietaire: boolean): Resultat {
 // copie complète pour IndexedDB : un carnet personnel pèse peu, pas besoin de synchro incrémentale
 export async function donneesDe(utilisateurId: string) {
   const siteActif = { utilisateurId, supprimeLe: null };
-  const [sites, secteurs, lignes, seances] = await Promise.all([
+  const [sites, secteurs, lignes, seances, tentatives] = await Promise.all([
     prisma.site.findMany({
       where: siteActif,
       select: { id: true, nom: true, type: true, lat: true, lng: true },
@@ -319,7 +319,21 @@ export async function donneesDe(utilisateurId: string) {
     }),
     prisma.seance.findMany({
       where: { utilisateurId, supprimeLe: null },
-      select: { id: true, siteId: true, date: true, notes: true },
+      select: { id: true, siteId: true, date: true, notes: true, creeLe: true },
+    }),
+    prisma.tentative.findMany({
+      where: { supprimeLe: null, seance: { utilisateurId, supprimeLe: null } },
+      select: {
+        id: true,
+        seanceId: true,
+        ligneId: true,
+        essais: true,
+        enchainee: true,
+        style: true,
+        mode: true,
+        ressenti: true,
+        creeLe: true,
+      },
     }),
   ]);
 
@@ -327,7 +341,15 @@ export async function donneesDe(utilisateurId: string) {
     sites,
     secteurs,
     lignes,
-    seances: seances.map((seance) => ({ ...seance, date: seance.date.toISOString().slice(0, 10) })),
+    seances: seances.map((seance) => ({
+      ...seance,
+      date: seance.date.toISOString().slice(0, 10),
+      creeLe: seance.creeLe.toISOString(),
+    })),
+    tentatives: tentatives.map((tentative) => ({
+      ...tentative,
+      creeLe: tentative.creeLe.toISOString(),
+    })),
   };
 }
 
