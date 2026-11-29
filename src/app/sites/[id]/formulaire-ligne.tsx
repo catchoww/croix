@@ -3,8 +3,7 @@
 import { useActionState, useState } from 'react';
 import type { Discipline } from '@/domaine/cotations';
 import type { TypeSite } from '@/domaine/schemas';
-import { Chevron } from '../../chevron';
-import { GrilleCotations } from '../../grille-cotations';
+import { ChampsLigne } from '../../champs-ligne';
 import { libellesDiscipline } from '../../libelles';
 import { Segments } from '../../segments';
 import { ajouterLigne } from '../actions';
@@ -50,93 +49,11 @@ export function FormulaireLigne({
         valeur={discipline}
         onChange={setDiscipline}
       />
-      <input
-        name="nom"
-        aria-label="Nom de la ligne"
-        placeholder={discipline === 'BLOC' ? 'La Marie-Rose' : 'Le pilier ouest'}
-        required
-        maxLength={100}
-        className="h-14 champ text-lg"
-      />
-      {secteurs.length > 1 ? (
-        <div className="relative">
-          <select
-            name="secteurId"
-            aria-label="Secteur"
-            className="h-14 champ appearance-none pr-12 text-lg"
-          >
-            {secteurs.map((secteur) => (
-              <option key={secteur.id} value={secteur.id}>
-                {secteur.nom}
-              </option>
-            ))}
-          </select>
-          <Chevron className="pointer-events-none absolute top-1/2 right-4 size-5 -translate-y-1/2 text-gris" />
-        </div>
-      ) : (
-        <input type="hidden" name="secteurId" value={secteurs[0].id} />
-      )}
-
-      <GrilleCotations
-        key={discipline}
-        nom="cotation"
+      <ChampsLigne
         discipline={discipline}
-        requise={!cotationFacultative}
+        secteurs={secteurs}
+        cotationRequise={!cotationFacultative}
       />
-
-      <details className="group rounded-2xl border border-trait bg-white">
-        <summary className="flex h-12 cursor-pointer list-none items-center justify-between px-4 text-gris [&::-webkit-details-marker]:hidden">
-          Plus d’infos
-          <Chevron className="size-5 transition-transform group-open:rotate-180" />
-        </summary>
-        <div className="flex flex-col gap-3 border-t border-trait p-4">
-          {discipline === 'BLOC' ? (
-            <>
-              <label className="flex h-11 items-center gap-3">
-                <input type="checkbox" name="departAssis" className="size-5 accent-accent" />
-                Départ assis
-              </label>
-              <div className="flex gap-3">
-                <input
-                  name="circuitCouleur"
-                  aria-label="Couleur du circuit"
-                  placeholder="Circuit (orange, bleu…)"
-                  maxLength={30}
-                  className="h-12 champ flex-1"
-                />
-                <input
-                  name="circuitNumero"
-                  aria-label="Numéro dans le circuit"
-                  placeholder="N°"
-                  maxLength={10}
-                  className="h-12 champ w-20"
-                />
-              </div>
-            </>
-          ) : (
-            <input
-              name="degaines"
-              type="number"
-              inputMode="numeric"
-              min={1}
-              max={200}
-              aria-label="Nombre de dégaines"
-              placeholder="Dégaines"
-              className="h-12 champ"
-            />
-          )}
-          <input
-            name="hauteur"
-            type="number"
-            inputMode="numeric"
-            min={1}
-            max={1000}
-            aria-label="Hauteur en mètres"
-            placeholder="Hauteur en mètres"
-            className="h-12 champ"
-          />
-        </div>
-      </details>
 
       {etat.erreur && (
         <p role="alert" className="text-sm text-erreur">
