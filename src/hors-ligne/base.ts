@@ -1,7 +1,10 @@
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
 import type { z } from 'zod';
+import type { Discipline } from '@/domaine/cotations';
 import {
   nomSecteurGeneral,
+  tentativeSchema,
+  type ligneSchema,
   type seanceSchema,
   type secteurSchema,
   type siteSchema,
@@ -12,7 +15,10 @@ import type { Donnees } from '@/serveur/synchro';
 export type SiteLocal = z.infer<typeof siteSchema>;
 export type SecteurLocal = z.infer<typeof secteurSchema>;
 export type LigneLocale = Donnees['lignes'][number];
-export type SeanceLocale = z.infer<typeof seanceSchema>;
+export type NouvelleLigne = z.infer<ReturnType<typeof ligneSchema>>;
+export type NouvelleSeance = z.infer<typeof seanceSchema>;
+export type SeanceLocale = NouvelleSeance & { creeLe: string };
+export type TentativeLocale = Donnees['tentatives'][number];
 export type OperationEnAttente = Operation & { numero: number; refusee?: string };
 
 interface BaseCroix extends DBSchema {
@@ -20,13 +26,14 @@ interface BaseCroix extends DBSchema {
   secteurs: { key: string; value: SecteurLocal; indexes: { parSite: string } };
   lignes: { key: string; value: LigneLocale; indexes: { parSecteur: string } };
   seances: { key: string; value: SeanceLocale; indexes: { parDate: string } };
+  tentatives: { key: string; value: TentativeLocale };
   file: { key: number; value: Omit<OperationEnAttente, 'numero'> & { numero?: number } };
 }
 
 let base: Promise<IDBPDatabase<BaseCroix>> | undefined;
 
 function ouvrir() {
-  base ??= openDB<BaseCroix>('croix', 2, {
+  base ??= openDB<BaseCroix>('croix', 3, {
     upgrade(db, version) {
       if (version < 1) {
         db.createObjectStore('sites', { keyPath: 'id' });
@@ -36,6 +43,9 @@ function ouvrir() {
       if (version < 2) {
         db.createObjectStore('secteurs', { keyPath: 'id' }).createIndex('parSite', 'siteId');
         db.createObjectStore('lignes', { keyPath: 'id' }).createIndex('parSecteur', 'secteurId');
+      }
+      if (version < 3) {
+        db.createObjectStore('tentatives', { keyPath: 'id' });
       }
     },
   });
@@ -66,15 +76,83 @@ export async function creerSite(site: SiteLocal) {
   await tx.done;
 }
 
-export async function creerSeance(seance: SeanceLocale) {
+export async function creerSeance(seance: NouvelleSeance) {
+  const modifieLe = new Date().toISOString();
   const db = await ouvrir();
   const tx = db.transaction(['seances', 'file'], 'readwrite');
-  tx.objectStore('seances').put(seance);
+  tx.objectStore('seances').put({ ...seance, creeLe: modifieLe });
   tx.objectStore('file').add({
     type: 'seance',
     action: 'creer',
     id: seance.id,
     donnees: seance,
+    modifieLe,
+  });
+  await tx.done;
+}
+
+// Ligne créée pendant la séance, sans ses détails : ils se complètent depuis la page du site.
+// Un site encore sans secteur reçoit le sien dans la même écriture.
+export async function creerLigne(ligne: NouvelleLigne, secteur?: SecteurLocal) {
+  const modifieLe = new Date().toISOString();
+  const db = await ouvrir();
+  const tx = db.transaction(['secteurs', 'lignes', 'file'], 'readwrite');
+  if (secteur) {
+    tx.objectStore('secteurs').put(secteur);
+    tx.objectStore('file').add({
+      type: 'secteur',
+      action: 'creer',
+      id: secteur.id,
+      donnees: secteur,
+      modifieLe,
+    });
+  }
+  tx.objectStore('lignes').put({
+    hauteur: null,
+    departAssis: false,
+    circuitCouleur: null,
+    circuitNumero: null,
+    degaines: null,
+    ...ligne,
+  });
+  tx.objectStore('file').add({
+    type: 'ligne',
+    action: 'creer',
+    id: ligne.id,
+    donnees: ligne,
+    modifieLe,
+  });
+  await tx.done;
+}
+
+// Chaque essai noté réécrit la tentative : seule sa dernière modification attend dans la file.
+// La création y reste, sans elle le serveur ne connaîtrait pas la tentative.
+export async function enregistrerTentative(
+  tentative: TentativeLocale,
+  discipline: Discipline,
+  action: 'creer' | 'modifier',
+) {
+  const donnees = tentativeSchema(discipline).parse(tentative);
+  const db = await ouvrir();
+  const tx = db.transaction(['tentatives', 'file'], 'readwrite');
+  const file = tx.objectStore('file');
+  tx.objectStore('tentatives').put(tentative);
+  if (action === 'modifier') {
+    for (const operation of (await file.getAll()) as OperationEnAttente[]) {
+      if (
+        operation.id === tentative.id &&
+        operation.action === 'modifier' &&
+        estEnAttente(operation)
+      ) {
+        file.delete(operation.numero);
+      }
+    }
+  }
+  file.add({
+    type: 'tentative',
+    action,
+    id: tentative.id,
+    donnees,
     modifieLe: new Date().toISOString(),
   });
   await tx.done;
@@ -89,6 +167,41 @@ export async function listerSeances() {
   return (await (await ouvrir()).getAllFromIndex('seances', 'parDate')).reverse();
 }
 
+export async function listerTentatives() {
+  return (await ouvrir()).getAll('tentatives');
+}
+
+// Tout ce que l'écran de saisie affiche, lu dans une seule transaction
+export async function lireSeance(id: string) {
+  const db = await ouvrir();
+  const tx = db.transaction(['sites', 'secteurs', 'lignes', 'seances', 'tentatives']);
+  const seance = await tx.objectStore('seances').get(id);
+  if (!seance) return null;
+
+  const [site, secteurs, lignes, seances, tentatives] = await Promise.all([
+    tx.objectStore('sites').get(seance.siteId),
+    tx.objectStore('secteurs').index('parSite').getAll(seance.siteId),
+    tx.objectStore('lignes').getAll(),
+    tx.objectStore('seances').getAll(),
+    tx.objectStore('tentatives').getAll(),
+  ]);
+  if (!site) return null;
+
+  const secteursDuSite = new Set(secteurs.map((secteur) => secteur.id));
+  const lignesDuSite = lignes.filter((ligne) => secteursDuSite.has(ligne.secteurId));
+  const idsLignes = new Set(lignesDuSite.map((ligne) => ligne.id));
+  return {
+    seance,
+    site,
+    secteurs,
+    lignes: lignesDuSite,
+    seances,
+    tentatives: tentatives.filter((tentative) => idsLignes.has(tentative.ligneId)),
+  };
+}
+
+export type SeanceLue = NonNullable<Awaited<ReturnType<typeof lireSeance>>>;
+
 export function estEnAttente(operation: OperationEnAttente) {
   return !operation.refusee;
 }
@@ -97,7 +210,10 @@ export function estEnAttente(operation: OperationEnAttente) {
 // put n'efface rien, une création pas encore envoyée reste en place.
 export async function enregistrerDonnees(donnees: Donnees) {
   const db = await ouvrir();
-  const tx = db.transaction(['sites', 'secteurs', 'lignes', 'seances', 'file'], 'readwrite');
+  const tx = db.transaction(
+    ['sites', 'secteurs', 'lignes', 'seances', 'tentatives', 'file'],
+    'readwrite',
+  );
   const file = (await tx.objectStore('file').getAll()) as OperationEnAttente[];
   const enAttente = new Set(file.filter(estEnAttente).map((operation) => operation.id));
   const aJour = <T extends { id: string }>(copies: T[]) =>
@@ -107,6 +223,7 @@ export async function enregistrerDonnees(donnees: Donnees) {
   aJour(donnees.secteurs).forEach((secteur) => tx.objectStore('secteurs').put(secteur));
   aJour(donnees.lignes).forEach((ligne) => tx.objectStore('lignes').put(ligne));
   aJour(donnees.seances).forEach((seance) => tx.objectStore('seances').put(seance));
+  aJour(donnees.tentatives).forEach((tentative) => tx.objectStore('tentatives').put(tentative));
   await tx.done;
 }
 
