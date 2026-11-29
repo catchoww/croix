@@ -91,8 +91,19 @@ export async function creerSeance(seance: NouvelleSeance) {
   await tx.done;
 }
 
-// Ligne créée pendant la séance, sans ses détails : ils se complètent depuis la page du site.
-// Un site encore sans secteur reçoit le sien dans la même écriture.
+// Ligne créée pendant la séance, sans ses détails : ils se complètent depuis la page du site
+export function versLigneLocale(ligne: NouvelleLigne): LigneLocale {
+  return {
+    hauteur: null,
+    departAssis: false,
+    circuitCouleur: null,
+    circuitNumero: null,
+    degaines: null,
+    ...ligne,
+  };
+}
+
+// Un site encore sans secteur reçoit le sien dans la même écriture
 export async function creerLigne(ligne: NouvelleLigne, secteur?: SecteurLocal) {
   const modifieLe = new Date().toISOString();
   const db = await ouvrir();
@@ -107,14 +118,7 @@ export async function creerLigne(ligne: NouvelleLigne, secteur?: SecteurLocal) {
       modifieLe,
     });
   }
-  tx.objectStore('lignes').put({
-    hauteur: null,
-    departAssis: false,
-    circuitCouleur: null,
-    circuitNumero: null,
-    degaines: null,
-    ...ligne,
-  });
+  tx.objectStore('lignes').put(versLigneLocale(ligne));
   tx.objectStore('file').add({
     type: 'ligne',
     action: 'creer',
@@ -190,10 +194,12 @@ export async function lireSeance(id: string) {
   const secteursDuSite = new Set(secteurs.map((secteur) => secteur.id));
   const lignesDuSite = lignes.filter((ligne) => secteursDuSite.has(ligne.secteurId));
   const idsLignes = new Set(lignesDuSite.map((ligne) => ligne.id));
+  const general = (secteur: SecteurLocal) => (secteur.nom === nomSecteurGeneral ? 0 : 1);
   return {
     seance,
     site,
-    secteurs,
+    // le secteur Général d'abord, c'est celui où vont les lignes sans secteur précis
+    secteurs: secteurs.sort((a, b) => general(a) - general(b) || a.nom.localeCompare(b.nom, 'fr')),
     lignes: lignesDuSite,
     seances,
     tentatives: tentatives.filter((tentative) => idsLignes.has(tentative.ligneId)),

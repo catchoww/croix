@@ -2,10 +2,11 @@
 
 import { useState } from 'react';
 import { rang } from '@/domaine/cotations';
-import type { LigneLocale, SecteurLocal, SiteLocal } from '@/hors-ligne/base';
+import type { LigneLocale, NouvelleLigne, SecteurLocal, SiteLocal } from '@/hors-ligne/base';
 import { dateCourte } from '../dates';
 import { libellesDiscipline } from '../libelles';
 import { TuileCotation } from '../tuile-cotation';
+import { CreationLigne, retenirDiscipline } from './creation-ligne';
 import type { Passage } from './passages';
 
 const LIMITE = 40;
@@ -39,6 +40,7 @@ export function AjoutLigne({
   passages,
   ouvertAuDepart,
   onChoisir,
+  onCreer,
 }: {
   site: SiteLocal;
   secteurs: SecteurLocal[];
@@ -46,14 +48,17 @@ export function AjoutLigne({
   passages: Map<string, Passage[]>;
   ouvertAuDepart: boolean;
   onChoisir: (ligne: LigneLocale) => void;
+  onCreer: (ligne: NouvelleLigne, secteur?: SecteurLocal) => void;
 }) {
   const [ouvert, setOuvert] = useState(ouvertAuDepart);
   const [focus, setFocus] = useState(false);
   const [recherche, setRecherche] = useState('');
+  const [creation, setCreation] = useState(false);
 
   function fermer() {
     setOuvert(false);
     setRecherche('');
+    setCreation(false);
   }
 
   if (!ouvert) {
@@ -68,6 +73,23 @@ export function AjoutLigne({
       >
         Ajouter une ligne
       </button>
+    );
+  }
+
+  // sans ligne à proposer, il ne reste qu'à en créer une
+  if (creation || lignes.length === 0) {
+    return (
+      <CreationLigne
+        site={site}
+        secteurs={secteurs}
+        nomPropose={recherche.trim()}
+        libelleAnnuler={lignes.length > 0 ? 'Retour à la recherche' : 'Fermer'}
+        onCreer={(ligne, secteur) => {
+          onCreer(ligne, secteur);
+          fermer();
+        }}
+        onAnnuler={lignes.length > 0 ? () => setCreation(false) : fermer}
+      />
     );
   }
 
@@ -104,9 +126,7 @@ export function AjoutLigne({
         className="h-14 champ text-lg"
       />
       {trouvees.length === 0 ? (
-        <p className="text-gris">
-          {lignes.length === 0 ? 'Aucune autre ligne sur ce site.' : 'Aucune ligne ne correspond.'}
-        </p>
+        <p className="text-gris">Aucune ligne ne correspond.</p>
       ) : (
         <ul className="border-t border-trait">
           {trouvees.slice(0, LIMITE).map((ligne) => {
@@ -116,6 +136,7 @@ export function AjoutLigne({
                 <button
                   type="button"
                   onClick={() => {
+                    retenirDiscipline(site.type, ligne.discipline);
                     onChoisir(ligne);
                     fermer();
                   }}
@@ -140,6 +161,13 @@ export function AjoutLigne({
           Encore {trouvees.length - LIMITE} lignes : précise la recherche.
         </p>
       )}
+      <button
+        type="button"
+        onClick={() => setCreation(true)}
+        className="bouton h-14 rounded-2xl border border-dashed border-accent/50 text-lg text-accent-fonce active:bg-accent-pale"
+      >
+        {recherche.trim() ? `Créer « ${recherche.trim()} »` : 'Créer une ligne'}
+      </button>
       <button
         type="button"
         onClick={fermer}

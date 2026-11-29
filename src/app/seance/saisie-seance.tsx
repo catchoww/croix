@@ -2,10 +2,14 @@
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
+  creerLigne,
   enregistrerTentative,
   lireSeance,
+  versLigneLocale,
   type LigneLocale,
+  type NouvelleLigne,
   type SeanceLue,
+  type SecteurLocal,
   type TentativeLocale,
 } from '@/hors-ligne/base';
 import type { Synchro } from '@/hors-ligne/use-synchro';
@@ -84,7 +88,7 @@ export function SaisieSeance({ id, synchro }: { id: string; synchro: Synchro }) 
     ecrire(() => enregistrerTentative(tentative, ligne.discipline, 'modifier'));
   }
 
-  function noter(ligne: LigneLocale) {
+  function noter(ligne: LigneLocale, avantDeNoter?: () => Promise<void>) {
     const tentative: TentativeLocale = {
       id: crypto.randomUUID(),
       seanceId: id,
@@ -98,7 +102,23 @@ export function SaisieSeance({ id, synchro }: { id: string; synchro: Synchro }) 
     };
     setLue((avant) => avant && { ...avant, tentatives: [...avant.tentatives, tentative] });
     setOuverte(tentative.id);
-    ecrire(() => enregistrerTentative(tentative, ligne.discipline, 'creer'));
+    ecrire(async () => {
+      await avantDeNoter?.();
+      await enregistrerTentative(tentative, ligne.discipline, 'creer');
+    });
+  }
+
+  function creerPuisNoter(nouvelle: NouvelleLigne, secteur?: SecteurLocal) {
+    const ligne = versLigneLocale(nouvelle);
+    setLue(
+      (avant) =>
+        avant && {
+          ...avant,
+          secteurs: secteur ? [...avant.secteurs, secteur] : avant.secteurs,
+          lignes: [...avant.lignes, ligne],
+        },
+    );
+    noter(ligne, () => creerLigne(nouvelle, secteur));
   }
 
   if (lue === undefined) {
@@ -172,7 +192,8 @@ export function SaisieSeance({ id, synchro }: { id: string; synchro: Synchro }) 
         lignes={lue.lignes.filter((ligne) => !dansLaSeance.has(ligne.id))}
         passages={passages}
         ouvertAuDepart={notees.length === 0}
-        onChoisir={noter}
+        onChoisir={(ligne) => noter(ligne)}
+        onCreer={creerPuisNoter}
       />
     </Cadre>
   );
