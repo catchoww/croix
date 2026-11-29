@@ -80,6 +80,27 @@ async function ContenuLigne({ params }: { params: Promise<{ id: string }> }) {
         </div>
       </header>
 
+      {ligne.longueurs.length > 1 && (
+        <section aria-labelledby="longueurs" className="flex flex-col gap-3">
+          <h2 id="longueurs" className="text-lg font-medium">
+            Longueurs
+          </h2>
+          <ol className="flex flex-wrap gap-2">
+            {ligne.longueurs.map((cotation, index) => (
+              <li
+                key={index}
+                className={`flex items-baseline gap-1.5 rounded-xl px-3 py-2 ${
+                  cotation === ligne.cotation ? 'bg-accent-pale text-accent-fonce' : 'bg-surface'
+                }`}
+              >
+                <span className="text-sm text-gris">L{index + 1}</span>
+                <span className="font-chiffres text-xl leading-none font-semibold">{cotation}</span>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+
       <PhotosLigne
         ligneId={ligne.id}
         nom={ligne.nom}
