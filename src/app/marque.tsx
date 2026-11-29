@@ -1,7 +1,7 @@
-export function Marque() {
+export function Marque({ petite = false }: { petite?: boolean }) {
   return (
-    <span className="flex items-center gap-3">
-      <svg viewBox="0 0 512 512" aria-hidden="true" className="size-11">
+    <span className={`flex items-center ${petite ? 'gap-2' : 'gap-3'}`}>
+      <svg viewBox="0 0 512 512" aria-hidden="true" className={petite ? 'size-8' : 'size-11'}>
         <rect width="512" height="512" rx="128" className="fill-accent" />
         <path
           d="M184 184 328 328M328 184 184 328"
@@ -10,7 +10,11 @@ export function Marque() {
           strokeLinecap="round"
         />
       </svg>
-      <span className="font-chiffres text-5xl leading-none font-semibold">Croix</span>
+      <span
+        className={`font-chiffres leading-none font-semibold ${petite ? 'text-3xl' : 'text-5xl'}`}
+      >
+        Croix
+      </span>
     </span>
   );
 }
