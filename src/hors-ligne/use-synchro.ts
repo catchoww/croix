@@ -40,6 +40,11 @@ export function useSynchro() {
       if (document.visibilityState === 'visible') lancer();
     };
 
+    // sans ça, le navigateur peut vider IndexedDB quand la place manque, file d'attente comprise
+    navigator.storage?.persisted?.().then((persistant) => {
+      if (!persistant) navigator.storage.persist();
+    });
+
     lancerMaintenant.current = lancer;
     lireCompte().then((compte) => setLectureSeule(compte?.lectureSeule ?? false));
     lancer();
