@@ -9,6 +9,9 @@ export const { dynamic, dynamicParams, revalidate, generateStaticParams, GET } =
   {
     swSrc: 'src/app/sw.ts',
     useNativeEsbuild: true,
-    additionalPrecacheEntries: [{ url: '/hors-ligne', revision }],
+    additionalPrecacheEntries: [
+      { url: '/hors-ligne', revision },
+      { url: '/seance', revision },
+    ],
   },
 );

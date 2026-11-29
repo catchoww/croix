@@ -1,4 +1,5 @@
 import { headers } from 'next/headers';
+import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { Suspense } from 'react';
 import { auth } from '@/lib/auth';
@@ -8,6 +9,12 @@ export default function Accueil() {
   return (
     <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center gap-6 p-6">
       <h1 className="text-4xl font-black">Croix</h1>
+      <Link
+        href="/seance"
+        className="flex h-16 items-center justify-center rounded-xl bg-stone-900 text-xl font-bold text-white"
+      >
+        Nouvelle séance
+      </Link>
       <Suspense>
         <Grimpeur />
       </Suspense>
