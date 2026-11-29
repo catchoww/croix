@@ -1,4 +1,4 @@
-import { VERSION_SYNCHRO, type Resultat } from '@/domaine/synchro';
+import { TAILLE_MAX_LOT, VERSION_SYNCHRO, type Resultat } from '@/domaine/synchro';
 import { appliquerResultats, enregistrerDonnees, estEnAttente, lireFile } from './base';
 
 export type EtatSynchro = 'a-jour' | 'hors-ligne' | 'connexion-requise' | 'erreur';
@@ -14,8 +14,11 @@ export function synchroniser() {
 }
 
 async function envoyerPuisRecevoir(): Promise<EtatSynchro> {
-  const operations = (await lireFile()).filter(estEnAttente);
-  if (operations.length > 0) {
+  // une longue journée hors ligne peut dépasser la taille d'un lot : elle part en plusieurs fois
+  for (;;) {
+    const operations = (await lireFile()).filter(estEnAttente).slice(0, TAILLE_MAX_LOT);
+    if (operations.length === 0) break;
+
     const reponse = await appeler({
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -33,7 +36,9 @@ async function envoyerPuisRecevoir(): Promise<EtatSynchro> {
     if (typeof reponse === 'string') return reponse;
 
     const resultats: Resultat[] = await reponse.json();
+    if (resultats.length !== operations.length) return 'erreur';
     await appliquerResultats(operations, resultats);
+    if (operations.length < TAILLE_MAX_LOT) break;
   }
 
   const reponse = await appeler({ cache: 'no-store' });
