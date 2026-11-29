@@ -228,6 +228,39 @@ Lecture en Server Components, écriture en Server Actions validées par Zod. `/s
 - Vitest et Playwright
 - Docker, GitHub Actions
 
+## Lancer le projet
+
+Il faut Node 24 et Docker.
+
+```bash
+cp .env.example .env   # puis donner une valeur à BETTER_AUTH_SECRET : openssl rand -hex 32
+docker compose up -d   # PostgreSQL sur le port 5433, Mailpit sur 1025 et 8025
+npm install
+npx prisma migrate deploy
+npm run dev
+```
+
+L’app tourne sur http://localhost:3000. Les codes de connexion arrivent dans Mailpit, sur http://localhost:8025.
+
+Le service worker est désactivé en dev. Pour essayer le hors ligne, il faut un build de production :
+
+```bash
+npm run build
+npm start
+```
+
+| Commande               | Rôle                                          |
+| ---------------------- | --------------------------------------------- |
+| `npm run dev`          | serveur de développement                      |
+| `npm run build`        | build de production, service worker compris   |
+| `npm start`            | sert le build de production                   |
+| `npm test`             | lance les tests Vitest une fois               |
+| `npm run test:watch`   | relance les tests à chaque modification       |
+| `npm run lint`         | ESLint                                        |
+| `npm run format`       | formate tout le projet avec Prettier          |
+| `npm run format:check` | vérifie le formatage sans rien modifier       |
+| `npm run db:migrate`   | crée une migration après un changement Prisma |
+
 ## Tests et CI
 
 - **Vitest** : échelles de cotation (ordre, rang, validation), règles de style, règle d’historique (y compris une séance saisie après coup), calcul de la pyramide (répétitions exclues), traitement d’un lot de synchro (doublon, ordre, refus, requalification, propriétaire).
