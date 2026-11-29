@@ -1,0 +1,55 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { Suspense } from 'react';
+import { sitesDe } from '@/serveur/lieux';
+import { utilisateurConnecte } from '@/serveur/session';
+import { Chevron } from '../chevron';
+import { libellesType } from '../libelles';
+import { Retour } from '../retour';
+
+export const metadata: Metadata = { title: 'Sites · Croix' };
+
+export default function Sites() {
+  return (
+    <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-10 px-5 pt-4 pb-10">
+      <header className="flex flex-col gap-4">
+        <Retour href="/">Accueil</Retour>
+        <h1 className="text-3xl font-medium tracking-tight">Sites</h1>
+      </header>
+      <Suspense fallback={<p className="text-gris">Chargement des sites…</p>}>
+        <ListeSites />
+      </Suspense>
+    </main>
+  );
+}
+
+async function ListeSites() {
+  const utilisateur = await utilisateurConnecte();
+  const sites = await sitesDe(utilisateur.id);
+
+  if (sites.length === 0) {
+    return <p className="text-gris">Tes sites apparaîtront ici dès le premier ajouté.</p>;
+  }
+
+  return (
+    <ul className="border-t border-trait">
+      {sites.map((site) => (
+        <li key={site.id} className="border-b border-trait">
+          <Link href={`/sites/${site.id}`} className="flex items-center gap-4 py-3 active:bg-trait">
+            <div className="min-w-0 flex-1">
+              <p className="truncate">{site.nom}</p>
+              <p className="text-sm text-gris">{libellesType[site.type]}</p>
+            </div>
+            <p className="text-right text-sm text-gris">
+              <span className="block font-chiffres text-2xl leading-none font-semibold text-encre">
+                {site.lignes}
+              </span>
+              {site.lignes > 1 ? 'lignes' : 'ligne'}
+            </p>
+            <Chevron className="size-5 -rotate-90 text-gris" />
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
