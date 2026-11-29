@@ -4,6 +4,7 @@ import { Suspense } from 'react';
 import { sitesDe } from '@/serveur/lieux';
 import { utilisateurConnecte } from '@/serveur/session';
 import { BarreNavigation } from '../barre-navigation';
+import { Carte } from '../carte';
 import { Chevron } from '../chevron';
 import { libellesType } from '../libelles';
 import { FormulaireSite } from './formulaire-site';
@@ -27,9 +28,15 @@ export default function Sites() {
 async function ListeSites() {
   const utilisateur = await utilisateurConnecte();
   const sites = await sitesDe(utilisateur.id);
+  const places = sites.flatMap(({ id, nom, lat, lng }) =>
+    lat !== null && lng !== null ? [{ id, nom, lat, lng, href: `/sites/${id}` }] : [],
+  );
 
   return (
     <>
+      {places.length > 0 && (
+        <Carte reperes={places} libelle="Carte des sites" className="-mt-4 h-64 rounded-2xl" />
+      )}
       {sites.length === 0 ? (
         <p className="text-gris">Tes sites apparaîtront ici dès le premier ajouté.</p>
       ) : (
@@ -53,7 +60,9 @@ function Liste({ sites }: { sites: Awaited<ReturnType<typeof sitesDe>> }) {
           <Link href={`/sites/${site.id}`} className="flex items-center gap-4 py-3 active:bg-trait">
             <div className="min-w-0 flex-1">
               <p className="truncate">{site.nom}</p>
-              <p className="text-sm text-gris">{libellesType[site.type]}</p>
+              <p className="truncate text-sm text-gris">
+                {[libellesType[site.type], site.adresse].filter(Boolean).join(' · ')}
+              </p>
             </div>
             <p className="text-right text-sm text-gris">
               <span className="block font-chiffres text-2xl leading-none font-semibold text-encre">
