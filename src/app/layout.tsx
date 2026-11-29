@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { SerwistProvider } from '@serwist/turbopack/react';
 import { Barlow_Condensed, Instrument_Sans } from 'next/font/google';
 import './globals.css';
+import { NouvelleVersion } from './nouvelle-version';
 
 const instrumentSans = Instrument_Sans({
   variable: '--font-instrument-sans',
@@ -33,6 +34,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
       <body className="flex min-h-full flex-col bg-craie text-encre">
         <SerwistProvider swUrl="/serwist/sw.js" disable={process.env.NODE_ENV === 'development'}>
           {children}
+          <NouvelleVersion />
         </SerwistProvider>
       </body>
     </html>
