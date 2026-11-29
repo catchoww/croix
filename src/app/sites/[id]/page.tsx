@@ -39,7 +39,9 @@ async function ContenuSite({ params }: { params: Promise<{ id: string }> }) {
   const site = z.uuid().safeParse(id).success ? await siteDe(utilisateur.id, id) : null;
   if (!site) notFound();
 
-  const lignes = site.secteurs.flatMap((secteur) => secteur.lignes);
+  const toutes = site.secteurs.flatMap((secteur) => secteur.lignes);
+  const retirees = toutes.filter((ligne) => ligne.retireeLe);
+  const lignes = toutes.length - retirees.length;
   const seances = site._count.seances;
   const plusieursSecteurs = site.secteurs.length > 1;
   const salle = site.type === 'SALLE';
@@ -55,11 +57,11 @@ async function ContenuSite({ params }: { params: Promise<{ id: string }> }) {
           renommer={renommerSite}
           supprimer={supprimerSite}
           libelleSuppression="Supprimer le site"
-          question={questionSite(lignes.length, seances)}
+          question={questionSite(toutes.length, seances)}
         />
         <p className="text-gris">{libellesType[site.type]}</p>
         <div className="mt-4 flex gap-8">
-          <Chiffre valeur={lignes.length} libelle={lignes.length > 1 ? 'lignes' : 'ligne'} />
+          <Chiffre valeur={lignes} libelle={lignes > 1 ? 'lignes' : 'ligne'} />
           {plusieursSecteurs && <Chiffre valeur={site.secteurs.length} libelle="secteurs" />}
         </div>
       </header>
@@ -68,44 +70,61 @@ async function ContenuSite({ params }: { params: Promise<{ id: string }> }) {
         <FormulaireLigne
           secteurs={site.secteurs.map(({ id, nom }) => ({ id, nom }))}
           typeSite={site.type}
-          ouvertAuDepart={lignes.length === 0}
+          ouvertAuDepart={toutes.length === 0}
         />
       ) : (
         <p className="text-gris">Ajoute d’abord un secteur pour y ranger les lignes.</p>
       )}
 
-      {site.secteurs.map((secteur) => (
-        <section key={secteur.id} className="flex flex-col gap-2">
-          {plusieursSecteurs &&
-            (secteur.nom === nomSecteurGeneral ? (
-              <h2 className="text-lg font-medium">{secteur.nom}</h2>
-            ) : (
-              <NomModifiable
-                id={secteur.id}
-                nom={secteur.nom}
-                titre="h2"
-                libelleChamp="Nom du secteur"
-                renommer={renommerSecteur}
-                supprimer={supprimerSecteur}
-                libelleSuppression="Supprimer le secteur"
-                question={
-                  secteur.lignes.length > 0
-                    ? `Le secteur sera supprimé avec ${pluriel(secteur.lignes.length, 'ligne')} et tous leurs passages.`
-                    : 'Le secteur sera supprimé.'
-                }
-              />
-            ))}
-          {secteur.lignes.length === 0 ? (
-            <p className="text-gris">Pas encore de ligne ici.</p>
-          ) : (
-            <ul className="border-t border-trait">
-              {secteur.lignes.map((ligne) => (
-                <LigneDuSite key={ligne.id} ligne={ligne} salle={salle} />
+      {site.secteurs.map((secteur) => {
+        const proposees = secteur.lignes.filter((ligne) => !ligne.retireeLe);
+        return (
+          <section key={secteur.id} className="flex flex-col gap-2">
+            {plusieursSecteurs &&
+              (secteur.nom === nomSecteurGeneral ? (
+                <h2 className="text-lg font-medium">{secteur.nom}</h2>
+              ) : (
+                <NomModifiable
+                  id={secteur.id}
+                  nom={secteur.nom}
+                  titre="h2"
+                  libelleChamp="Nom du secteur"
+                  renommer={renommerSecteur}
+                  supprimer={supprimerSecteur}
+                  libelleSuppression="Supprimer le secteur"
+                  question={
+                    secteur.lignes.length > 0
+                      ? `Le secteur sera supprimé avec ${pluriel(secteur.lignes.length, 'ligne')} et tous leurs passages.`
+                      : 'Le secteur sera supprimé.'
+                  }
+                />
               ))}
-            </ul>
-          )}
-        </section>
-      ))}
+            {proposees.length === 0 ? (
+              <p className="text-gris">Pas encore de ligne ici.</p>
+            ) : (
+              <ul className="border-t border-trait">
+                {proposees.map((ligne) => (
+                  <LigneDuSite key={ligne.id} ligne={ligne} salle={salle} />
+                ))}
+              </ul>
+            )}
+          </section>
+        );
+      })}
+
+      {retirees.length > 0 && (
+        <details className="group">
+          <summary className="flex h-12 cursor-pointer list-none items-center justify-between text-gris [&::-webkit-details-marker]:hidden">
+            {retirees.length > 1 ? `${retirees.length} lignes retirées` : '1 ligne retirée'}
+            <Chevron className="size-5 transition-transform group-open:rotate-180" />
+          </summary>
+          <ul className="border-t border-trait">
+            {retirees.map((ligne) => (
+              <LigneDuSite key={ligne.id} ligne={ligne} salle={salle} />
+            ))}
+          </ul>
+        </details>
+      )}
 
       <section className="flex flex-col gap-3">
         <h2 className="text-lg font-medium">Nouveau secteur</h2>

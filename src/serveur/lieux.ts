@@ -37,11 +37,13 @@ export function siteDe(utilisateurId: string, id: string) {
         select: {
           id: true,
           nom: true,
+          // les lignes retirées restent consultables, rangées à part
           lignes: {
-            where: ligneProposee,
+            where: { supprimeLe: null },
             orderBy: [{ rang: { sort: 'asc', nulls: 'last' } }, { nom: 'asc' }],
             select: {
               id: true,
+              retireeLe: true,
               discipline: true,
               nom: true,
               cotation: true,
