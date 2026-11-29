@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ecarter, estEnAttente, lireFile, type OperationEnAttente } from './base';
+import { ecarter, estEnAttente, lireCompte, lireFile, type OperationEnAttente } from './base';
 import { synchroniser, type EtatSynchro } from './synchro';
 
 const DELAI_INITIAL = 5_000;
@@ -11,6 +11,8 @@ export function useSynchro() {
   const [etat, setEtat] = useState<EtatSynchro | 'en-cours'>('en-cours');
   const [file, setFile] = useState<OperationEnAttente[]>([]);
   const [versionDonnees, setVersionDonnees] = useState(0);
+  // lu sur le téléphone : le compte démo reste en lecture seule hors ligne
+  const [lectureSeule, setLectureSeule] = useState(false);
   const lancerMaintenant = useRef(() => {});
 
   useEffect(() => {
@@ -23,6 +25,7 @@ export function useSynchro() {
       const resultat = await synchroniser();
       setEtat(resultat);
       setFile(await lireFile());
+      setLectureSeule((await lireCompte())?.lectureSeule ?? false);
       if (resultat === 'a-jour') setVersionDonnees((version) => version + 1);
 
       if (resultat === 'hors-ligne' || resultat === 'erreur') {
@@ -38,6 +41,7 @@ export function useSynchro() {
     };
 
     lancerMaintenant.current = lancer;
+    lireCompte().then((compte) => setLectureSeule(compte?.lectureSeule ?? false));
     lancer();
     window.addEventListener('online', lancer);
     document.addEventListener('visibilitychange', auPremierPlan);
@@ -58,6 +62,7 @@ export function useSynchro() {
   return {
     etat,
     versionDonnees,
+    lectureSeule,
     enAttente: file.filter(estEnAttente),
     refusees: file.filter((operation) => operation.refusee),
     requalifiees: file.filter((operation) => operation.requalifiee),

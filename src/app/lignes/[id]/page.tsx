@@ -109,47 +109,49 @@ async function ContenuLigne({ params }: { params: Promise<{ id: string }> }) {
         )}
       </section>
 
-      <section className="flex flex-col gap-4 border-t border-trait pt-6">
-        <ModifierLigne
-          ligne={{
-            id: ligne.id,
-            discipline: ligne.discipline,
-            nom: ligne.nom,
-            secteurId: ligne.secteurId,
-            cotation: ligne.cotation,
-            hauteur: ligne.hauteur,
-            departAssis: ligne.departAssis,
-            circuitCouleur: ligne.circuitCouleur,
-            circuitNumero: ligne.circuitNumero,
-            degaines: ligne.degaines,
-          }}
-          secteurs={secteur.site.secteurs}
-          cotationRequise={secteur.site.type !== 'SALLE'}
-        />
-        <form action={basculerRetrait} className="flex flex-col gap-2">
-          <input type="hidden" name="id" value={ligne.id} />
-          <button className="bouton h-12 rounded-2xl border border-trait bg-white active:bg-craie">
-            {ligne.retireeLe ? 'Remettre la ligne' : 'Retirer la ligne'}
-          </button>
-          <p className="text-sm text-gris">
-            {ligne.retireeLe
-              ? 'Elle sera de nouveau proposée en séance.'
-              : 'Démontée ou disparue ? Elle reste dans ton historique, mais n’est plus proposée en séance.'}
-          </p>
-        </form>
-        <form action={supprimerLigne} className="flex flex-col">
-          <input type="hidden" name="id" value={ligne.id} />
-          <Confirmation
-            libelle="Supprimer la ligne"
-            question={
-              tentatives.length > 0
-                ? `Ses ${tentatives.length} ${tentatives.length > 1 ? 'passages seront supprimés' : 'passage sera supprimé'} avec elle. Pour une ligne démontée, mieux vaut la retirer.`
-                : 'La ligne sera supprimée.'
-            }
-            confirmer="Supprimer"
+      {!utilisateur.lectureSeule && (
+        <section className="flex flex-col gap-4 border-t border-trait pt-6">
+          <ModifierLigne
+            ligne={{
+              id: ligne.id,
+              discipline: ligne.discipline,
+              nom: ligne.nom,
+              secteurId: ligne.secteurId,
+              cotation: ligne.cotation,
+              hauteur: ligne.hauteur,
+              departAssis: ligne.departAssis,
+              circuitCouleur: ligne.circuitCouleur,
+              circuitNumero: ligne.circuitNumero,
+              degaines: ligne.degaines,
+            }}
+            secteurs={secteur.site.secteurs}
+            cotationRequise={secteur.site.type !== 'SALLE'}
           />
-        </form>
-      </section>
+          <form action={basculerRetrait} className="flex flex-col gap-2">
+            <input type="hidden" name="id" value={ligne.id} />
+            <button className="bouton h-12 rounded-2xl border border-trait bg-white active:bg-craie">
+              {ligne.retireeLe ? 'Remettre la ligne' : 'Retirer la ligne'}
+            </button>
+            <p className="text-sm text-gris">
+              {ligne.retireeLe
+                ? 'Elle sera de nouveau proposée en séance.'
+                : 'Démontée ou disparue ? Elle reste dans ton historique, mais n’est plus proposée en séance.'}
+            </p>
+          </form>
+          <form action={supprimerLigne} className="flex flex-col">
+            <input type="hidden" name="id" value={ligne.id} />
+            <Confirmation
+              libelle="Supprimer la ligne"
+              question={
+                tentatives.length > 0
+                  ? `Ses ${tentatives.length} ${tentatives.length > 1 ? 'passages seront supprimés' : 'passage sera supprimé'} avec elle. Pour une ligne démontée, mieux vaut la retirer.`
+                  : 'La ligne sera supprimée.'
+              }
+              confirmer="Supprimer"
+            />
+          </form>
+        </section>
+      )}
     </>
   );
 }

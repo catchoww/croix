@@ -30,6 +30,7 @@ export function CarteTentative({
   onBasculer,
   onModifier,
   onRetirer,
+  lectureSeule,
 }: {
   tentative: TentativeLocale;
   ligne: LigneLocale;
@@ -38,6 +39,7 @@ export function CarteTentative({
   onBasculer: () => void;
   onModifier: (tentative: TentativeLocale) => void;
   onRetirer: () => void;
+  lectureSeule: boolean;
 }) {
   const idRessenti = useId();
   const dejaEssayee = avant.length > 0;
@@ -84,7 +86,11 @@ export function CarteTentative({
       </button>
 
       {ouverte && (
-        <div className="flex flex-col gap-4 border-t border-trait p-4">
+        // en lecture seule, le détail se lit mais aucun bouton ne répond
+        <fieldset
+          disabled={lectureSeule}
+          className="flex min-w-0 flex-col gap-4 border-t border-trait p-4"
+        >
           <p className="text-sm text-gris">{historique(avant, croix)}</p>
 
           <div className="flex items-center gap-2">
@@ -173,13 +179,15 @@ export function CarteTentative({
             </div>
           </div>
 
-          <Confirmation
-            libelle="Retirer de la séance"
-            question={`${ligne.nom} et ses essais du jour seront retirés de la séance.`}
-            confirmer="Retirer"
-            onConfirmer={onRetirer}
-          />
-        </div>
+          {!lectureSeule && (
+            <Confirmation
+              libelle="Retirer de la séance"
+              question={`${ligne.nom} et ses essais du jour seront retirés de la séance.`}
+              confirmer="Retirer"
+              onConfirmer={onRetirer}
+            />
+          )}
+        </fieldset>
       )}
     </li>
   );

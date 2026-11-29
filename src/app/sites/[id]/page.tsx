@@ -45,20 +45,25 @@ async function ContenuSite({ params }: { params: Promise<{ id: string }> }) {
   const seances = site._count.seances;
   const plusieursSecteurs = site.secteurs.length > 1;
   const salle = site.type === 'SALLE';
+  const { lectureSeule } = utilisateur;
 
   return (
     <>
       <header className="flex flex-col gap-1">
-        <NomModifiable
-          id={site.id}
-          nom={site.nom}
-          titre="h1"
-          libelleChamp="Nom du site"
-          renommer={renommerSite}
-          supprimer={supprimerSite}
-          libelleSuppression="Supprimer le site"
-          question={questionSite(toutes.length, seances)}
-        />
+        {lectureSeule ? (
+          <h1 className="text-3xl font-medium tracking-tight">{site.nom}</h1>
+        ) : (
+          <NomModifiable
+            id={site.id}
+            nom={site.nom}
+            titre="h1"
+            libelleChamp="Nom du site"
+            renommer={renommerSite}
+            supprimer={supprimerSite}
+            libelleSuppression="Supprimer le site"
+            question={questionSite(toutes.length, seances)}
+          />
+        )}
         <p className="text-gris">{libellesType[site.type]}</p>
         <div className="mt-4 flex gap-8">
           <Chiffre valeur={lignes} libelle={lignes > 1 ? 'lignes' : 'ligne'} />
@@ -66,7 +71,7 @@ async function ContenuSite({ params }: { params: Promise<{ id: string }> }) {
         </div>
       </header>
 
-      {site.secteurs.length > 0 ? (
+      {lectureSeule ? null : site.secteurs.length > 0 ? (
         <FormulaireLigne
           secteurs={site.secteurs.map(({ id, nom }) => ({ id, nom }))}
           typeSite={site.type}
@@ -81,7 +86,7 @@ async function ContenuSite({ params }: { params: Promise<{ id: string }> }) {
         return (
           <section key={secteur.id} className="flex flex-col gap-2">
             {plusieursSecteurs &&
-              (secteur.nom === nomSecteurGeneral ? (
+              (secteur.nom === nomSecteurGeneral || lectureSeule ? (
                 <h2 className="text-lg font-medium">{secteur.nom}</h2>
               ) : (
                 <NomModifiable
@@ -126,16 +131,18 @@ async function ContenuSite({ params }: { params: Promise<{ id: string }> }) {
         </details>
       )}
 
-      <section className="flex flex-col gap-3">
-        <h2 className="text-lg font-medium">Nouveau secteur</h2>
-        {site.secteurs.length === 1 && (
-          <p className="text-sm text-gris">
-            Les lignes vont dans « {site.secteurs[0].nom} » tant que le site n’a pas d’autre
-            secteur.
-          </p>
-        )}
-        <FormulaireSecteur siteId={site.id} />
-      </section>
+      {!lectureSeule && (
+        <section className="flex flex-col gap-3">
+          <h2 className="text-lg font-medium">Nouveau secteur</h2>
+          {site.secteurs.length === 1 && (
+            <p className="text-sm text-gris">
+              Les lignes vont dans « {site.secteurs[0].nom} » tant que le site n’a pas d’autre
+              secteur.
+            </p>
+          )}
+          <FormulaireSecteur siteId={site.id} />
+        </section>
+      )}
     </>
   );
 }
