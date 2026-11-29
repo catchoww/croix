@@ -11,6 +11,7 @@ export function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    '/((?!api|connexion|_next|favicon.ico|manifest.webmanifest|icons|serwist|hors-ligne|seance).*)',
+    // s/ : les séances partagées par lien, ouvertes sans compte
+    '/((?!api|connexion|_next|favicon.ico|manifest.webmanifest|icons|serwist|hors-ligne|seance|s/).*)',
   ],
 };
