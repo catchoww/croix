@@ -69,7 +69,7 @@ function PremiersPas({ sites, seances }: { sites: number; seances: number }) {
     },
     {
       titre: 'Commence une séance',
-      texte: 'Avec le bouton Séance, en bas de l’écran, même sans réseau.',
+      texte: 'Avec le bouton violet à la croix, au centre de la barre du bas, même sans réseau.',
       fait: seances > 0,
       lien: { href: '/seance', libelle: 'Commencer une séance' },
     },
