@@ -68,14 +68,14 @@ export function FiltresCarnet({
               nom="min"
               libelle="Cotation minimale"
               defaut={memeDiscipline ? filtres.min : ''}
-              options={[['', 'Dès la plus facile'], ...cotations]}
+              options={[['', 'Mini'], ...cotations]}
             />
             <Choix
               key={`max-${discipline}`}
               nom="max"
               libelle="Cotation maximale"
               defaut={memeDiscipline ? filtres.max : ''}
-              options={[['', 'Jusqu’à la plus dure'], ...cotations]}
+              options={[['', 'Maxi'], ...cotations]}
             />
           </div>
         )}
