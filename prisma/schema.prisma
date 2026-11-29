@@ -92,8 +92,26 @@ model Ligne {
   modifieLe      DateTime    @updatedAt
   supprimeLe     DateTime?
   tentatives     Tentative[]
+  photos         Photo[]
 
   @@index([secteurId])
+}
+
+// Pas de synchro vers le téléphone : trop lourd pour IndexedDB, les photos se regardent en ligne
+model Photo {
+  id        String   @id @db.Uuid
+  ligneId   String   @db.Uuid
+  ligne     Ligne    @relation(fields: [ligneId], references: [id], onDelete: Cascade)
+  // JPEG réencodé par le serveur : aucune métadonnée EXIF, position GPS comprise
+  image     Bytes
+  miniature Bytes
+  largeur   Int
+  hauteur   Int
+  // tracé de la ligne au doigt, en points [x, y] de 0 à 1 : il suit la photo à toutes les tailles
+  trace     Json?
+  creeLe    DateTime @default(now())
+
+  @@index([ligneId])
 }
 
 model Seance {

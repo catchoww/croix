@@ -114,6 +114,11 @@ export function ligneDe(utilisateurId: string, id: string) {
           seance: { select: { date: true, creeLe: true } },
         },
       },
+      // les octets restent en base : la page n'a besoin que de quoi réserver la place des images
+      photos: {
+        orderBy: { creeLe: 'asc' },
+        select: { id: true, largeur: true, hauteur: true, trace: true },
+      },
     },
   });
 }

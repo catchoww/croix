@@ -41,7 +41,13 @@ Lieux : un site (falaise, site de bloc ou salle) contient des secteurs, qui cont
 
 **Compte démo** : en lecture seule, avec des données réalistes, pour voir le carnet et la progression sans créer de compte.
 
-**Sites, secteurs, lignes** : création rapide depuis le terrain. Type de site, position GPS facultative. En V1, un site et tout ce qu’il contient restent privés à celui qui l’a créé.
+**Accueil** : le mois en cours dessiné en croix, une par ligne enchaînée avec sa cotation, le niveau max en bloc et en voie, la dernière séance et les croix récentes. Un compte vide affiche à la place les trois premiers pas : ajouter un site, commencer une séance, noter ses essais.
+
+**Sites, secteurs, lignes** : création rapide depuis le terrain. Type de site, adresse et position facultatives. En V1, un site et tout ce qu’il contient restent privés à celui qui l’a créé.
+
+**Carte** : un site se place de trois façons, qui se complètent : chercher son adresse, prendre la position du téléphone une fois sur place, puis ajuster l’épingle à la main (le parking, le pied des voies). Les sites placés apparaissent sur une carte, et « Y aller » ouvre l’itinéraire dans l’application de cartes du téléphone.
+
+**Photos et topo** : jusqu’à six photos par ligne. La première sert de topo : on y trace la ligne au doigt, du départ à la sortie. Le tracé est stocké en points de 0 à 1 et simplifié, il tombe juste à toutes les tailles d’écran. Le téléphone réduit la photo avant l’envoi, le serveur la réencode et retire ses métadonnées EXIF, position GPS comprise.
 
 **Séance** : je choisis le site, puis j’ajoute les lignes tentées (recherche ou création à la volée). Une séance peut mélanger bloc et voie, comme souvent en salle : la discipline se choisit par ligne, et l’app propose celle du type de site (bloc pour un site de bloc, voie pour une falaise, la dernière utilisée en salle). En choisissant une ligne, je vois si je l’ai déjà essayée. Pour chaque ligne : nombre d’essais, enchaînée ou non, style, mode en voie, ressenti de cotation (plus facile, juste, plus dur).
 
@@ -59,8 +65,6 @@ La moulinette est exclue par défaut des vues voie, avec une case pour l’inclu
 
 ### Ensuite
 
-- Topo photo : photo du bloc ou de la paroi, tracé de la ligne au doigt, stocké en points normalisés pour s’adapter à toutes les tailles d’écran.
-- Carte des sites avec Leaflet et OpenStreetMap.
 - Pluie des dernières 48 h sur le site via Open-Meteo : le grès de Fontainebleau est fragile mouillé, on ne grimpe pas dessus après la pluie.
 - Grandes voies (plusieurs longueurs, une cotation par longueur).
 - Profil public et partage d’une séance par lien. C’est là que la visibilité publique d’un site servira.
@@ -98,6 +102,7 @@ erDiagram
     Site ||--o{ Seance : accueille
     Seance ||--o{ Tentative : regroupe
     Ligne ||--o{ Tentative : "reçoit"
+    Ligne ||--o{ Photo : illustre
 
     Seance {
         uuid id PK
@@ -111,6 +116,7 @@ erDiagram
         uuid utilisateurId FK
         string nom
         enum type "FALAISE, BLOC, SALLE"
+        string adresse "facultative"
         float lat "facultatif"
         float lng "facultatif"
         enum visibilite "PRIVE, PUBLIC"
@@ -144,11 +150,21 @@ erDiagram
         enum mode "TETE, MOULINETTE (voie)"
         enum ressenti "PLUS_FACILE, JUSTE, PLUS_DUR, facultatif"
     }
+    Photo {
+        uuid id PK
+        uuid ligneId FK
+        bytes image "JPEG réencodé, 1600 px au plus"
+        bytes miniature "400 px, carrée"
+        int largeur
+        int hauteur
+        json trace "points x, y de 0 à 1, facultatif"
+    }
 ```
 
 - Les tables synchronisées (site, secteur, ligne, séance, tentative) ont aussi `creeLe`, `modifieLe` et `supprimeLe`, absents du schéma pour le garder lisible. La suppression est logique : une suppression faite hors ligne doit pouvoir se synchroniser.
 - En voie, le mode enregistré est celui de l’essai réussi, ou du dernier essai si la ligne n’est pas enchaînée.
 - Un départ assis et un départ debout sont deux lignes, chacune avec sa cotation.
+- Les photos ne passent pas par la synchro : trop lourdes pour IndexedDB, elles se regardent en ligne. Elles sont rangées dans PostgreSQL, avec leur miniature : un carnet personnel en compte peu, et la sauvegarde de la base les emporte.
 
 Base PostgreSQL, schéma et migrations avec Prisma. Les identifiants sont des UUID générés côté client : une séance créée hors ligne a déjà son identifiant définitif, il n’y a rien à renuméroter à la synchro.
 
@@ -205,14 +221,15 @@ L’API Background Sync n’existe pas sur Safari, d’où la synchro déclench�
 
 | Route                                   | Contenu                                                                                                                                           |
 | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/`                                     | dernière séance, croix récentes, état de la synchro, raccourci « nouvelle séance »                                                                |
+| `/`                                     | le mois en croix, niveau max, dernière séance, croix récentes, état de la synchro ; les premiers pas pour un compte vide                          |
 | `/connexion`                            | code par e-mail, GitHub, compte démo                                                                                                              |
 | `/seance`                               | nouvelle séance : choix du site, lu dans IndexedDB pour marcher hors ligne                                                                        |
 | `/seance?id=<uuid>`                     | saisie d’une séance : grosses cibles (+1 essai, enchaînée, style), utilisables d’une main, mains pleines de magnésie, et lisibles en plein soleil |
 | `/carnet`                               | toutes les croix et répétitions, filtres dans l’URL pour pouvoir partager une vue                                                                 |
 | `/progression`                          | onglets bloc et voie : pyramide, cotation max, volume                                                                                             |
-| `/sites`, `/sites/[id]`, `/lignes/[id]` | lieux, secteurs, historique d’une ligne                                                                                                           |
+| `/sites`, `/sites/[id]`, `/lignes/[id]` | carte des sites, adresse et secteurs d’un site, photos, tracé et historique d’une ligne                                                           |
 | `/api/sync`                             | point d’entrée de la synchronisation                                                                                                              |
+| `/api/photos/[id]`                      | une photo, ou sa miniature avec `?miniature`, servie seulement à son propriétaire                                                                 |
 
 Lecture en Server Components, écriture en Server Actions validées par Zod. `/seance` fait exception : c’est une page statique en cache, rendue côté client depuis IndexedDB, qui écrit dans la file et passe par `/api/sync`, avec ou sans réseau. Hors ligne, les autres pages affichent leur dernière version en cache, si elles ont déjà été consultées.
 
@@ -224,7 +241,9 @@ Thème clair, pensé pour être lu dehors et utilisé d’une main :
 - une seule couleur d’action, le violet des dégaines (`#5b4bdb`), réservée aux boutons principaux et aux éléments actifs ;
 - Instrument Sans pour le texte, Barlow Condensed pour tous les chiffres (cotations, dates, compteurs), qui restent lisibles en grand sans prendre de place ;
 - les chiffres passent en premier : la cotation max et la pyramide sont mises en avant dès qu’il y a des croix ;
-- cibles d’au moins 44 px, les actions principales en bas de l’écran, sous le pouce.
+- cibles d’au moins 44 px, les actions principales en bas de l’écran, sous le pouce ;
+- une barre de navigation en bas : Accueil, Carnet, Progression, Sites, et au centre le bouton Séance, carré violet à la croix de la marque ;
+- à l’accueil, les croix du mois sont dessinées comme au stylo, chacune un peu penchée : c’est le carnet qu’on remplit.
 
 Les couleurs et les polices sont déclarées dans `src/app/globals.css`, avec deux classes partagées : `champ` pour les saisies et `bouton` pour les boutons.
 
@@ -237,6 +256,8 @@ Les couleurs et les polices sont déclarées dans `src/app/globals.css`, avec de
 - Tailwind CSS
 - Serwist (service worker) et idb pour IndexedDB
 - Recharts pour les graphiques
+- Leaflet et les tuiles OpenStreetMap pour les cartes, Nominatim pour la recherche d’adresse
+- sharp pour réencoder les photos
 - Vitest et Playwright
 - Docker, GitHub Actions
 
@@ -324,6 +345,7 @@ docker compose -f compose.prod.yaml run --rm migration npm run db:demo   # compt
 - **Semaine 3** : saisie de séance directement en local-first, et carnet.
 - **Semaine 4** : progression (pyramide, cotation max, volume).
 - **Semaines 5 et 6** : synchro complète (modifications, suppressions, refus, requalification), tests de bout en bout, compte démo.
+- **Semaine 7** : nouvelle interface (barre de navigation, accueil en tableau de bord), adresse et carte des sites, photos des lignes avec leur tracé.
 - **Ensuite** : captures, vidéo du parcours hors ligne (mode avion, séance, retour du réseau) et fiche sur le portfolio.
 
 Si le temps manque, on coupe dans cet ordre : la connexion GitHub, le filtre par période, le graphique de volume.
@@ -331,7 +353,8 @@ Si le temps manque, on coupe dans cet ordre : la connexion GitHub, le filtre par
 ## Points d’attention
 
 - **Topos** : les topos publiés sont protégés par le droit d’auteur. Pas d’import de guides, chacun saisit ses propres lignes.
-- **Sites sensibles** : certains sites ont des accès négociés ou des interdictions temporaires (nidification). Les sites sont privés et la position GPS reste facultative. Les photos du futur topo perdront leurs métadonnées EXIF, position comprise, à l’envoi.
+- **Sites sensibles** : certains sites ont des accès négociés ou des interdictions temporaires (nidification). Les sites sont privés et la position GPS reste facultative. Les photos perdent leurs métadonnées EXIF, position comprise, à l’envoi.
+- **Services d’OpenStreetMap** : les tuiles et Nominatim sont gratuits mais demandent un usage mesuré. Une recherche d’adresse ne part que sur demande, jamais pendant la frappe, et l’attribution reste visible sur chaque carte. Le texte cherché quitte l’app pour Nominatim, et « Y aller » ouvre Google Maps : rien ne part tant que le grimpeur ne le demande pas.
 - **Cotations subjectives** : on garde la cotation officielle et le ressenti du grimpeur, sans modifier la première.
 - **Salles** : les lignes changent tous les quelques mois, d’où `retireeLe` plutôt qu’une suppression. Certaines salles cotent par couleur : la cotation y est facultative.
 - **iPhone** : une PWA installée n’y partage pas ses cookies avec Safari et n’a pas de Background Sync. La connexion et la synchro se testent aussi sur un vrai iPhone, pas seulement sur Android.
