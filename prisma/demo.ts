@@ -57,15 +57,22 @@ type Ligne = {
 };
 
 type Lieu = { adresse: string; lat: number; lng: number };
-type Site = Lieu & { id: string; nom: string; type: 'SALLE' | 'BLOC' | 'FALAISE'; favori: boolean };
+type Site = { [champ in keyof Lieu]: Lieu[champ] | null } & {
+  id: string;
+  nom: string;
+  type: 'SALLE' | 'BLOC' | 'FALAISE';
+  favori: boolean;
+};
 type Secteur = { id: string; siteId: string; nom: string };
 
 const sites: Site[] = [];
+const sansLieu = { adresse: null, lat: null, lng: null };
 const secteurs: Secteur[] = [];
 const lignes: Ligne[] = [];
 
-function site(nom: string, type: Site['type'], lieu: Lieu, favori = false) {
-  const nouveau = { id: crypto.randomUUID(), nom, type, favori, ...lieu };
+// une salle n'a pas de lieu : on y va sans carte
+function site(nom: string, type: Site['type'], lieu: Lieu | null, favori = false) {
+  const nouveau: Site = { id: crypto.randomUUID(), nom, type, favori, ...(lieu ?? sansLieu) };
   sites.push(nouveau);
   return nouveau;
 }
@@ -105,11 +112,7 @@ function ligne(
 }
 
 // La salle : deux ouvertures, la première démontée au milieu de la période
-const salle = site('La Salle du Canal', 'SALLE', {
-  adresse: 'Quai de Jemmapes, Paris',
-  lat: 48.8722,
-  lng: 2.3659,
-});
+const salle = site('La Salle du Canal', 'SALLE', null);
 const generalSalle = secteur(salle, nomSecteurGeneral);
 const couleurs: [string, string[]][] = [
   ['jaune', ['4', '4+', '5']],
@@ -270,15 +273,17 @@ for (const [nom, longueurs, hauteur] of grandesVoies) {
 // du site, les blocs par rochers de trois, les voies alignées le long de la falaise. Des tirages
 // à part, pour ne pas changer les séances.
 const auPied = generateur(48);
-for (const lieu of sites.filter((dehors) => dehors.type !== 'SALLE')) {
-  const metre = { lat: 1 / 111_320, lng: 1 / (111_320 * Math.cos((lieu.lat * Math.PI) / 180)) };
+for (const lieu of sites) {
+  if (lieu.lat === null || lieu.lng === null) continue;
+  const centre = { lat: lieu.lat, lng: lieu.lng };
+  const metre = { lat: 1 / 111_320, lng: 1 / (111_320 * Math.cos((centre.lat * Math.PI) / 180)) };
   const decaler = (point: { lat: number; lng: number }, metres: number, angle: number) => ({
     lat: point.lat + Math.sin(angle) * metres * metre.lat,
     lng: point.lng + Math.cos(angle) * metres * metre.lng,
   });
   const leurs = secteurs.filter((dans) => dans.siteId === lieu.id);
   leurs.forEach((dans, numero) => {
-    const coin = decaler(lieu, 60 + auPied() * 40, (numero / leurs.length) * 2 * Math.PI);
+    const coin = decaler(centre, 60 + auPied() * 40, (numero / leurs.length) * 2 * Math.PI);
     const cap = auPied() * Math.PI;
     lignes
       .filter((placee) => placee.secteurId === dans.id)

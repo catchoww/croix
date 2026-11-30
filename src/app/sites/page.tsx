@@ -29,8 +29,11 @@ export default function Sites() {
 async function ListeSites() {
   const utilisateur = await utilisateurConnecte();
   const sites = await sitesDe(utilisateur.id);
-  const places = sites.flatMap(({ id, nom, lat, lng }) =>
-    lat !== null && lng !== null ? [{ id, nom, lat, lng, href: `/sites/${id}` }] : [],
+  // une salle n'a pas sa place sur la carte : on y va sans
+  const places = sites.flatMap(({ id, nom, type, lat, lng }) =>
+    type !== 'SALLE' && lat !== null && lng !== null
+      ? [{ id, nom, lat, lng, href: `/sites/${id}` }]
+      : [],
   );
 
   return (
@@ -73,7 +76,9 @@ function Liste({ sites }: { sites: Awaited<ReturnType<typeof sitesDe>> }) {
                 )}
               </p>
               <p className="truncate text-sm text-gris">
-                {[libellesType[site.type], site.adresse].filter(Boolean).join(' · ')}
+                {[libellesType[site.type], site.type !== 'SALLE' && site.adresse]
+                  .filter(Boolean)
+                  .join(' · ')}
               </p>
             </div>
             <p className="text-right text-sm text-gris">
