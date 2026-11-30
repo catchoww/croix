@@ -103,6 +103,19 @@ describe('ligneSchema', () => {
     });
   });
 
+  it('place une ligne sur la carte, jamais à moitié', () => {
+    const placee = { ...bloc, cotation: '6A', lat: 48.4467, lng: 2.6384 };
+    expect(ligneSchema('BLOC').parse(placee)).toMatchObject({ lat: 48.4467, lng: 2.6384 });
+    const resultat = ligneSchema('BLOC').safeParse({ ...placee, lng: null });
+    expect(resultat.error?.issues.map((issue) => issue.message)).toEqual(['Position incomplète']);
+  });
+
+  it('refuse une position hors de la Terre', () => {
+    expect(
+      ligneSchema('FALAISE').safeParse({ ...voie, cotation: '6a', lat: 91, lng: 2 }).success,
+    ).toBe(false);
+  });
+
   it('ignore les champs de bloc sur une voie', () => {
     const ligne = ligneSchema('FALAISE').parse({ ...voie, cotation: '7a', departAssis: true });
     expect(ligne).not.toHaveProperty('departAssis');
