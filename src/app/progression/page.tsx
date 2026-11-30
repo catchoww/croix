@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { Suspense } from 'react';
 import { z } from 'zod';
 import type { Discipline } from '@/domaine/cotations';
@@ -18,6 +17,7 @@ import { Chiffre } from '../chiffre';
 import { CroixDuMois } from '../croix-du-mois';
 import { dateCourte, dateLongue, moisCourt, moisLong } from '../dates';
 import { libellesDiscipline } from '../libelles';
+import { Onglets } from '../onglets';
 import { CaseMoulinette } from './case-moulinette';
 import { Legende, Section, Tableau } from './elements';
 import { GraphiqueMax, GraphiqueVolume, type PointMax, type PointVolume } from './graphiques';
@@ -101,20 +101,15 @@ async function ContenuProgression({
 
   return (
     <>
-      <nav aria-label="Discipline" className="flex gap-1 rounded-2xl bg-releve p-1">
-        {disciplines.map((choix) => (
-          <Link
-            key={choix}
-            href={`/progression?discipline=${choix}`}
-            replace
-            scroll={false}
-            aria-current={choix === discipline ? 'page' : undefined}
-            className="bouton h-12 flex-1 rounded-xl font-normal text-gris aria-[current=page]:bg-pastille aria-[current=page]:font-medium aria-[current=page]:text-encre aria-[current=page]:shadow-sm"
-          >
-            {libellesDiscipline[choix]}
-          </Link>
-        ))}
-      </nav>
+      <Onglets
+        libelle="Discipline"
+        actif={discipline}
+        onglets={disciplines.map((choix) => ({
+          valeur: choix,
+          libelle: libellesDiscipline[choix],
+          href: `/progression?discipline=${choix}`,
+        }))}
+      />
       {discipline === 'VOIE' && (
         <CaseMoulinette
           key={String(options.inclureMoulinette)}
