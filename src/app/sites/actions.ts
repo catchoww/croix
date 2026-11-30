@@ -132,6 +132,36 @@ export async function supprimerSite(formData: FormData) {
   redirect('/sites');
 }
 
+export async function basculerFavori(formData: FormData) {
+  const utilisateur = await utilisateurQuiEcrit();
+  if (!utilisateur) return;
+  const id = idDe(formData);
+  const existant =
+    id &&
+    (await prisma.site.findFirst({
+      where: { id, utilisateurId: utilisateur.id, supprimeLe: null },
+      select: {
+        id: true,
+        nom: true,
+        type: true,
+        adresse: true,
+        lat: true,
+        lng: true,
+        favori: true,
+      },
+    }));
+  if (!existant) return;
+
+  await traiter(utilisateur.id, {
+    type: 'site',
+    action: 'modifier',
+    id: existant.id,
+    donnees: siteSchema.parse({ ...existant, favori: !existant.favori }),
+    modifieLe: maintenant(),
+  });
+  refresh();
+}
+
 const texte = (valeur: FormDataEntryValue | null) =>
   (typeof valeur === 'string' && valeur.trim()) || null;
 

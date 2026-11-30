@@ -33,6 +33,12 @@ describe('siteSchema', () => {
   it('refuse une position hors de la Terre', () => {
     expect(siteSchema.safeParse({ ...site, lat: 91, lng: 2 }).success).toBe(false);
   });
+
+  it('laisse l’étoile absente quand le téléphone ne l’envoie pas', () => {
+    expect(siteSchema.parse(site)).not.toHaveProperty('favori');
+    expect(siteSchema.parse({ ...site, favori: true }).favori).toBe(true);
+    expect(siteSchema.safeParse({ ...site, favori: 'oui' }).success).toBe(false);
+  });
 });
 
 describe('ligneSchema', () => {

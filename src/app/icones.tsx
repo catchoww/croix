@@ -65,3 +65,15 @@ export function IconeReglages({ className }: { className?: string }) {
     </Icone>
   );
 }
+
+// pleine pour un favori, vide sinon
+export function IconeEtoile({ className, pleine }: { className?: string; pleine?: boolean }) {
+  return (
+    <Icone className={className}>
+      <path
+        d="m12 3.8 2.5 5.1 5.6.8-4 4 .9 5.6-5-2.7-5 2.7.9-5.6-4-4 5.6-.8z"
+        fill={pleine ? 'currentColor' : 'none'}
+      />
+    </Icone>
+  );
+}

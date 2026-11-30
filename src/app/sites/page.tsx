@@ -6,6 +6,7 @@ import { utilisateurConnecte } from '@/serveur/session';
 import { BarreNavigation } from '../barre-navigation';
 import { Carte } from '../carte';
 import { Chevron } from '../chevron';
+import { IconeEtoile } from '../icones';
 import { libellesType } from '../libelles';
 import { FormulaireSite } from './formulaire-site';
 
@@ -62,7 +63,15 @@ function Liste({ sites }: { sites: Awaited<ReturnType<typeof sitesDe>> }) {
             className="flex items-center gap-4 px-4 py-3 active:bg-releve"
           >
             <div className="min-w-0 flex-1">
-              <p className="truncate">{site.nom}</p>
+              <p className="flex items-center gap-1.5">
+                <span className="truncate">{site.nom}</span>
+                {site.favori && (
+                  <>
+                    <IconeEtoile pleine className="size-4 shrink-0 text-accent" />
+                    <span className="sr-only">, favori</span>
+                  </>
+                )}
+              </p>
               <p className="truncate text-sm text-gris">
                 {[libellesType[site.type], site.adresse].filter(Boolean).join(' · ')}
               </p>

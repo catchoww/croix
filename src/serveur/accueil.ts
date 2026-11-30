@@ -5,6 +5,8 @@ import { carnetDe } from './carnet';
 
 const LIEUX_RECENTS = 6;
 const DERNIERS_PASSAGES = 5;
+// au-delà, la carte du profil devient illisible : elle ne garde que les favoris
+const SITES_SUR_LA_CARTE = 8;
 
 const jour = (date: Date) => date.toISOString().slice(0, 10);
 
@@ -26,6 +28,7 @@ export async function accueilDe(utilisateurId: string) {
         type: true,
         lat: true,
         lng: true,
+        favori: true,
         seances: {
           where: { supprimeLe: null },
           orderBy: [{ date: 'desc' }, { creeLe: 'desc' }],
@@ -42,18 +45,27 @@ export async function accueilDe(utilisateurId: string) {
   const max = (discipline: Discipline) =>
     pyramide(carnet.filter((entree) => entree.discipline === discipline))[0]?.cotation ?? null;
 
+  // une salle n'a rien à faire sur une carte
+  const places = sites.filter(
+    (site) => site.type !== 'SALLE' && site.lat !== null && site.lng !== null,
+  );
+  const favoris = places.filter((site) => site.favori);
+  const tri = places.length > SITES_SUR_LA_CARTE && favoris.length > 0;
+
   return {
     sites: sites.length,
     seances,
     debut: premiere && jour(premiere.date),
     croix: carnet.filter((entree) => entree.croix).length,
     max: { BLOC: max('BLOC'), VOIE: max('VOIE') },
-    // une salle n'a rien à faire sur une carte
-    carte: sites.flatMap(({ id, nom, type, lat, lng }) =>
-      type !== 'SALLE' && lat !== null && lng !== null
-        ? [{ id, nom, lat, lng, href: `/sites/${id}` }]
-        : [],
-    ),
+    carte: {
+      reperes: (tri ? favoris : places).flatMap(({ id, nom, lat, lng }) =>
+        lat !== null && lng !== null ? [{ id, nom, lat, lng, href: `/sites/${id}` }] : [],
+      ),
+      favoris: tri,
+      // assez de sites pour qu'une étoile soit utile, mais aucune encore
+      encombree: places.length > SITES_SUR_LA_CARTE && favoris.length === 0,
+    },
     recents: sites
       .flatMap(({ id, nom, type, seances: [derniere], _count }) =>
         derniere ? [{ id, nom, type, derniere: jour(derniere.date), seances: _count.seances }] : [],
