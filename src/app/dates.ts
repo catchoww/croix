@@ -42,3 +42,12 @@ export function nomDuMois(mois: string) {
 export function moisLong(mois: string) {
   return midi(`${mois}-15`).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
 }
+
+// « hier », « il y a 3 jours », puis la date : de quoi situer une sortie d'un coup d'œil
+export function ilYA(date: string, ce: string) {
+  const jours = Math.round((midi(ce).getTime() - midi(date).getTime()) / 86_400_000);
+  if (jours <= 0) return 'aujourd’hui';
+  if (jours === 1) return 'hier';
+  if (jours < 7) return `il y a ${jours} jours`;
+  return `le ${dateCourte(date)}`;
+}
