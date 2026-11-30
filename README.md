@@ -45,7 +45,7 @@ Lieux : un site (falaise, site de bloc ou salle) contient des secteurs, qui cont
 
 **Sites, secteurs, lignes** : création rapide depuis le terrain. Type de site, adresse et position facultatives. En V1, un site et tout ce qu’il contient restent privés à celui qui l’a créé.
 
-**Carte** : un site se place de trois façons, qui se complètent : chercher son adresse, prendre la position du téléphone une fois sur place, puis ajuster l’épingle à la main (le parking, le pied des voies). Les sites placés apparaissent sur une carte, et « Y aller » ouvre l’itinéraire dans l’application de cartes du téléphone.
+**Carte** : un site se place de trois façons, qui se complètent : chercher son adresse, prendre la position du téléphone une fois sur place, puis ajuster l’épingle à la main (le parking, le pied des voies). Les sites placés apparaissent sur une carte, et « Y aller » ouvre l’itinéraire dans l’application de cartes du téléphone. Dehors, chaque bloc et chaque voie se place aussi sur la carte du site, au pied : la position du téléphone une fois devant, puis la pastille à ajuster du doigt. La carte du site les montre tous ; de loin ce sont des points, en zoomant chacun affiche sa cotation. La page d’une ligne la centre parmi ses voisines, dit à quelle distance elle est du point du site, et « Y aller » y mène.
 
 **Pluie** : sur un site en extérieur placé sur la carte, la pluie des dernières 48 heures, heure par heure, et le temps écoulé depuis la dernière averse. Le grès de Fontainebleau est fragile mouillé : sur un site de bloc, l’app rappelle d’attendre qu’il ait séché. Les données viennent d’Open-Meteo.
 
@@ -146,6 +146,8 @@ erDiagram
         string circuitNumero "bloc, 12 ou 12bis"
         int degaines "voie"
         string[] longueurs "grande voie : la cotation de chaque longueur"
+        float lat "le pied, sur la carte du site, facultatif"
+        float lng
         date retireeLe "salle démontée, bloc cassé ou interdit"
     }
     Tentative {
@@ -317,13 +319,14 @@ npm start
 
 ## Tests et CI
 
-- **Vitest** : échelles de cotation (ordre, rang, validation), règles de style, règle d’historique (y compris une séance saisie après coup), calcul de la pyramide (répétitions exclues), traitement d’un lot de synchro (doublon, ordre, refus, requalification, propriétaire), cotation d’une grande voie, lecture et écriture du CSV (guillemets, séparateurs, formules désamorcées, longueurs, aller-retour).
+- **Vitest** : échelles de cotation (ordre, rang, validation), règles de style, règle d’historique (y compris une séance saisie après coup), calcul de la pyramide (répétitions exclues), traitement d’un lot de synchro (doublon, ordre, refus, requalification, propriétaire), cotation d’une grande voie, position d’une ligne (complète ou absente), lecture et écriture du CSV (guillemets, séparateurs, formules désamorcées, longueurs, aller-retour).
 - **Playwright**, contre un build de production, car le service worker ne tourne pas en dev :
   - passer hors ligne, créer une séance avec deux tentatives, revenir en ligne, vérifier que le carnet contient les deux croix et aucune en double ;
   - laisser un envoi à `/api/sync` arriver au serveur mais couper sa réponse, laisser l’app renvoyer le lot, vérifier qu’il n’y a toujours aucun doublon ;
   - importer un carnet en CSV, vérifier la requalification d’un flash, l’exporter puis le réimporter sans qu’aucun passage ne s’ajoute ;
   - importer un fichier avec des fautes et vérifier que seules les lignes valides entrent ;
   - noter une grande voie en trois longueurs, vérifier qu’elle prend la cotation de la plus dure et que le formulaire repart à vide ;
+  - placer un bloc sur la carte du site d’un toucher, vérifier l’itinéraire, puis le retirer de la carte ;
   - partager une séance, l’ouvrir sans compte sans y trouver ses notes, arrêter le partage et vérifier que le lien ne mène plus nulle part.
 - **Connexion dans les tests** : une session créée directement en base, son cookie posé par Playwright. Aucun mode de connexion de test n’existe en production.
 - **GitHub Actions** sur chaque push : lint, formatage, `tsc --noEmit`, Vitest, build, puis Playwright contre ce build avec un PostgreSQL en service.
