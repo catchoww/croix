@@ -6,6 +6,9 @@ test('un bloc se place sur la carte du site, puis la quitte', async ({ page }) =
   await page.goto('/sites');
   await page.getByRole('link', { name: new RegExp(nomSiteE2e) }).click();
   await page.getByRole('link', { name: new RegExp(bloc.nom) }).click();
+  // la page du site a aussi un onglet Infos : on attend celle de la ligne
+  await expect(page.getByRole('heading', { level: 1, name: bloc.nom })).toBeVisible();
+  await page.getByRole('link', { name: 'Infos' }).click();
 
   await page.getByRole('button', { name: 'Placer le bloc sur la carte du site' }).click();
   const enregistrer = page.getByRole('button', { name: 'Enregistrer' });

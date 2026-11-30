@@ -235,20 +235,20 @@ L’API Background Sync n’existe pas sur Safari, d’où la synchro déclench�
 
 ## Écrans et routes
 
-| Route                                   | Contenu                                                                                                                                            |
-| --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/`                                     | profil : prénom, croix et niveau max, carte des sites, lieux récents, derniers passages, état de la synchro ; les premiers pas pour un compte vide |
-| `/reglages`                             | prénom, thème, export et import du carnet, compte                                                                                                  |
-| `/connexion`                            | code par e-mail, GitHub, compte démo                                                                                                               |
-| `/seance`                               | nouvelle séance : choix du site, lu dans IndexedDB pour marcher hors ligne                                                                         |
-| `/seance?id=<uuid>`                     | saisie d’une séance : grosses cibles (+1 essai, enchaînée, style), utilisables d’une main, mains pleines de magnésie, et lisibles en plein soleil  |
-| `/carnet`                               | toutes les croix et répétitions, filtres dans l’URL pour pouvoir partager une vue                                                                  |
-| `/progression`                          | le mois en croix, puis onglets bloc et voie : pyramide, cotation max, volume                                                                       |
-| `/sites`, `/sites/[id]`, `/lignes/[id]` | carte des sites, adresse et secteurs d’un site, photos, tracé et historique d’une ligne                                                            |
-| `/api/sync`                             | point d’entrée de la synchronisation                                                                                                               |
-| `/api/photos/[id]`                      | une photo, ou sa miniature avec `?miniature`, servie seulement à son propriétaire                                                                  |
-| `/api/carnet`                           | le carnet en CSV, en téléchargement                                                                                                                |
-| `/s/[jeton]`                            | une séance partagée, lisible sans compte                                                                                                           |
+| Route                                   | Contenu                                                                                                                                                   |
+| --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/`                                     | profil : prénom, croix et niveau max, carte des sites, lieux récents, derniers passages, état de la synchro ; les premiers pas pour un compte vide        |
+| `/reglages`                             | prénom, thème, export et import du carnet, compte                                                                                                         |
+| `/connexion`                            | code par e-mail, GitHub, compte démo                                                                                                                      |
+| `/seance`                               | nouvelle séance : choix du site, lu dans IndexedDB pour marcher hors ligne                                                                                |
+| `/seance?id=<uuid>`                     | saisie d’une séance : grosses cibles (+1 essai, enchaînée, style), utilisables d’une main, mains pleines de magnésie, et lisibles en plein soleil         |
+| `/carnet`                               | toutes les croix et répétitions, filtres dans l’URL pour pouvoir partager une vue                                                                         |
+| `/progression`                          | le mois en croix, puis onglets bloc et voie : pyramide, cotation max, volume                                                                              |
+| `/sites`, `/sites/[id]`, `/lignes/[id]` | les lieux et leur carte ; un site en onglets (lignes, séances, infos : carte, adresse, pluie) ; une ligne avec ses photos, puis ses passages et ses infos |
+| `/api/sync`                             | point d’entrée de la synchronisation                                                                                                                      |
+| `/api/photos/[id]`                      | une photo, ou sa miniature avec `?miniature`, servie seulement à son propriétaire                                                                         |
+| `/api/carnet`                           | le carnet en CSV, en téléchargement                                                                                                                       |
+| `/s/[jeton]`                            | une séance partagée, lisible sans compte                                                                                                                  |
 
 Lecture en Server Components, écriture en Server Actions validées par Zod. `/seance` fait exception : c’est une page statique en cache, rendue côté client depuis IndexedDB, qui écrit dans la file et passe par `/api/sync`, avec ou sans réseau. Hors ligne, les autres pages affichent leur dernière version en cache, si elles ont déjà été consultées.
 
@@ -262,7 +262,8 @@ Pensée pour être lue dehors et utilisée d’une main, en thème clair comme e
 - les listes sont rangées dans des blocs arrondis séparés par des filets, comme les réglages d’un téléphone, et les boutons secondaires sont des surfaces pleines plutôt que des contours ;
 - les chiffres passent en premier : la cotation max et la pyramide sont mises en avant dès qu’il y a des croix ;
 - cibles d’au moins 44 px, les actions principales en bas de l’écran, sous le pouce ;
-- une barre de navigation qui flotte en bas : Accueil, Carnet, Progression, Sites, et au centre le bouton Séance, carré violet à la croix de la marque ;
+- une barre de navigation qui flotte en bas : Profil, Carnet, Lieux, Progrès, et au centre le bouton Séance, carré violet à la croix de la marque ;
+- les pages les plus remplies, celle d’un site et celle d’une ligne, se rangent en onglets dont le choix vit dans l’adresse : il se partage et le retour arrière le retrouve ;
 - en tête de la progression, les croix du mois sont dessinées comme au stylo sur un panneau violet, chacune un peu penchée : c’est le carnet qu’on remplit ;
 - les cartes gardent les tuiles d’OpenStreetMap, adoucies le jour et inversées par un filtre CSS la nuit.
 
@@ -374,7 +375,7 @@ docker compose -f compose.prod.yaml run --rm migration npm run db:demo   # compt
 - **Semaine 3** : saisie de séance directement en local-first, et carnet.
 - **Semaine 4** : progression (pyramide, cotation max, volume).
 - **Semaines 5 et 6** : synchro complète (modifications, suppressions, refus, requalification), tests de bout en bout, compte démo.
-- **Semaine 7** : nouvelle interface (barre de navigation, accueil en tableau de bord), adresse et carte des sites, photos des lignes avec leur tracé, puis un thème sombre et une interface plus moderne, la pluie des dernières 48 heures sur les sites, l’export et l’import du carnet en CSV, le partage d’une séance par lien et les grandes voies, puis les blocs et les voies placés sur la carte du site et un accueil en profil.
+- **Semaine 7** : nouvelle interface (barre de navigation, accueil en tableau de bord), adresse et carte des sites, photos des lignes avec leur tracé, puis un thème sombre et une interface plus moderne, la pluie des dernières 48 heures sur les sites, l’export et l’import du carnet en CSV, le partage d’une séance par lien et les grandes voies, puis les blocs et les voies placés sur la carte du site, un accueil en profil, les sites favoris, et des onglets sur les pages d’un site et d’une ligne.
 - **Ensuite** : captures, vidéo du parcours hors ligne (mode avion, séance, retour du réseau) et fiche sur le portfolio.
 
 Si le temps manque, on coupe dans cet ordre : la connexion GitHub, le filtre par période, le graphique de volume.

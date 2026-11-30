@@ -20,7 +20,7 @@ export default function Reglages() {
           <ContenuReglages />
         </Suspense>
       </main>
-      <BarreNavigation ecran="accueil" />
+      <BarreNavigation ecran="profil" />
     </>
   );
 }

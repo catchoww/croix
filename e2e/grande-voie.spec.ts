@@ -27,6 +27,9 @@ test('une grande voie se note longueur par longueur et prend la cotation de la p
   await expect(grandeVoie).not.toBeChecked();
 
   await page.getByRole('link', { name: /La Grande Traversée/ }).click();
+  // la page du site a aussi un onglet Infos : on attend celle de la ligne
+  await expect(page.getByRole('heading', { level: 1, name: 'La Grande Traversée' })).toBeVisible();
+  await page.getByRole('link', { name: 'Infos' }).click();
   await expect(page.getByText('Voie · 3 longueurs')).toBeVisible();
   await expect(page.getByRole('region', { name: 'Longueurs' }).getByRole('listitem')).toHaveText([
     /L1\s*5c/,

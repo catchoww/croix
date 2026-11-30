@@ -13,7 +13,7 @@ test('le prénom choisi dans les réglages devient le titre du profil', async ({
   await expect(page.getByText('Prénom enregistré.')).toBeVisible();
   await expect(prenom).toHaveValue('Camille');
 
-  await page.getByRole('link', { name: 'Profil' }).click();
+  await page.getByRole('main').getByRole('link', { name: 'Profil' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Camille' })).toBeVisible();
 
   // sans prénom, le profil invite à en choisir un

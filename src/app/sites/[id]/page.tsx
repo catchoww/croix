@@ -4,14 +4,16 @@ import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import { z } from 'zod';
 import { nomSecteurGeneral } from '@/domaine/schemas';
-import { siteDe } from '@/serveur/lieux';
+import { seancesDuSite, siteDe } from '@/serveur/lieux';
 import { utilisateurConnecte } from '@/serveur/session';
 import { BarreNavigation } from '../../barre-navigation';
 import { Chevron } from '../../chevron';
 import { Chiffre } from '../../chiffre';
+import { dateLongue, moisLong } from '../../dates';
 import { detailsLigne } from '../../details-ligne';
 import { IconeEtoile } from '../../icones';
 import { libellesType } from '../../libelles';
+import { Onglets } from '../../onglets';
 import { Retour } from '../../retour';
 import { TuileCotation } from '../../tuile-cotation';
 import { renommerSecteur, renommerSite, supprimerSecteur, supprimerSite } from '../actions';
@@ -27,22 +29,40 @@ export const metadata: Metadata = { title: 'Site · Croix' };
 type Site = NonNullable<Awaited<ReturnType<typeof siteDe>>>;
 type Ligne = Site['secteurs'][number]['lignes'][number];
 
-export default function PageSite({ params }: PageProps<'/sites/[id]'>) {
+// une salle n'a pas d'onglet Infos : ni carte, ni pluie
+const vues = [
+  { valeur: 'lignes', libelle: 'Lignes' },
+  { valeur: 'seances', libelle: 'Séances' },
+  { valeur: 'infos', libelle: 'Infos' },
+] as const;
+type Vue = (typeof vues)[number]['valeur'];
+const vueSchema = z.enum(vues.map((vue) => vue.valeur)).catch('lignes');
+
+const jour = (date: Date) => date.toISOString().slice(0, 10);
+
+export default function PageSite({ params, searchParams }: PageProps<'/sites/[id]'>) {
   return (
     <>
       <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-8 px-5 pt-4 pb-32">
-        <Retour href="/sites">Sites</Retour>
+        <Retour href="/sites">Lieux</Retour>
         <Suspense fallback={<p className="text-gris">Chargement du site…</p>}>
-          <ContenuSite params={params} />
+          <ContenuSite params={params} searchParams={searchParams} />
         </Suspense>
       </main>
-      <BarreNavigation ecran="sites" />
+      <BarreNavigation ecran="lieux" />
     </>
   );
 }
 
-async function ContenuSite({ params }: { params: Promise<{ id: string }> }) {
+async function ContenuSite({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: PageProps<'/sites/[id]'>['searchParams'];
+}) {
   const { id } = await params;
+  const { vue: demandee } = await searchParams;
   const utilisateur = await utilisateurConnecte();
   const site = z.uuid().safeParse(id).success ? await siteDe(utilisateur.id, id) : null;
   if (!site) notFound();
@@ -54,6 +74,9 @@ async function ContenuSite({ params }: { params: Promise<{ id: string }> }) {
   const plusieursSecteurs = site.secteurs.length > 1;
   const salle = site.type === 'SALLE';
   const { lectureSeule } = utilisateur;
+  const onglets = vues.filter((vue) => !salle || vue.valeur !== 'infos');
+  const vue: Vue =
+    salle && vueSchema.parse(demandee) === 'infos' ? 'lignes' : vueSchema.parse(demandee);
 
   return (
     <>
@@ -91,96 +114,166 @@ async function ContenuSite({ params }: { params: Promise<{ id: string }> }) {
         </div>
       </header>
 
-      <LieuDuSite
-        site={{ id: site.id, nom: site.nom, adresse: site.adresse, lat: site.lat, lng: site.lng }}
-        lignes={toutes.flatMap(({ id, nom, cotation, lat, lng, retireeLe }) =>
-          !retireeLe && lat !== null && lng !== null
-            ? [{ id, nom, cotation, lat, lng, href: `/lignes/${id}` }]
-            : [],
-        )}
-        lectureSeule={lectureSeule}
+      <Onglets
+        libelle="Vues du site"
+        actif={vue}
+        onglets={onglets.map((onglet) => ({
+          ...onglet,
+          href:
+            onglet.valeur === 'lignes'
+              ? `/sites/${site.id}`
+              : `/sites/${site.id}?vue=${onglet.valeur}`,
+        }))}
       />
 
-      {!salle && site.lat != null && site.lng != null && (
-        <Suspense fallback={null}>
-          <PluieRecente lat={site.lat} lng={site.lng} bloc={site.type === 'BLOC'} />
+      {vue === 'seances' && (
+        <Suspense fallback={<p className="text-gris">Chargement des séances…</p>}>
+          <SeancesDuSite utilisateurId={utilisateur.id} siteId={site.id} />
         </Suspense>
       )}
 
-      {lectureSeule ? null : site.secteurs.length > 0 ? (
-        <FormulaireLigne
-          secteurs={site.secteurs.map(({ id, nom }) => ({ id, nom }))}
-          typeSite={site.type}
-          ouvertAuDepart={toutes.length === 0}
-        />
-      ) : (
-        <p className="text-gris">Ajoute d’abord un secteur pour y ranger les lignes.</p>
+      {vue === 'infos' && (
+        <>
+          <LieuDuSite
+            site={{
+              id: site.id,
+              nom: site.nom,
+              adresse: site.adresse,
+              lat: site.lat,
+              lng: site.lng,
+            }}
+            lignes={toutes.flatMap(({ id, nom, cotation, lat, lng, retireeLe }) =>
+              !retireeLe && lat !== null && lng !== null
+                ? [{ id, nom, cotation, lat, lng, href: `/lignes/${id}` }]
+                : [],
+            )}
+            lectureSeule={lectureSeule}
+          />
+
+          {!salle && site.lat != null && site.lng != null && (
+            <Suspense fallback={null}>
+              <PluieRecente lat={site.lat} lng={site.lng} bloc={site.type === 'BLOC'} />
+            </Suspense>
+          )}
+        </>
       )}
 
-      {site.secteurs.map((secteur) => {
-        const proposees = secteur.lignes.filter((ligne) => !ligne.retireeLe);
-        return (
-          <section key={secteur.id} className="flex flex-col gap-2">
-            {plusieursSecteurs &&
-              (secteur.nom === nomSecteurGeneral || lectureSeule ? (
-                <h2 className="text-lg font-medium">{secteur.nom}</h2>
-              ) : (
-                <NomModifiable
-                  id={secteur.id}
-                  nom={secteur.nom}
-                  titre="h2"
-                  libelleChamp="Nom du secteur"
-                  renommer={renommerSecteur}
-                  supprimer={supprimerSecteur}
-                  libelleSuppression="Supprimer le secteur"
-                  question={
-                    secteur.lignes.length > 0
-                      ? `Le secteur sera supprimé avec ${pluriel(secteur.lignes.length, 'ligne')} et tous leurs passages.`
-                      : 'Le secteur sera supprimé.'
-                  }
-                />
-              ))}
-            {proposees.length === 0 ? (
-              <p className="text-gris">Pas encore de ligne ici.</p>
-            ) : (
+      {vue === 'lignes' && (
+        <>
+          {lectureSeule ? null : site.secteurs.length > 0 ? (
+            <FormulaireLigne
+              secteurs={site.secteurs.map(({ id, nom }) => ({ id, nom }))}
+              typeSite={site.type}
+              ouvertAuDepart={toutes.length === 0}
+            />
+          ) : (
+            <p className="text-gris">Ajoute d’abord un secteur pour y ranger les lignes.</p>
+          )}
+
+          {site.secteurs.map((secteur) => {
+            const proposees = secteur.lignes.filter((ligne) => !ligne.retireeLe);
+            return (
+              <section key={secteur.id} className="flex flex-col gap-2">
+                {plusieursSecteurs &&
+                  (secteur.nom === nomSecteurGeneral || lectureSeule ? (
+                    <h2 className="text-lg font-medium">{secteur.nom}</h2>
+                  ) : (
+                    <NomModifiable
+                      id={secteur.id}
+                      nom={secteur.nom}
+                      titre="h2"
+                      libelleChamp="Nom du secteur"
+                      renommer={renommerSecteur}
+                      supprimer={supprimerSecteur}
+                      libelleSuppression="Supprimer le secteur"
+                      question={
+                        secteur.lignes.length > 0
+                          ? `Le secteur sera supprimé avec ${pluriel(secteur.lignes.length, 'ligne')} et tous leurs passages.`
+                          : 'Le secteur sera supprimé.'
+                      }
+                    />
+                  ))}
+                {proposees.length === 0 ? (
+                  <p className="text-gris">Pas encore de ligne ici.</p>
+                ) : (
+                  <ul className="divide-y divide-trait groupe">
+                    {proposees.map((ligne) => (
+                      <LigneDuSite key={ligne.id} ligne={ligne} salle={salle} />
+                    ))}
+                  </ul>
+                )}
+              </section>
+            );
+          })}
+
+          {retirees.length > 0 && (
+            <details className="group">
+              <summary className="flex h-12 cursor-pointer list-none items-center justify-between text-gris [&::-webkit-details-marker]:hidden">
+                {retirees.length > 1 ? `${retirees.length} lignes retirées` : '1 ligne retirée'}
+                <Chevron className="size-5 transition-transform group-open:rotate-180" />
+              </summary>
               <ul className="divide-y divide-trait groupe">
-                {proposees.map((ligne) => (
+                {retirees.map((ligne) => (
                   <LigneDuSite key={ligne.id} ligne={ligne} salle={salle} />
                 ))}
               </ul>
-            )}
-          </section>
-        );
-      })}
-
-      {retirees.length > 0 && (
-        <details className="group">
-          <summary className="flex h-12 cursor-pointer list-none items-center justify-between text-gris [&::-webkit-details-marker]:hidden">
-            {retirees.length > 1 ? `${retirees.length} lignes retirées` : '1 ligne retirée'}
-            <Chevron className="size-5 transition-transform group-open:rotate-180" />
-          </summary>
-          <ul className="divide-y divide-trait groupe">
-            {retirees.map((ligne) => (
-              <LigneDuSite key={ligne.id} ligne={ligne} salle={salle} />
-            ))}
-          </ul>
-        </details>
-      )}
-
-      {!lectureSeule && (
-        <section className="flex flex-col gap-3">
-          <h2 className="text-lg font-medium">Nouveau secteur</h2>
-          {site.secteurs.length === 1 && (
-            <p className="text-sm text-gris">
-              Les lignes vont dans « {site.secteurs[0].nom} » tant que le site n’a pas d’autre
-              secteur.
-            </p>
+            </details>
           )}
-          <FormulaireSecteur siteId={site.id} />
-        </section>
+
+          {!lectureSeule && (
+            <section className="flex flex-col gap-3">
+              <h2 className="text-lg font-medium">Nouveau secteur</h2>
+              {site.secteurs.length === 1 && (
+                <p className="text-sm text-gris">
+                  Les lignes vont dans « {site.secteurs[0].nom} » tant que le site n’a pas d’autre
+                  secteur.
+                </p>
+              )}
+              <FormulaireSecteur siteId={site.id} />
+            </section>
+          )}
+        </>
       )}
     </>
   );
+}
+
+// Les séances du site, rangées par mois
+async function SeancesDuSite({ utilisateurId, siteId }: { utilisateurId: string; siteId: string }) {
+  const seances = await seancesDuSite(utilisateurId, siteId);
+  if (seances.length === 0) {
+    return (
+      <p className="text-gris">Pas encore de séance ici. Elle apparaîtra dès la première notée.</p>
+    );
+  }
+
+  const parMois = Map.groupBy(seances, (seance) => jour(seance.date).slice(0, 7));
+  return [...parMois].map(([mois, duMois]) => (
+    <section key={mois} aria-labelledby={`mois-${mois}`} className="flex flex-col gap-2">
+      <h2 id={`mois-${mois}`} className="text-sm text-gris first-letter:uppercase">
+        {moisLong(mois)}
+      </h2>
+      <ul className="divide-y divide-trait groupe">
+        {duMois.map((seance) => (
+          <li key={seance.id}>
+            <Link
+              href={`/seance?id=${seance.id}`}
+              className="flex items-center gap-4 px-4 py-3 active:bg-releve"
+            >
+              <div className="min-w-0 flex-1">
+                <p className="first-letter:uppercase">{dateLongue(jour(seance.date))}</p>
+                <p className="text-sm text-gris">
+                  {seance.lignes} {seance.lignes > 1 ? 'lignes' : 'ligne'}, {seance.croix}{' '}
+                  {seance.croix > 1 ? 'enchaînées' : 'enchaînée'}
+                </p>
+              </div>
+              <Chevron className="size-5 shrink-0 -rotate-90 text-gris" />
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  ));
 }
 
 const pluriel = (nombre: number, mot: string) =>
