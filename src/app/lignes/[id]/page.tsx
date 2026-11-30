@@ -103,6 +103,7 @@ async function ContenuLigne({
           trace: traceSchema.safeParse(photo.trace).data ?? null,
         }))}
         lectureSeule={utilisateur.lectureSeule}
+        sansCarte={secteur.site.type === 'SALLE'}
       />
 
       {avecInfos && (

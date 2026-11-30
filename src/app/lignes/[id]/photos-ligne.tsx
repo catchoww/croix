@@ -66,10 +66,12 @@ type Proprietes = {
   nom: string;
   photos: PhotoDeLigne[];
   lectureSeule: boolean;
+  // en salle, pas de carte : la photo prend toute la place pour la demander
+  sansCarte?: boolean;
 };
 
 // La première photo sert de topo, en grand avec son tracé ; les suivantes en vignettes
-export function PhotosLigne({ ligneId, nom, photos, lectureSeule }: Proprietes) {
+export function PhotosLigne({ ligneId, nom, photos, lectureSeule, sansCarte = false }: Proprietes) {
   const [ouverte, setOuverte] = useState<string | null>(null);
   const [etat, envoyer, envoi] = useActionState(ajouterPhoto, {});
   const [reduction, setReduction] = useState(false);
@@ -99,6 +101,23 @@ export function PhotosLigne({ ligneId, nom, photos, lectureSeule }: Proprietes) 
       {etat.erreur}
     </p>
   );
+
+  if (photos.length === 0 && sansCarte) {
+    if (lectureSeule) return null;
+    return (
+      <div className="flex flex-col gap-2">
+        <label className="flex aspect-[4/3] cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-gris-clair p-6 text-center text-gris outline-accent active:bg-releve has-focus-visible:outline-2">
+          {champ}
+          <IconePhoto className="mb-1 size-10" />
+          <span className="text-encre">{occupe ? 'Envoi de la photo…' : 'Ajouter une photo'}</span>
+          <span className="max-w-64 text-sm">
+            En salle, c’est elle qui retrouve la ligne parmi les autres, et qui porte son tracé.
+          </span>
+        </label>
+        {erreur}
+      </div>
+    );
+  }
 
   if (photos.length === 0) {
     if (lectureSeule) return null;
