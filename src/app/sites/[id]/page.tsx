@@ -79,6 +79,11 @@ async function ContenuSite({ params }: { params: Promise<{ id: string }> }) {
 
       <LieuDuSite
         site={{ id: site.id, nom: site.nom, adresse: site.adresse, lat: site.lat, lng: site.lng }}
+        lignes={toutes.flatMap(({ id, nom, cotation, lat, lng, retireeLe }) =>
+          !retireeLe && lat !== null && lng !== null
+            ? [{ id, nom, cotation, lat, lng, href: `/lignes/${id}` }]
+            : [],
+        )}
         lectureSeule={lectureSeule}
       />
 

@@ -1,9 +1,10 @@
 'use client';
 
 import { useActionState, useState, type FormEvent } from 'react';
-import { Carte } from '../../carte';
+import { Carte, type Repere } from '../../carte';
 import { Confirmation } from '../../confirmation';
 import { IconeSites } from '../../icones';
+import { itineraire } from '../../itineraire';
 import { placerSite, type EtatFormulaire } from '../actions';
 import { adresseDe, chercherAdresse } from '../geocodage';
 
@@ -19,49 +20,63 @@ type Site = {
 const pointDe = ({ lat, lng }: Site): Point | null =>
   lat !== null && lng !== null ? { lat, lng } : null;
 
-// Le téléphone ouvre son application de cartes : le point s'il existe, sinon l'adresse tapée
-function itineraire(site: Site) {
+// le point s'il existe, sinon l'adresse tapée
+function destinationDe(site: Site) {
   const point = pointDe(site);
-  const destination = point ? `${point.lat},${point.lng}` : (site.adresse ?? '');
-  return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(destination)}`;
+  return point ? `${point.lat},${point.lng}` : (site.adresse ?? '');
 }
 
-export function LieuDuSite({ site, lectureSeule }: { site: Site; lectureSeule: boolean }) {
+// La carte du site montre aussi ses blocs et ses voies placés, chacun à sa cotation
+export function LieuDuSite({
+  site,
+  lignes,
+  lectureSeule,
+}: {
+  site: Site;
+  lignes: Repere[];
+  lectureSeule: boolean;
+}) {
   const [ouvert, setOuvert] = useState(false);
   const point = pointDe(site);
+  const reperes = [...(point ? [{ id: site.id, nom: site.nom, ...point }] : []), ...lignes];
+  const carte = reperes.length > 0 && (
+    <Carte
+      reperes={reperes}
+      libelle={`Carte de ${site.nom}`}
+      zoom={lignes.length > 0 ? 18 : undefined}
+      className="h-52 rounded-2xl"
+    />
+  );
 
   if (ouvert) return <Edition site={site} onFermer={() => setOuvert(false)} />;
 
   if (!point && !site.adresse) {
-    if (lectureSeule) return null;
+    if (lectureSeule) return carte || null;
     return (
-      <button
-        type="button"
-        onClick={() => setOuvert(true)}
-        className="bouton h-14 justify-start rounded-2xl border border-dashed border-gris-clair px-4 font-normal text-gris active:bg-releve"
-      >
-        <IconeSites className="size-5" />
-        Ajouter l’adresse du site
-      </button>
+      <section aria-label="Lieu du site" className="flex flex-col gap-3">
+        {carte}
+        <button
+          type="button"
+          onClick={() => setOuvert(true)}
+          className="bouton h-14 justify-start rounded-2xl border border-dashed border-gris-clair px-4 font-normal text-gris active:bg-releve"
+        >
+          <IconeSites className="size-5" />
+          Ajouter l’adresse du site
+        </button>
+      </section>
     );
   }
 
   return (
     <section aria-label="Lieu du site" className="flex flex-col gap-3">
-      {point && (
-        <Carte
-          reperes={[{ id: site.id, nom: site.nom, ...point }]}
-          libelle={`Carte de ${site.nom}`}
-          className="h-44 rounded-2xl"
-        />
-      )}
+      {carte}
       <div className="flex items-center gap-2">
         <p className="flex min-w-0 flex-1 items-start gap-2 text-gris">
           <IconeSites className="mt-0.5 size-5 shrink-0" />
           {site.adresse ?? 'Placé sur la carte'}
         </p>
         <a
-          href={itineraire(site)}
+          href={itineraire(destinationDe(site))}
           target="_blank"
           rel="noreferrer"
           className="bouton h-11 shrink-0 rounded-xl bg-accent-pale px-4 text-accent-fonce active:bg-accent-clair/40"
