@@ -5,7 +5,7 @@ const ligneProposee = { supprimeLe: null, retireeLe: null };
 export async function sitesDe(utilisateurId: string) {
   const sites = await prisma.site.findMany({
     where: { utilisateurId, supprimeLe: null },
-    orderBy: { nom: 'asc' },
+    orderBy: [{ favori: 'desc' }, { nom: 'asc' }],
     select: {
       id: true,
       nom: true,
@@ -13,6 +13,7 @@ export async function sitesDe(utilisateurId: string) {
       adresse: true,
       lat: true,
       lng: true,
+      favori: true,
       secteurs: {
         where: { supprimeLe: null },
         select: { _count: { select: { lignes: { where: ligneProposee } } } },
@@ -36,6 +37,7 @@ export function siteDe(utilisateurId: string, id: string) {
       adresse: true,
       lat: true,
       lng: true,
+      favori: true,
       _count: { select: { seances: { where: { supprimeLe: null } } } },
       secteurs: {
         where: { supprimeLe: null },
