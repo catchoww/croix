@@ -21,7 +21,7 @@ function Croix({ index, premierCoup }: { index: number; premierCoup: boolean }) 
   );
 }
 
-// Le mois en cours sur un panneau violet : la seule chose de l'accueil qui crie
+// Le mois en cours sur un panneau violet, en tête de la progression : la seule chose qui y crie
 export function CroixDuMois({ mois, croix }: { mois: string; croix: EntreeDuCarnet[] }) {
   const nom = nomDuMois(mois);
   const premierCoup = croix.filter((entree) => entree.style !== 'APRES_TRAVAIL').length;

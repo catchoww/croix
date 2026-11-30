@@ -10,10 +10,12 @@ import {
   pyramideComplete,
   volumeParSeance,
 } from '@/domaine/progression';
+import { carnetDe } from '@/serveur/carnet';
 import { tentativesDe } from '@/serveur/progression';
 import { utilisateurConnecte } from '@/serveur/session';
 import { BarreNavigation } from '../barre-navigation';
 import { Chiffre } from '../chiffre';
+import { CroixDuMois } from '../croix-du-mois';
 import { dateCourte, dateLongue, moisCourt, moisLong } from '../dates';
 import { libellesDiscipline } from '../libelles';
 import { CaseMoulinette } from './case-moulinette';
@@ -38,12 +40,29 @@ export default function Progression({ searchParams }: PageProps<'/progression'>)
     <>
       <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-6 px-5 pt-8 pb-32">
         <h1 className="titre-page">Progression</h1>
+        <Suspense>
+          <MoisEnCours />
+        </Suspense>
         <Suspense fallback={<p className="text-gris">Chargement de la progression…</p>}>
           <ContenuProgression searchParams={searchParams} />
         </Suspense>
       </main>
       <BarreNavigation ecran="progression" />
     </>
+  );
+}
+
+// Les croix du mois, toutes disciplines confondues, de la plus ancienne à la dernière
+async function MoisEnCours() {
+  const utilisateur = await utilisateurConnecte();
+  const croix = (await carnetDe(utilisateur.id)).filter((entree) => entree.croix);
+  if (croix.length === 0) return null;
+  const mois = new Date().toISOString().slice(0, 7);
+  return (
+    <CroixDuMois
+      mois={mois}
+      croix={croix.filter((entree) => jour(entree.date).startsWith(mois)).reverse()}
+    />
   );
 }
 
