@@ -140,3 +140,22 @@ export function ligneDe(utilisateurId: string, id: string) {
     },
   });
 }
+
+// Les séances sur un site, de la plus récente à la plus ancienne
+export async function seancesDuSite(utilisateurId: string, siteId: string) {
+  const seances = await prisma.seance.findMany({
+    where: { utilisateurId, siteId, supprimeLe: null },
+    orderBy: [{ date: 'desc' }, { creeLe: 'desc' }],
+    select: {
+      id: true,
+      date: true,
+      tentatives: { where: { supprimeLe: null }, select: { enchainee: true } },
+    },
+  });
+
+  return seances.map(({ tentatives, ...seance }) => ({
+    ...seance,
+    lignes: tentatives.length,
+    croix: tentatives.filter((tentative) => tentative.enchainee).length,
+  }));
+}
