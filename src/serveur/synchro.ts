@@ -251,6 +251,7 @@ async function modifierSite(
       adresse: donnees.adresse,
       lat: donnees.lat,
       lng: donnees.lng,
+      favori: donnees.favori,
       modifieLe: new Date(modifieLe),
     },
   });

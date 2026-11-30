@@ -46,6 +46,8 @@ model Site {
   lat           Float?
   lng           Float?
   visibilite    Visibilite  @default(PRIVE)
+  // en tête de liste, et seuls sur la carte du profil quand les sites deviennent nombreux
+  favori        Boolean     @default(false)
   creeLe        DateTime    @default(now())
   modifieLe     DateTime    @updatedAt
   supprimeLe    DateTime?

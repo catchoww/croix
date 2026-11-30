@@ -21,6 +21,8 @@ export const siteSchema = z
     adresse: z.string().trim().max(300, 'Adresse trop longue').nullish(),
     lat: z.number().min(-90).max(90).nullish(),
     lng: z.number().min(-180).max(180).nullish(),
+    // absent : le site garde son étoile, comme pour un renommage
+    favori: z.boolean().optional(),
   })
   // un point sur la carte, ou rien : jamais une latitude seule
   .refine((site) => (site.lat == null) === (site.lng == null), 'Position incomplète');
