@@ -54,3 +54,14 @@ export function IconeSites({ className }: { className?: string }) {
     </Icone>
   );
 }
+
+// des curseurs de réglage
+export function IconeReglages({ className }: { className?: string }) {
+  return (
+    <Icone className={className}>
+      <path d="M4 7h9M18 7h2M4 17h3M12 17h8" />
+      <circle cx="15.5" cy="7" r="2.5" />
+      <circle cx="9.5" cy="17" r="2.5" />
+    </Icone>
+  );
+}

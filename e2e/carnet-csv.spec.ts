@@ -16,7 +16,7 @@ const carnet = [
 ].join('\n');
 
 async function importer(page: Page, nom: string, contenu: Buffer) {
-  await page.goto('/');
+  await page.goto('/reglages');
   const formulaire = page.locator('form').filter({ has: page.locator('input[name=fichier]') });
   // le bouton reste inactif tant que la page ne répond pas
   await expect(formulaire.locator('input[name=fichier]')).toBeEnabled();

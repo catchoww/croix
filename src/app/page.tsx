@@ -4,16 +4,12 @@ import type { Discipline } from '@/domaine/cotations';
 import { accueilDe } from '@/serveur/accueil';
 import { utilisateurConnecte } from '@/serveur/session';
 import { BarreNavigation } from './barre-navigation';
-import { BoutonDeconnexion } from './bouton-deconnexion';
+import { Carte } from './carte';
 import { LigneDuCarnet } from './carnet/ligne-du-carnet';
-import { Chevron } from './chevron';
-import { ChoixTheme } from './choix-theme';
-import { CroixDuMois } from './croix-du-mois';
-import { dateLongue, jourDe } from './dates';
-import { EchangeCarnet } from './echange-carnet';
+import { aujourdhui, ilYA, moisLong } from './dates';
 import { EtatEnvoi } from './etat-envoi';
-import { libellesDiscipline } from './libelles';
-import { Marque } from './marque';
+import { IconeReglages, IconeSites } from './icones';
+import { libellesDiscipline, libellesType } from './libelles';
 
 type Accueil = Awaited<ReturnType<typeof accueilDe>>;
 
@@ -21,11 +17,8 @@ export default function Accueil() {
   return (
     <>
       <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-8 px-5 pt-6 pb-32">
-        <h1>
-          <Marque petite />
-        </h1>
-        <Suspense fallback={<p className="text-gris">Chargement du carnet…</p>}>
-          <Tableau />
+        <Suspense fallback={<p className="text-gris">Chargement du profil…</p>}>
+          <Profil />
         </Suspense>
       </main>
       <BarreNavigation ecran="accueil" />
@@ -33,45 +26,166 @@ export default function Accueil() {
   );
 }
 
-async function Tableau() {
+async function Profil() {
   const utilisateur = await utilisateurConnecte();
-  const accueil = await accueilDe(utilisateur.id, new Date());
-  const sansCroix = accueil.croixRecentes.length === 0;
+  const accueil = await accueilDe(utilisateur.id);
+  const nom = utilisateur.name.trim();
 
   return (
     <>
+      <header className="flex items-center gap-4">
+        <span
+          aria-hidden="true"
+          className="flex size-16 shrink-0 items-center justify-center rounded-full bg-accent font-chiffres text-3xl font-semibold text-white"
+        >
+          {initiales(nom || utilisateur.email)}
+        </span>
+        <div className="min-w-0 flex-1">
+          <h1 className="truncate font-chiffres text-4xl leading-none font-semibold">
+            {nom || 'Ton profil'}
+          </h1>
+          <p className="mt-1 text-gris">
+            {accueil.debut
+              ? `Grimpe depuis ${moisLong(accueil.debut.slice(0, 7))}`
+              : 'Première séance à venir'}
+          </p>
+          {!nom && !utilisateur.lectureSeule && (
+            <Link href="/reglages" className="text-sm text-accent-fonce underline">
+              Ajouter ton prénom
+            </Link>
+          )}
+        </div>
+        <Link
+          href="/reglages"
+          aria-label="Réglages"
+          className="flex size-11 shrink-0 items-center justify-center self-start rounded-xl text-gris active:bg-releve"
+        >
+          <IconeReglages className="size-6" />
+        </Link>
+      </header>
+
       <EtatEnvoi />
-      {sansCroix ? (
+
+      {accueil.croix === 0 ? (
         <PremiersPas sites={accueil.sites} seances={accueil.seances} />
       ) : (
-        <>
-          <CroixDuMois mois={accueil.mois} croix={accueil.croixDuMois} />
-          <Niveau max={accueil.max} />
-        </>
+        <Chiffres croix={accueil.croix} max={accueil.max} />
       )}
-      {accueil.derniereSeance && <DerniereSeance seance={accueil.derniereSeance} />}
-      {!sansCroix && <CroixRecentes croix={accueil.croixRecentes} />}
-      <section aria-labelledby="reglages" className="mt-auto flex flex-col gap-3 pt-4">
-        <h2 id="reglages" className="text-lg font-medium">
-          Réglages
-        </h2>
-        <div className="flex flex-col gap-4 groupe p-4">
-          <div className="flex flex-col gap-2">
-            <p className="text-sm text-gris">Apparence</p>
-            <ChoixTheme />
-          </div>
-          <div className="border-t border-trait pt-3">
-            <EchangeCarnet lectureSeule={utilisateur.lectureSeule} />
-          </div>
-          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-trait pt-3 text-sm">
-            <p className="min-w-0 truncate text-gris">
-              {utilisateur.lectureSeule ? 'Compte démo, en lecture seule' : utilisateur.email}
-            </p>
-            <BoutonDeconnexion />
-          </div>
-        </div>
-      </section>
+
+      {accueil.sites > 0 && <TesLieux carte={accueil.carte} />}
+      {accueil.recents.length > 0 && <LieuxRecents lieux={accueil.recents} />}
+      {accueil.derniers.length > 0 && <DerniersPassages entrees={accueil.derniers} />}
     </>
+  );
+}
+
+// « Nathan Gross » donne NG ; sans nom, la première lettre de l'adresse
+function initiales(nom: string) {
+  const mots = nom.split(/[ @._-]+/).filter(Boolean);
+  const lettres = nom.includes('@') ? mots.slice(0, 1) : mots.slice(0, 2);
+  return lettres.map((mot) => mot[0].toUpperCase()).join('');
+}
+
+function Chiffres({ croix, max }: { croix: number; max: Accueil['max'] }) {
+  const disciplines: Discipline[] = ['BLOC', 'VOIE'];
+  return (
+    <Link
+      href="/progression"
+      aria-label="Voir la progression"
+      className="grid grid-cols-3 divide-x divide-trait groupe py-4 active:bg-releve"
+    >
+      <p className="px-4 text-sm text-gris">
+        <span className="block font-chiffres text-4xl leading-none font-semibold text-encre">
+          {croix}
+        </span>
+        croix
+      </p>
+      {disciplines.map((discipline) => (
+        <p key={discipline} className="px-4 text-sm text-gris">
+          <span className="block font-chiffres text-4xl leading-none font-semibold text-encre">
+            {max[discipline] ?? '–'}
+          </span>
+          max en {libellesDiscipline[discipline].toLowerCase()}
+        </p>
+      ))}
+    </Link>
+  );
+}
+
+function EnTete({ id, titre, lien }: { id: string; titre: string; lien?: [string, string] }) {
+  return (
+    <div className="flex items-baseline justify-between">
+      <h2 id={id} className="text-lg font-medium">
+        {titre}
+      </h2>
+      {lien && (
+        <Link href={lien[0]} className="text-sm text-accent-fonce">
+          {lien[1]}
+        </Link>
+      )}
+    </div>
+  );
+}
+
+function TesLieux({ carte }: { carte: Accueil['carte'] }) {
+  return (
+    <section aria-labelledby="tes-lieux" className="flex flex-col gap-3">
+      <EnTete id="tes-lieux" titre="Tes lieux" lien={['/sites', 'Tous les sites']} />
+      {carte.length > 0 ? (
+        <Carte reperes={carte} libelle="Carte de tes lieux" className="h-52 rounded-2xl" />
+      ) : (
+        <Link
+          href="/sites"
+          className="flex flex-col items-start gap-2 rounded-2xl border border-dashed border-gris-clair p-5 text-gris active:bg-releve"
+        >
+          <IconeSites className="size-6" />
+          <span>
+            Place tes sites en extérieur sur la carte pour les retrouver ici. Une salle n’en a pas
+            besoin.
+          </span>
+        </Link>
+      )}
+    </section>
+  );
+}
+
+function LieuxRecents({ lieux }: { lieux: Accueil['recents'] }) {
+  const ce = aujourdhui();
+  return (
+    <section aria-labelledby="lieux-recents" className="flex flex-col gap-3">
+      <EnTete id="lieux-recents" titre="Lieux récents" />
+      <ul className="-mx-5 flex snap-x [scrollbar-width:none] gap-3 overflow-x-auto px-5 pb-1">
+        {lieux.map((lieu) => (
+          <li key={lieu.id} className="w-40 shrink-0 snap-start">
+            <Link
+              href={`/sites/${lieu.id}`}
+              className="flex h-full flex-col gap-3 groupe p-4 active:bg-releve"
+            >
+              <span className="line-clamp-2 font-medium">{lieu.nom}</span>
+              <span className="mt-auto text-sm text-gris">
+                {libellesType[lieu.type]}, {ilYA(lieu.derniere, ce)}
+                <span className="block">
+                  {lieu.seances} {lieu.seances > 1 ? 'séances' : 'séance'}
+                </span>
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function DerniersPassages({ entrees }: { entrees: Accueil['derniers'] }) {
+  return (
+    <section aria-labelledby="derniers" className="flex flex-col gap-3">
+      <EnTete id="derniers" titre="Derniers blocs et voies" lien={['/carnet', 'Tout le carnet']} />
+      <ul className="divide-y divide-trait groupe">
+        {entrees.map((entree) => (
+          <LigneDuCarnet key={entree.id} entree={entree} />
+        ))}
+      </ul>
+    </section>
   );
 }
 
@@ -144,78 +258,6 @@ function PremiersPas({ sites, seances }: { sites: number; seances: number }) {
           </li>
         ))}
       </ol>
-    </section>
-  );
-}
-
-function Niveau({ max }: { max: Accueil['max'] }) {
-  const disciplines = (['BLOC', 'VOIE'] as Discipline[]).filter((discipline) => max[discipline]);
-  if (disciplines.length === 0) return null;
-
-  return (
-    <Link href="/progression" className="flex items-center gap-8 groupe px-5 py-4 active:bg-releve">
-      {disciplines.map((discipline) => (
-        <p key={discipline} className="text-sm text-gris">
-          <span className="block font-chiffres text-4xl leading-none font-semibold text-encre">
-            {max[discipline]}
-          </span>
-          max en {libellesDiscipline[discipline].toLowerCase()}
-        </p>
-      ))}
-      <span className="ml-auto flex items-center gap-1 text-sm text-accent-fonce">
-        Progression
-        <Chevron className="size-4 -rotate-90" />
-      </span>
-    </Link>
-  );
-}
-
-function DerniereSeance({ seance }: { seance: NonNullable<Accueil['derniereSeance']> }) {
-  const date = seance.date.toISOString().slice(0, 10);
-  const jour = jourDe(date);
-
-  return (
-    <section aria-labelledby="derniere-seance" className="flex flex-col gap-3">
-      <h2 id="derniere-seance" className="text-lg font-medium">
-        Dernière séance
-      </h2>
-      <Link
-        href={`/seance?id=${seance.id}`}
-        className="flex items-center gap-4 groupe p-3 active:bg-releve"
-      >
-        <span className="flex size-12 shrink-0 flex-col items-center justify-center rounded-xl bg-accent-pale text-accent-fonce">
-          <span className="font-chiffres text-2xl leading-none font-semibold">{jour.numero}</span>
-          <span className="text-[11px] leading-tight">{jour.mois}</span>
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="block truncate">{seance.site}</span>
-          <span className="block text-sm text-gris first-letter:uppercase">
-            {dateLongue(date)}, {seance.lignes} {seance.lignes > 1 ? 'lignes' : 'ligne'},{' '}
-            {seance.croix} croix
-          </span>
-        </span>
-        <Chevron className="size-5 shrink-0 -rotate-90 text-gris" />
-      </Link>
-    </section>
-  );
-}
-
-function CroixRecentes({ croix }: { croix: Accueil['croixRecentes'] }) {
-  return (
-    <section aria-labelledby="croix-recentes" className="flex flex-col gap-3">
-      <div className="flex items-baseline justify-between">
-        <h2 id="croix-recentes" className="text-lg font-medium">
-          Croix récentes
-        </h2>
-        <Link href="/carnet" className="text-sm text-accent-fonce">
-          Tout le carnet
-        </Link>
-      </div>
-      <ul className="divide-y divide-trait groupe">
-        {croix.map((entree) => (
-          <LigneDuCarnet key={entree.id} entree={entree} />
-        ))}
-      </ul>
     </section>
   );
 }

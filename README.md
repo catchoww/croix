@@ -41,7 +41,7 @@ Lieux : un site (falaise, site de bloc ou salle) contient des secteurs, qui cont
 
 **Compte démo** : en lecture seule, avec des données réalistes, pour voir le carnet et la progression sans créer de compte.
 
-**Accueil** : le mois en cours dessiné en croix, une par ligne enchaînée avec sa cotation, le niveau max en bloc et en voie, la dernière séance et les croix récentes. Un compte vide affiche à la place les trois premiers pas : ajouter un site, commencer une séance, noter ses essais.
+**Profil** : l’accueil présente le grimpeur, son prénom et depuis quand il grimpe, puis ses croix et son niveau max en bloc et en voie, la carte de ses sites en extérieur (une salle n’en a pas besoin), ses lieux récents et ses derniers blocs et voies. Un compte vide affiche à la place les trois premiers pas : ajouter un site, commencer une séance, noter ses essais. Les réglages (prénom, thème, carnet en CSV, compte) ont leur propre page.
 
 **Sites, secteurs, lignes** : création rapide depuis le terrain. Type de site, adresse et position facultatives. En V1, un site et tout ce qu’il contient restent privés à celui qui l’a créé.
 
@@ -57,11 +57,11 @@ Lieux : un site (falaise, site de bloc ou salle) contient des secteurs, qui cont
 
 **Carnet** : toutes mes croix et répétitions, filtrables par discipline, site, plage de cotations, style et période.
 
-**Carnet en CSV** : depuis les réglages de l’accueil, tout le carnet s’exporte en un fichier, une ligne par passage (date, site, secteur, ligne, cotation, longueurs d’une grande voie, essais, style…), séparé par des points-virgules pour s’ouvrir tel quel dans un tableur réglé en français. Le même format s’importe : sites, secteurs, lignes et séances manquants sont créés, un passage déjà noté n’est pas ajouté deux fois, et chaque ligne fautive est signalée avec son numéro sans bloquer les autres. L’import passe par les opérations de la synchro, donc par les mêmes règles : un flash sur une ligne déjà essayée redevient après travail.
+**Carnet en CSV** : depuis les réglages, tout le carnet s’exporte en un fichier, une ligne par passage (date, site, secteur, ligne, cotation, longueurs d’une grande voie, essais, style…), séparé par des points-virgules pour s’ouvrir tel quel dans un tableur réglé en français. Le même format s’importe : sites, secteurs, lignes et séances manquants sont créés, un passage déjà noté n’est pas ajouté deux fois, et chaque ligne fautive est signalée avec son numéro sans bloquer les autres. L’import passe par les opérations de la synchro, donc par les mêmes règles : un flash sur une ligne déjà essayée redevient après travail.
 
 **Partage d’une séance** : depuis une séance, un lien public en lecture seule, à envoyer à ceux qui grimpaient avec soi. Il montre le site, la date, les lignes, les essais, les croix et les répétitions, mais ni les notes, ni l’adresse du site, ni le compte. Le lien ne s’ouvre que si on le connaît, n’est pas indexé, et cesse de marcher dès qu’on arrête le partage ; repartager en crée un nouveau.
 
-**Progression**, une vue par discipline :
+**Progression** : en tête, le mois en cours dessiné en croix, une par ligne enchaînée avec sa cotation, toutes disciplines confondues. Puis une vue par discipline :
 
 - pyramide des croix par cotation (flash et à vue d’une couleur, après travail d’une autre), où chaque ligne compte une fois ;
 - cotation max par mois ;
@@ -234,19 +234,20 @@ L’API Background Sync n’existe pas sur Safari, d’où la synchro déclench�
 
 ## Écrans et routes
 
-| Route                                   | Contenu                                                                                                                                           |
-| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/`                                     | le mois en croix, niveau max, dernière séance, croix récentes, état de la synchro ; les premiers pas pour un compte vide                          |
-| `/connexion`                            | code par e-mail, GitHub, compte démo                                                                                                              |
-| `/seance`                               | nouvelle séance : choix du site, lu dans IndexedDB pour marcher hors ligne                                                                        |
-| `/seance?id=<uuid>`                     | saisie d’une séance : grosses cibles (+1 essai, enchaînée, style), utilisables d’une main, mains pleines de magnésie, et lisibles en plein soleil |
-| `/carnet`                               | toutes les croix et répétitions, filtres dans l’URL pour pouvoir partager une vue                                                                 |
-| `/progression`                          | onglets bloc et voie : pyramide, cotation max, volume                                                                                             |
-| `/sites`, `/sites/[id]`, `/lignes/[id]` | carte des sites, adresse et secteurs d’un site, photos, tracé et historique d’une ligne                                                           |
-| `/api/sync`                             | point d’entrée de la synchronisation                                                                                                              |
-| `/api/photos/[id]`                      | une photo, ou sa miniature avec `?miniature`, servie seulement à son propriétaire                                                                 |
-| `/api/carnet`                           | le carnet en CSV, en téléchargement                                                                                                               |
-| `/s/[jeton]`                            | une séance partagée, lisible sans compte                                                                                                          |
+| Route                                   | Contenu                                                                                                                                            |
+| --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/`                                     | profil : prénom, croix et niveau max, carte des sites, lieux récents, derniers passages, état de la synchro ; les premiers pas pour un compte vide |
+| `/reglages`                             | prénom, thème, export et import du carnet, compte                                                                                                  |
+| `/connexion`                            | code par e-mail, GitHub, compte démo                                                                                                               |
+| `/seance`                               | nouvelle séance : choix du site, lu dans IndexedDB pour marcher hors ligne                                                                         |
+| `/seance?id=<uuid>`                     | saisie d’une séance : grosses cibles (+1 essai, enchaînée, style), utilisables d’une main, mains pleines de magnésie, et lisibles en plein soleil  |
+| `/carnet`                               | toutes les croix et répétitions, filtres dans l’URL pour pouvoir partager une vue                                                                  |
+| `/progression`                          | le mois en croix, puis onglets bloc et voie : pyramide, cotation max, volume                                                                       |
+| `/sites`, `/sites/[id]`, `/lignes/[id]` | carte des sites, adresse et secteurs d’un site, photos, tracé et historique d’une ligne                                                            |
+| `/api/sync`                             | point d’entrée de la synchronisation                                                                                                               |
+| `/api/photos/[id]`                      | une photo, ou sa miniature avec `?miniature`, servie seulement à son propriétaire                                                                  |
+| `/api/carnet`                           | le carnet en CSV, en téléchargement                                                                                                                |
+| `/s/[jeton]`                            | une séance partagée, lisible sans compte                                                                                                           |
 
 Lecture en Server Components, écriture en Server Actions validées par Zod. `/seance` fait exception : c’est une page statique en cache, rendue côté client depuis IndexedDB, qui écrit dans la file et passe par `/api/sync`, avec ou sans réseau. Hors ligne, les autres pages affichent leur dernière version en cache, si elles ont déjà été consultées.
 
@@ -254,14 +255,14 @@ Lecture en Server Components, écriture en Server Actions validées par Zod. `/s
 
 Pensée pour être lue dehors et utilisée d’une main, en thème clair comme en sombre :
 
-- deux thèmes, « magnésie » le jour (blocs blancs sur un gris froid `#f2f3f6`, texte `#14171d`) et graphite bleuté la nuit (`#0e1117`, des surfaces plus claires à la place des ombres) ; par défaut l’app suit le réglage du téléphone, et l’accueil permet de forcer l’un ou l’autre ;
+- deux thèmes, « magnésie » le jour (blocs blancs sur un gris froid `#f2f3f6`, texte `#14171d`) et graphite bleuté la nuit (`#0e1117`, des surfaces plus claires à la place des ombres) ; par défaut l’app suit le réglage du téléphone, et les réglages permettent de forcer l’un ou l’autre ;
 - une seule couleur d’action, le violet des dégaines (`#5b4bdb`, éclairci en `#6c5ef0` la nuit), réservée aux boutons principaux et aux éléments actifs ;
 - Instrument Sans pour le texte, Barlow Condensed pour les titres et tous les chiffres (cotations, dates, compteurs), qui restent lisibles en grand sans prendre de place ;
 - les listes sont rangées dans des blocs arrondis séparés par des filets, comme les réglages d’un téléphone, et les boutons secondaires sont des surfaces pleines plutôt que des contours ;
 - les chiffres passent en premier : la cotation max et la pyramide sont mises en avant dès qu’il y a des croix ;
 - cibles d’au moins 44 px, les actions principales en bas de l’écran, sous le pouce ;
 - une barre de navigation qui flotte en bas : Accueil, Carnet, Progression, Sites, et au centre le bouton Séance, carré violet à la croix de la marque ;
-- à l’accueil, les croix du mois sont dessinées comme au stylo sur un panneau violet, chacune un peu penchée : c’est le carnet qu’on remplit ;
+- en tête de la progression, les croix du mois sont dessinées comme au stylo sur un panneau violet, chacune un peu penchée : c’est le carnet qu’on remplit ;
 - les cartes gardent les tuiles d’OpenStreetMap, adoucies le jour et inversées par un filtre CSS la nuit.
 
 Les couleurs et les polices sont déclarées dans `src/app/globals.css`. Le thème sombre redéfinit les mêmes variables sous `[data-theme='sombre']`, posé avant l’affichage par un petit script dans `<head>` (`src/app/theme.ts`) pour éviter un flash blanc. Classes partagées : `champ` pour les saisies, `bouton` pour les boutons, `groupe` pour les blocs de liste, `titre-page` pour les grands titres.
@@ -319,7 +320,7 @@ npm start
 
 ## Tests et CI
 
-- **Vitest** : échelles de cotation (ordre, rang, validation), règles de style, règle d’historique (y compris une séance saisie après coup), calcul de la pyramide (répétitions exclues), traitement d’un lot de synchro (doublon, ordre, refus, requalification, propriétaire), cotation d’une grande voie, position d’une ligne (complète ou absente), lecture et écriture du CSV (guillemets, séparateurs, formules désamorcées, longueurs, aller-retour).
+- **Vitest** : échelles de cotation (ordre, rang, validation), règles de style, règle d’historique (y compris une séance saisie après coup), calcul de la pyramide (répétitions exclues), traitement d’un lot de synchro (doublon, ordre, refus, requalification, propriétaire), cotation d’une grande voie, position d’une ligne (complète ou absente), dates relatives (« hier », « il y a 3 jours »), lecture et écriture du CSV (guillemets, séparateurs, formules désamorcées, longueurs, aller-retour).
 - **Playwright**, contre un build de production, car le service worker ne tourne pas en dev :
   - passer hors ligne, créer une séance avec deux tentatives, revenir en ligne, vérifier que le carnet contient les deux croix et aucune en double ;
   - laisser un envoi à `/api/sync` arriver au serveur mais couper sa réponse, laisser l’app renvoyer le lot, vérifier qu’il n’y a toujours aucun doublon ;
@@ -327,6 +328,7 @@ npm start
   - importer un fichier avec des fautes et vérifier que seules les lignes valides entrent ;
   - noter une grande voie en trois longueurs, vérifier qu’elle prend la cotation de la plus dure et que le formulaire repart à vide ;
   - placer un bloc sur la carte du site d’un toucher, vérifier l’itinéraire, puis le retirer de la carte ;
+  - choisir un prénom dans les réglages, le retrouver en titre du profil, puis l’effacer ;
   - partager une séance, l’ouvrir sans compte sans y trouver ses notes, arrêter le partage et vérifier que le lien ne mène plus nulle part.
 - **Connexion dans les tests** : une session créée directement en base, son cookie posé par Playwright. Aucun mode de connexion de test n’existe en production.
 - **GitHub Actions** sur chaque push : lint, formatage, `tsc --noEmit`, Vitest, build, puis Playwright contre ce build avec un PostgreSQL en service.
@@ -370,7 +372,7 @@ docker compose -f compose.prod.yaml run --rm migration npm run db:demo   # compt
 - **Semaine 3** : saisie de séance directement en local-first, et carnet.
 - **Semaine 4** : progression (pyramide, cotation max, volume).
 - **Semaines 5 et 6** : synchro complète (modifications, suppressions, refus, requalification), tests de bout en bout, compte démo.
-- **Semaine 7** : nouvelle interface (barre de navigation, accueil en tableau de bord), adresse et carte des sites, photos des lignes avec leur tracé, puis un thème sombre et une interface plus moderne, la pluie des dernières 48 heures sur les sites, l’export et l’import du carnet en CSV, le partage d’une séance par lien et les grandes voies.
+- **Semaine 7** : nouvelle interface (barre de navigation, accueil en tableau de bord), adresse et carte des sites, photos des lignes avec leur tracé, puis un thème sombre et une interface plus moderne, la pluie des dernières 48 heures sur les sites, l’export et l’import du carnet en CSV, le partage d’une séance par lien et les grandes voies, puis les blocs et les voies placés sur la carte du site et un accueil en profil.
 - **Ensuite** : captures, vidéo du parcours hors ligne (mode avion, séance, retour du réseau) et fiche sur le portfolio.
 
 Si le temps manque, on coupe dans cet ordre : la connexion GitHub, le filtre par période, le graphique de volume.
