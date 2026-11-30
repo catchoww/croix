@@ -57,15 +57,15 @@ type Ligne = {
 };
 
 type Lieu = { adresse: string; lat: number; lng: number };
-type Site = Lieu & { id: string; nom: string; type: 'SALLE' | 'BLOC' | 'FALAISE' };
+type Site = Lieu & { id: string; nom: string; type: 'SALLE' | 'BLOC' | 'FALAISE'; favori: boolean };
 type Secteur = { id: string; siteId: string; nom: string };
 
 const sites: Site[] = [];
 const secteurs: Secteur[] = [];
 const lignes: Ligne[] = [];
 
-function site(nom: string, type: Site['type'], lieu: Lieu) {
-  const nouveau = { id: crypto.randomUUID(), nom, type, ...lieu };
+function site(nom: string, type: Site['type'], lieu: Lieu, favori = false) {
+  const nouveau = { id: crypto.randomUUID(), nom, type, favori, ...lieu };
   sites.push(nouveau);
   return nouveau;
 }
@@ -152,11 +152,12 @@ for (const ouverture of ouvertures) {
 }
 
 // Le bloc dehors
-const granges = site('Rochers des Granges', 'BLOC', {
-  adresse: 'Forêt de Fontainebleau, Larchant',
-  lat: 48.2861,
-  lng: 2.5927,
-});
+const granges = site(
+  'Rochers des Granges',
+  'BLOC',
+  { adresse: 'Forêt de Fontainebleau, Larchant', lat: 48.2861, lng: 2.5927 },
+  true,
+);
 const blocs: [Secteur, [string, string, Partial<Ligne>?][]][] = [
   [
     secteur(granges, nomSecteurGeneral),
