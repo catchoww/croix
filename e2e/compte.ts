@@ -5,6 +5,7 @@ import { prisma } from '@/lib/prisma';
 
 // Un compte réservé aux tests de bout en bout, recréé à chaque lancement
 export const emailE2e = 'e2e@croix.test';
+export const prenomE2e = 'Grimpeur e2e';
 export const nomSiteE2e = 'Rocher d’essai';
 export const lignesE2e = [
   { nom: 'La Fissure', cotation: '6A' },
@@ -18,8 +19,9 @@ async function utilisateurE2e() {
 export async function preparerCompte() {
   const utilisateur = await prisma.utilisateur.upsert({
     where: { email: emailE2e },
-    create: { id: randomUUID(), name: 'Grimpeur e2e', email: emailE2e, emailVerified: true },
-    update: {},
+    create: { id: randomUUID(), name: prenomE2e, email: emailE2e, emailVerified: true },
+    // un test peut changer le prénom : il revient à chaque lancement
+    update: { name: prenomE2e },
   });
 
   await prisma.$transaction([
