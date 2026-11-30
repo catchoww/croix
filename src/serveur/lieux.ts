@@ -59,6 +59,8 @@ export function siteDe(utilisateurId: string, id: string) {
               circuitNumero: true,
               degaines: true,
               longueurs: true,
+              lat: true,
+              lng: true,
             },
           },
         },
@@ -86,6 +88,8 @@ export function ligneDe(utilisateurId: string, id: string) {
       circuitNumero: true,
       degaines: true,
       longueurs: true,
+      lat: true,
+      lng: true,
       retireeLe: true,
       secteur: {
         select: {
@@ -95,10 +99,20 @@ export function ligneDe(utilisateurId: string, id: string) {
               id: true,
               nom: true,
               type: true,
+              lat: true,
+              lng: true,
               secteurs: {
                 where: { supprimeLe: null },
                 orderBy: { creeLe: 'asc' },
-                select: { id: true, nom: true },
+                select: {
+                  id: true,
+                  nom: true,
+                  // les voisines déjà placées, pour se repérer en plaçant celle-ci
+                  lignes: {
+                    where: { supprimeLe: null, lat: { not: null }, lng: { not: null } },
+                    select: { id: true, nom: true, cotation: true, lat: true, lng: true },
+                  },
+                },
               },
             },
           },

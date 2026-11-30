@@ -18,6 +18,7 @@ import { basculerRetrait, supprimerLigne } from '../../sites/actions';
 import { TuileCotation } from '../../tuile-cotation';
 import { ModifierLigne } from './modifier-ligne';
 import { PhotosLigne } from './photos-ligne';
+import { PlaceLigne } from './place-ligne';
 
 export const metadata: Metadata = { title: 'Ligne · Croix' };
 
@@ -111,6 +112,32 @@ async function ContenuLigne({ params }: { params: Promise<{ id: string }> }) {
         lectureSeule={utilisateur.lectureSeule}
       />
 
+      {secteur.site.type !== 'SALLE' && (
+        <PlaceLigne
+          ligne={{
+            id: ligne.id,
+            nom: ligne.nom,
+            cotation: ligne.cotation,
+            point:
+              ligne.lat !== null && ligne.lng !== null ? { lat: ligne.lat, lng: ligne.lng } : null,
+          }}
+          bloc={ligne.discipline === 'BLOC'}
+          site={
+            secteur.site.lat !== null && secteur.site.lng !== null
+              ? { lat: secteur.site.lat, lng: secteur.site.lng }
+              : null
+          }
+          voisines={secteur.site.secteurs.flatMap((voisin) =>
+            voisin.lignes.flatMap(({ id, nom, cotation, lat, lng }) =>
+              id !== ligne.id && lat !== null && lng !== null
+                ? [{ id, nom, cotation, lat, lng, voisine: true, href: `/lignes/${id}` }]
+                : [],
+            ),
+          )}
+          lectureSeule={utilisateur.lectureSeule}
+        />
+      )}
+
       <div className="flex gap-8">
         <Chiffre
           valeur={tentatives.length}
@@ -162,7 +189,7 @@ async function ContenuLigne({ params }: { params: Promise<{ id: string }> }) {
               degaines: ligne.degaines,
               longueurs: ligne.longueurs,
             }}
-            secteurs={secteur.site.secteurs}
+            secteurs={secteur.site.secteurs.map(({ id, nom }) => ({ id, nom }))}
             cotationRequise={secteur.site.type !== 'SALLE'}
           />
           <form action={basculerRetrait} className="flex flex-col gap-2">

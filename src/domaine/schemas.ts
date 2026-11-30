@@ -36,7 +36,13 @@ const champsLigne = {
   secteurId: z.uuid(),
   nom: z.string().trim().min(1, 'Donne un nom à la ligne').max(100),
   hauteur: z.int().positive().max(1000).nullish(),
+  // absente : la ligne garde sa place sur la carte, que la saisie de séance ignore
+  lat: z.number().min(-90).max(90).nullish(),
+  lng: z.number().min(-180).max(180).nullish(),
 };
+
+const positionComplete = (ligne: { lat?: number | null; lng?: number | null }) =>
+  (ligne.lat == null) === (ligne.lng == null);
 
 // En salle, certaines lignes ne sont cotées que par une couleur
 export function ligneSchema(typeSite: TypeSite) {
@@ -46,14 +52,16 @@ export function ligneSchema(typeSite: TypeSite) {
       : z.enum(valeurs, 'Choisis une cotation');
 
   return z.discriminatedUnion('discipline', [
-    z.object({
-      ...champsLigne,
-      discipline: z.literal('BLOC'),
-      cotation: cotation(cotationsBloc),
-      departAssis: z.boolean().default(false),
-      circuitCouleur: z.string().trim().max(30).nullish(),
-      circuitNumero: z.string().trim().max(10).nullish(),
-    }),
+    z
+      .object({
+        ...champsLigne,
+        discipline: z.literal('BLOC'),
+        cotation: cotation(cotationsBloc),
+        departAssis: z.boolean().default(false),
+        circuitCouleur: z.string().trim().max(30).nullish(),
+        circuitNumero: z.string().trim().max(10).nullish(),
+      })
+      .refine(positionComplete, { path: ['lat'], message: 'Position incomplète' }),
     z
       .object({
         ...champsLigne,
@@ -66,6 +74,7 @@ export function ligneSchema(typeSite: TypeSite) {
           .max(30, 'Trente longueurs au plus')
           .optional(),
       })
+      .refine(positionComplete, { path: ['lat'], message: 'Position incomplète' })
       .refine((voie) => voie.longueurs?.length !== 1, {
         path: ['longueurs'],
         message: 'Une grande voie a au moins deux longueurs',

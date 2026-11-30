@@ -92,6 +92,38 @@
   filter: invert(1) hue-rotate(180deg) saturate(0.5) brightness(0.85) contrast(0.9);
 }
 
+/* Une ligne sur la carte : sa cotation dans une pastille, cerclée de blanc pour se détacher
+   des tuiles. Les voisines restent en retrait. */
+.repere-ligne {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  border: 2px solid #fff;
+  border-radius: 9999px;
+  background: var(--color-accent);
+  color: #fff;
+  font-family: var(--font-chiffres);
+  font-size: 0.95rem;
+  font-weight: 600;
+  box-shadow: 0 2px 6px rgb(14 17 23 / 0.35);
+  transition: transform 150ms;
+}
+
+/* De loin, chaque ligne n'est plus qu'un point ; sa cotation revient en zoomant */
+[data-loin] .repere-ligne {
+  font-size: 0;
+  transform: scale(0.4);
+}
+
+.repere-ligne[data-voisine] {
+  border-color: var(--color-trait);
+  background: var(--color-surface);
+  color: var(--color-gris);
+  box-shadow: none;
+}
+
 .leaflet-container .leaflet-control-attribution {
   background: color-mix(in srgb, var(--color-surface) 80%, transparent);
   color: var(--color-gris);

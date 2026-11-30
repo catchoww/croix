@@ -50,6 +50,8 @@ type Ligne = {
   circuitNumero: string | null;
   degaines: number | null;
   longueurs: string[];
+  lat: number | null;
+  lng: number | null;
   creeLe: Date;
   retireeLe: Date | null;
 };
@@ -94,6 +96,8 @@ function ligne(
     circuitNumero: null,
     degaines: null,
     longueurs: [],
+    lat: null,
+    lng: null,
     creeLe: ilYA(JOURS + 1),
     retireeLe: null,
     ...details,
@@ -258,6 +262,37 @@ for (const [nom, longueurs, hauteur] of grandesVoies) {
     longueurs,
     hauteur,
     degaines: 12,
+  });
+}
+
+// Le pied de chaque bloc et de chaque voie dehors : chaque secteur dans son coin autour du point
+// du site, les blocs par rochers de trois, les voies alignées le long de la falaise. Des tirages
+// à part, pour ne pas changer les séances.
+const auPied = generateur(48);
+for (const lieu of sites.filter((dehors) => dehors.type !== 'SALLE')) {
+  const metre = { lat: 1 / 111_320, lng: 1 / (111_320 * Math.cos((lieu.lat * Math.PI) / 180)) };
+  const decaler = (point: { lat: number; lng: number }, metres: number, angle: number) => ({
+    lat: point.lat + Math.sin(angle) * metres * metre.lat,
+    lng: point.lng + Math.cos(angle) * metres * metre.lng,
+  });
+  const leurs = secteurs.filter((dans) => dans.siteId === lieu.id);
+  leurs.forEach((dans, numero) => {
+    const coin = decaler(lieu, 60 + auPied() * 40, (numero / leurs.length) * 2 * Math.PI);
+    const cap = auPied() * Math.PI;
+    lignes
+      .filter((placee) => placee.secteurId === dans.id)
+      .forEach((placee, index) => {
+        const point =
+          lieu.type === 'BLOC'
+            ? decaler(
+                decaler(coin, 30 * Math.floor(index / 3), cap + auPied() - 0.5),
+                7,
+                (index % 3) * ((2 * Math.PI) / 3),
+              )
+            : decaler(coin, 9 * index, cap);
+        placee.lat = Number(point.lat.toFixed(6));
+        placee.lng = Number(point.lng.toFixed(6));
+      });
   });
 }
 

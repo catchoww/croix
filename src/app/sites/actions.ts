@@ -175,6 +175,8 @@ function ligneEnregistree(utilisateurId: string, id: string) {
       circuitNumero: true,
       degaines: true,
       longueurs: true,
+      lat: true,
+      lng: true,
       retireeLe: true,
       secteur: { select: { siteId: true } },
     },
@@ -249,6 +251,37 @@ export async function basculerRetrait(formData: FormData) {
     modifieLe: maintenant(),
   });
   refresh();
+}
+
+// Le pied du bloc ou de la voie sur la carte du site. Sans position, la ligne quitte la carte.
+export async function placerLigne(
+  _etat: EtatFormulaire,
+  formData: FormData,
+): Promise<EtatFormulaire> {
+  const utilisateur = await utilisateurQuiEcrit();
+  if (!utilisateur) return { erreur: refusLectureSeule };
+  const id = idDe(formData);
+  const existante = id && (await ligneEnregistree(utilisateur.id, id));
+  if (!existante) return { erreur: 'Ligne introuvable' };
+  const ligne = ligneSchema('SALLE').safeParse({
+    ...existante,
+    lat: nombre(formData.get('lat')),
+    lng: nombre(formData.get('lng')),
+  });
+  if (!ligne.success) return { erreur: ligne.error.issues[0].message };
+
+  const erreur = echec(
+    await traiter(utilisateur.id, {
+      type: 'ligne',
+      action: 'modifier',
+      id: existante.id,
+      donnees: { ...ligne.data, retireeLe: existante.retireeLe?.toISOString() ?? null },
+      modifieLe: maintenant(),
+    }),
+  );
+  if (erreur) return { erreur };
+  refresh();
+  return { enregistre: true };
 }
 
 export async function supprimerLigne(formData: FormData) {

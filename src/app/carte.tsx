@@ -5,12 +5,24 @@ import type { LatLngTuple, LayerGroup, Map as CarteLeaflet } from 'leaflet';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 
-export type Repere = { id: string; nom: string; lat: number; lng: number; href?: string };
+// Un site est une épingle ; une ligne, une pastille à sa cotation. Les voisines se montrent
+// en retrait, pour se repérer, et ne se déplacent pas.
+export type Repere = {
+  id: string;
+  nom: string;
+  lat: number;
+  lng: number;
+  href?: string;
+  cotation?: string | null;
+  voisine?: boolean;
+};
 
 type Leaflet = typeof import('leaflet');
 
 const FRANCE: LatLngTuple = [46.6, 2.4];
 const ZOOM_SITE = 15;
+// en deçà, les pastilles des lignes se chevauchent : elles deviennent des points
+const ZOOM_COTATIONS = 18;
 
 // La marque dans une épingle, aux couleurs de l'app
 const epingle = `<svg viewBox="0 0 32 40" width="32" height="40" aria-hidden="true">
@@ -23,11 +35,24 @@ type Proprietes = {
   libelle: string;
   // sans placer, la carte se regarde ; avec, un toucher ou un glisser déplace le repère
   placer?: (lat: number, lng: number) => void;
+  // là où regarder tant qu'il n'y a aucun repère, le site pour placer sa première ligne
+  centre?: { lat: number; lng: number } | null;
+  // 15 pour voir un site dans son coin, 18 pour distinguer deux blocs
+  zoom?: number;
   className?: string;
 };
 
+const echapper = (texte: string) => texte.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+
 // Leaflet touche à window dès son import : il ne se charge qu'une fois la page affichée
-export function Carte({ reperes, libelle, placer, className = '' }: Proprietes) {
+export function Carte({
+  reperes,
+  libelle,
+  placer,
+  centre = null,
+  zoom = ZOOM_SITE,
+  className = '',
+}: Proprietes) {
   const conteneur = useRef<HTMLDivElement>(null);
   const leaflet = useRef<{ L: Leaflet; carte: CarteLeaflet; calque: LayerGroup } | null>(null);
   const cadree = useRef(false);
@@ -44,14 +69,19 @@ export function Carte({ reperes, libelle, placer, className = '' }: Proprietes) 
     let carte: CarteLeaflet | undefined;
     import('leaflet').then((L) => {
       if (annulee || !conteneur.current) return;
-      carte = L.map(conteneur.current, { zoomControl: false, scrollWheelZoom: false });
-      carte.attributionControl.setPrefix(false);
+      const nouvelle = L.map(conteneur.current, { zoomControl: false, scrollWheelZoom: false });
+      nouvelle.attributionControl.setPrefix(false);
       L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
         maxZoom: 19,
         attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-      }).addTo(carte);
-      carte.on('click', ({ latlng }) => placerActuel.current?.(latlng.lat, latlng.lng));
-      leaflet.current = { L, carte, calque: L.layerGroup().addTo(carte) };
+      }).addTo(nouvelle);
+      nouvelle.on('click', ({ latlng }) => placerActuel.current?.(latlng.lat, latlng.lng));
+      const element = conteneur.current;
+      nouvelle.on('zoomend', () =>
+        element.toggleAttribute('data-loin', nouvelle.getZoom() < ZOOM_COTATIONS),
+      );
+      carte = nouvelle;
+      leaflet.current = { L, carte: nouvelle, calque: L.layerGroup().addTo(nouvelle) };
       setPrete(true);
     });
     return () => {
@@ -63,27 +93,38 @@ export function Carte({ reperes, libelle, placer, className = '' }: Proprietes) 
   }, []);
 
   // La carte ne se recadre que si les repères changent vraiment, pas à chaque rendu du parent
-  const cle = JSON.stringify(reperes);
+  const cle = JSON.stringify({ reperes, centre });
   const deplacable = Boolean(placer);
 
   useEffect(() => {
     if (!prete || !leaflet.current) return;
     const { L, carte, calque } = leaflet.current;
-    const liste: Repere[] = JSON.parse(cle);
-    const icon = L.divIcon({
+    const { reperes: liste, centre: vers } = JSON.parse(cle) as {
+      reperes: Repere[];
+      centre: Proprietes['centre'];
+    };
+    const iconeSite = L.divIcon({
       className: '',
       html: epingle,
       iconSize: [32, 40],
       iconAnchor: [16, 39],
     });
+    const iconeLigne = (repere: Repere) =>
+      L.divIcon({
+        className: '',
+        html: `<span class="repere-ligne"${repere.voisine ? ' data-voisine' : ''}>${echapper(repere.cotation ?? '?')}</span>`,
+        iconSize: [36, 36],
+        iconAnchor: [18, 18],
+      });
 
     calque.clearLayers();
     for (const repere of liste) {
       const marqueur = L.marker([repere.lat, repere.lng], {
-        icon,
+        icon: repere.cotation === undefined ? iconeSite : iconeLigne(repere),
         title: repere.nom,
         alt: repere.nom,
-        draggable: deplacable,
+        draggable: deplacable && !repere.voisine,
+        zIndexOffset: repere.voisine ? 0 : 1000,
       }).addTo(calque);
       const { href } = repere;
       if (href) marqueur.on('click', () => router.push(href));
@@ -93,20 +134,29 @@ export function Carte({ reperes, libelle, placer, className = '' }: Proprietes) 
       });
     }
 
-    if (liste.length === 0) {
-      carte.setView(FRANCE, 5);
+    const place = liste.find((repere) => !repere.voisine);
+    if (deplacable && cadree.current) {
+      // en plaçant, la vue reste où le doigt l'a mise : elle ne suit le repère que s'il en sort,
+      // quand la position du téléphone l'envoie plus loin par exemple
+      if (place && !carte.getBounds().contains([place.lat, place.lng])) {
+        carte.panTo([place.lat, place.lng]);
+      }
+    } else if (liste.length === 0) {
+      if (vers) carte.setView([vers.lat, vers.lng], zoom);
+      else carte.setView(FRANCE, 5);
+    } else if (place && liste.filter((repere) => !repere.voisine).length === 1) {
+      // une ligne parmi ses voisines : la vue se centre sur elle, les autres l'entourent
+      carte.setView([place.lat, place.lng], zoom);
     } else if (liste.length === 1) {
-      // un repère qu'on vient d'ajuster ne doit pas faire perdre le zoom choisi pour le placer
-      const zoom = cadree.current ? Math.max(carte.getZoom(), ZOOM_SITE) : ZOOM_SITE;
       carte.setView([liste[0].lat, liste[0].lng], zoom);
     } else {
       carte.fitBounds(
         liste.map((repere): LatLngTuple => [repere.lat, repere.lng]),
-        { padding: [40, 40], maxZoom: ZOOM_SITE },
+        { padding: [40, 40], maxZoom: zoom },
       );
     }
     cadree.current = true;
-  }, [prete, cle, deplacable, router]);
+  }, [prete, cle, deplacable, zoom, router]);
 
   // isolate : sans lui, les calques de Leaflet passeraient devant la barre de navigation
   return (
