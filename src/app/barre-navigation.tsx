@@ -1,11 +1,11 @@
 import Link from 'next/link';
 import type { ComponentType } from 'react';
-import { IconeAccueil, IconeCarnet, IconeProgression, IconeSites } from './icones';
+import { IconeCarnet, IconeProfil, IconeProgression, IconeSites } from './icones';
 
-type Ecran = 'accueil' | 'carnet' | 'seance' | 'progression' | 'sites';
+type Ecran = 'profil' | 'carnet' | 'seance' | 'lieux' | 'progres';
 
 // Sous le pouce : une capsule qui flotte au-dessus du contenu, les quatre écrans et au centre
-// la marque, qui ouvre une séance. Chaque page dit où elle se trouve : lire l'adresse côté
+// la marque, qui ouvre une séance. Les lieux viennent avant le progrès : on y va en grimpant. Chaque page dit où elle se trouve : lire l'adresse côté
 // client empêcherait le rendu statique des pages.
 export function BarreNavigation({ ecran }: { ecran: Ecran }) {
   return (
@@ -14,7 +14,7 @@ export function BarreNavigation({ ecran }: { ecran: Ecran }) {
       className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-10 mx-auto max-w-md"
     >
       <ul className="grid grid-cols-5 items-center rounded-[1.75rem] border border-trait bg-surface/85 p-1.5 shadow-[0_12px_32px_-12px_rgb(14_17_23/0.35)] backdrop-blur-xl backdrop-saturate-150">
-        <Onglet href="/" libelle="Accueil" Icone={IconeAccueil} actif={ecran === 'accueil'} />
+        <Onglet href="/" libelle="Profil" Icone={IconeProfil} actif={ecran === 'profil'} />
         <Onglet href="/carnet" libelle="Carnet" Icone={IconeCarnet} actif={ecran === 'carnet'} />
         <li className="flex justify-center">
           <Link
@@ -33,13 +33,13 @@ export function BarreNavigation({ ecran }: { ecran: Ecran }) {
             </svg>
           </Link>
         </li>
+        <Onglet href="/sites" libelle="Lieux" Icone={IconeSites} actif={ecran === 'lieux'} />
         <Onglet
           href="/progression"
-          libelle="Progression"
+          libelle="Progrès"
           Icone={IconeProgression}
-          actif={ecran === 'progression'}
+          actif={ecran === 'progres'}
         />
-        <Onglet href="/sites" libelle="Sites" Icone={IconeSites} actif={ecran === 'sites'} />
       </ul>
     </nav>
   );

@@ -17,10 +17,11 @@ function Icone({ className, children }: { className?: string; children: ReactNod
   );
 }
 
-export function IconeAccueil({ className }: { className?: string }) {
+export function IconeProfil({ className }: { className?: string }) {
   return (
     <Icone className={className}>
-      <path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z" />
+      <circle cx="12" cy="8" r="3.8" />
+      <path d="M4.5 20c.8-3.6 3.9-6 7.5-6s6.7 2.4 7.5 6" />
     </Icone>
   );
 }

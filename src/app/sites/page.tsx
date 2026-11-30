@@ -10,18 +10,18 @@ import { IconeEtoile } from '../icones';
 import { libellesType } from '../libelles';
 import { FormulaireSite } from './formulaire-site';
 
-export const metadata: Metadata = { title: 'Sites · Croix' };
+export const metadata: Metadata = { title: 'Lieux · Croix' };
 
 export default function Sites() {
   return (
     <>
       <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-10 px-5 pt-8 pb-32">
-        <h1 className="titre-page">Sites</h1>
+        <h1 className="titre-page">Lieux</h1>
         <Suspense fallback={<p className="text-gris">Chargement des sites…</p>}>
           <ListeSites />
         </Suspense>
       </main>
-      <BarreNavigation ecran="sites" />
+      <BarreNavigation ecran="lieux" />
     </>
   );
 }

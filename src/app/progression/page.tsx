@@ -47,7 +47,7 @@ export default function Progression({ searchParams }: PageProps<'/progression'>)
           <ContenuProgression searchParams={searchParams} />
         </Suspense>
       </main>
-      <BarreNavigation ecran="progression" />
+      <BarreNavigation ecran="progres" />
     </>
   );
 }

@@ -21,7 +21,7 @@ export default function Accueil() {
           <Profil />
         </Suspense>
       </main>
-      <BarreNavigation ecran="accueil" />
+      <BarreNavigation ecran="profil" />
     </>
   );
 }
@@ -133,7 +133,7 @@ function TesLieux({ carte }: { carte: Accueil['carte'] }) {
       <EnTete
         id="tes-lieux"
         titre={carte.favoris ? 'Tes lieux favoris' : 'Tes lieux'}
-        lien={['/sites', 'Tous les sites']}
+        lien={['/sites', 'Tous les lieux']}
       />
       {carte.reperes.length > 0 ? (
         <>

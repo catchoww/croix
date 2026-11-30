@@ -31,12 +31,12 @@ export default function PageSite({ params }: PageProps<'/sites/[id]'>) {
   return (
     <>
       <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-8 px-5 pt-4 pb-32">
-        <Retour href="/sites">Sites</Retour>
+        <Retour href="/sites">Lieux</Retour>
         <Suspense fallback={<p className="text-gris">Chargement du site…</p>}>
           <ContenuSite params={params} />
         </Suspense>
       </main>
-      <BarreNavigation ecran="sites" />
+      <BarreNavigation ecran="lieux" />
     </>
   );
 }

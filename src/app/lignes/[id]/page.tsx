@@ -38,7 +38,7 @@ export default function PageLigne({ params }: PageProps<'/lignes/[id]'>) {
           <ContenuLigne params={params} />
         </Suspense>
       </main>
-      <BarreNavigation ecran="sites" />
+      <BarreNavigation ecran="lieux" />
     </>
   );
 }
