@@ -43,7 +43,7 @@ Lieux : un site (falaise, site de bloc ou salle) contient des secteurs, qui cont
 
 **Profil** : l’accueil présente le grimpeur, son prénom et depuis quand il grimpe, puis ses croix et son niveau max en bloc et en voie, la carte de ses sites en extérieur (une salle n’en a pas besoin), ses lieux récents et ses derniers blocs et voies. Un compte vide affiche à la place les trois premiers pas : ajouter un site, commencer une séance, noter ses essais. Les réglages (prénom, thème, carnet en CSV, compte) ont leur propre page.
 
-**Sites, secteurs, lignes** : création rapide depuis le terrain. Type de site, adresse et position facultatives. Une étoile met un site en favori : il passe en tête de liste, et quand plus de huit sites sont placés, la carte du profil ne garde que les favoris. En V1, un site et tout ce qu’il contient restent privés à celui qui l’a créé.
+**Sites, secteurs, lignes** : création rapide depuis le terrain. Type de site, adresse et position facultatives ; une salle n’en a pas besoin, elle reste hors des cartes et sa page n’a pas d’onglet Infos. Sans carte, c’est la photo qui retrouve une ligne de salle : sa page la demande en grand. Une étoile met un site en favori : il passe en tête de liste, et quand plus de huit sites sont placés, la carte du profil ne garde que les favoris. En V1, un site et tout ce qu’il contient restent privés à celui qui l’a créé.
 
 **Carte** : un site se place de trois façons, qui se complètent : chercher son adresse, prendre la position du téléphone une fois sur place, puis ajuster l’épingle à la main (le parking, le pied des voies). Les sites placés apparaissent sur une carte, et « Y aller » ouvre l’itinéraire dans l’application de cartes du téléphone. Dehors, chaque bloc et chaque voie se place aussi sur la carte du site, au pied : la position du téléphone une fois devant, puis la pastille à ajuster du doigt. La carte du site les montre tous ; de loin ce sont des points, en zoomant chacun affiche sa cotation. La page d’une ligne la centre parmi ses voisines, dit à quelle distance elle est du point du site, et « Y aller » y mène.
 
@@ -330,6 +330,7 @@ npm start
   - importer un fichier avec des fautes et vérifier que seules les lignes valides entrent ;
   - noter une grande voie en trois longueurs, vérifier qu’elle prend la cotation de la plus dure et que le formulaire repart à vide ;
   - placer un bloc sur la carte du site d’un toucher, vérifier l’itinéraire, puis le retirer de la carte ;
+  - créer une salle, vérifier qu’elle n’a ni carte ni onglet Infos et que sa ligne demande une photo ;
   - mettre un site en favori, le renommer sans perdre l’étoile, puis la retirer ;
   - choisir un prénom dans les réglages, le retrouver en titre du profil, puis l’effacer ;
   - partager une séance, l’ouvrir sans compte sans y trouver ses notes, arrêter le partage et vérifier que le lien ne mène plus nulle part.
