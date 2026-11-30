@@ -8,7 +8,7 @@ import { Carte } from './carte';
 import { LigneDuCarnet } from './carnet/ligne-du-carnet';
 import { aujourdhui, ilYA, moisLong } from './dates';
 import { EtatEnvoi } from './etat-envoi';
-import { IconeReglages, IconeSites } from './icones';
+import { IconeEtoile, IconeReglages, IconeSites } from './icones';
 import { libellesDiscipline, libellesType } from './libelles';
 
 type Accueil = Awaited<ReturnType<typeof accueilDe>>;
@@ -130,9 +130,25 @@ function EnTete({ id, titre, lien }: { id: string; titre: string; lien?: [string
 function TesLieux({ carte }: { carte: Accueil['carte'] }) {
   return (
     <section aria-labelledby="tes-lieux" className="flex flex-col gap-3">
-      <EnTete id="tes-lieux" titre="Tes lieux" lien={['/sites', 'Tous les sites']} />
-      {carte.length > 0 ? (
-        <Carte reperes={carte} libelle="Carte de tes lieux" className="h-52 rounded-2xl" />
+      <EnTete
+        id="tes-lieux"
+        titre={carte.favoris ? 'Tes lieux favoris' : 'Tes lieux'}
+        lien={['/sites', 'Tous les sites']}
+      />
+      {carte.reperes.length > 0 ? (
+        <>
+          <Carte
+            reperes={carte.reperes}
+            libelle={carte.favoris ? 'Carte de tes lieux favoris' : 'Carte de tes lieux'}
+            className="h-52 rounded-2xl"
+          />
+          {carte.encombree && (
+            <p className="flex items-start gap-2 text-sm text-gris">
+              <IconeEtoile className="size-5 shrink-0" />
+              Mets tes sites préférés en favori depuis leur page : la carte ne gardera qu’eux.
+            </p>
+          )}
+        </>
       ) : (
         <Link
           href="/sites"
