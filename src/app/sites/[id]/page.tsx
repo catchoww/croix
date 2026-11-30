@@ -10,10 +10,12 @@ import { BarreNavigation } from '../../barre-navigation';
 import { Chevron } from '../../chevron';
 import { Chiffre } from '../../chiffre';
 import { detailsLigne } from '../../details-ligne';
+import { IconeEtoile } from '../../icones';
 import { libellesType } from '../../libelles';
 import { Retour } from '../../retour';
 import { TuileCotation } from '../../tuile-cotation';
 import { renommerSecteur, renommerSite, supprimerSecteur, supprimerSite } from '../actions';
+import { EtoileFavori } from './etoile-favori';
 import { FormulaireLigne } from './formulaire-ligne';
 import { FormulaireSecteur } from './formulaire-secteur';
 import { LieuDuSite } from './lieu-du-site';
@@ -70,8 +72,20 @@ async function ContenuSite({ params }: { params: Promise<{ id: string }> }) {
             question={questionSite(toutes.length, seances)}
           />
         )}
-        <p className="text-gris">{libellesType[site.type]}</p>
-        <div className="mt-4 flex gap-8">
+        <div className="flex min-h-11 items-center justify-between gap-2">
+          <p className="text-gris">{libellesType[site.type]}</p>
+          {lectureSeule ? (
+            site.favori && (
+              <p className="flex items-center gap-1.5 text-sm text-gris">
+                <IconeEtoile pleine className="size-5 text-accent" />
+                Favori
+              </p>
+            )
+          ) : (
+            <EtoileFavori id={site.id} favori={site.favori} />
+          )}
+        </div>
+        <div className="mt-3 flex gap-8">
           <Chiffre valeur={lignes} libelle={lignes > 1 ? 'lignes' : 'ligne'} />
           {plusieursSecteurs && <Chiffre valeur={site.secteurs.length} libelle="secteurs" />}
         </div>
