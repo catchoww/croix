@@ -90,6 +90,9 @@ model Ligne {
   // grande voie : la cotation de chaque longueur, du bas vers le haut. Vide pour une seule
   // longueur ; sinon la cotation de la voie est celle de la plus dure.
   longueurs      String[]    @default([])
+  // le pied du bloc ou de la voie, sur la carte du site ; jamais en salle
+  lat            Float?
+  lng            Float?
   retireeLe      DateTime?
   creeLe         DateTime    @default(now())
   modifieLe      DateTime    @updatedAt
