@@ -174,7 +174,7 @@ async function ContenuSite({
           {site.secteurs.map((secteur) => {
             const proposees = secteur.lignes.filter((ligne) => !ligne.retireeLe);
             return (
-              <section key={secteur.id} className="flex flex-col gap-2">
+              <section key={secteur.id} className="flex flex-col gap-3">
                 {plusieursSecteurs &&
                   (secteur.nom === nomSecteurGeneral || lectureSeule ? (
                     <h2 className="text-lg font-medium">{secteur.nom}</h2>
