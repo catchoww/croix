@@ -85,10 +85,10 @@ test('le site prend une photo, puis la remplace sans en garder deux', async ({ p
   await page.goto('/sites');
   await page.getByRole('link', { name: new RegExp(nomSiteE2e) }).click();
   await page.getByLabel(`Ajouter une photo de ${nomSiteE2e}`).setInputFiles(await paroi('#7a6a58'));
-  const vignette = page.getByRole('img', { name: `Photo de ${nomSiteE2e}` });
+  const image = page.getByRole('img', { name: `Photo de ${nomSiteE2e}` });
   // l'image arrive vraiment, pas seulement sa balise
   await expect
-    .poll(() => vignette.evaluate((image: HTMLImageElement) => image.naturalWidth))
+    .poll(() => image.evaluate((element: HTMLImageElement) => element.naturalWidth))
     .toBeGreaterThan(0);
   const [premiere] = await photos();
 

@@ -11,7 +11,7 @@ type Proprietes = {
   // le site quand il n'a qu'un secteur, le secteur sinon
   nom: string;
   quoi: 'site' | 'secteur';
-  photo: { id: string } | null;
+  photo: { id: string; largeur: number; hauteur: number } | null;
   lectureSeule: boolean;
 };
 
@@ -51,23 +51,28 @@ export function PhotoSecteur({ secteurId, nom, quoi, photo, lectureSeule }: Prop
   return (
     <div className="flex flex-col gap-2">
       {photo ? (
-        <div className="flex items-center gap-3">
+        // en entier, sans recadrage : les lignes s'y placeront en proportion de l'image.
+        // Une photo en hauteur se rétrécit pour tenir dans l'écran.
+        <figure
+          style={{ maxWidth: `calc(70dvh * ${photo.largeur / photo.hauteur})` }}
+          className="relative mx-auto w-full overflow-hidden rounded-2xl bg-trait"
+        >
           <Image
-            src={`/api/photos/${photo.id}?miniature`}
-            width={400}
-            height={400}
+            src={`/api/photos/${photo.id}`}
+            width={photo.largeur}
+            height={photo.hauteur}
             unoptimized
             alt={`Photo de ${nom}`}
-            className="size-12 shrink-0 rounded-xl bg-trait object-cover"
+            className="h-auto w-full"
           />
-          <p className="min-w-0 flex-1 text-sm text-gris">Photo du {quoi}</p>
           {!lectureSeule && (
-            <label className="-mr-3 bouton h-11 shrink-0 cursor-pointer rounded-xl px-3 font-normal text-gris outline-accent active:bg-releve has-focus-visible:outline-2">
+            <label className="absolute right-2 bottom-2 bouton h-10 cursor-pointer rounded-xl bg-noir/55 px-3 text-sm font-normal text-white outline-white backdrop-blur-sm active:bg-noir/70 has-focus-visible:outline-2">
               {champ}
+              <IconePhoto className="size-5" />
               {occupe ? 'Envoi…' : 'Remplacer'}
             </label>
           )}
-        </div>
+        </figure>
       ) : (
         <label className="flex cursor-pointer items-center gap-4 rounded-2xl border border-dashed border-gris-clair p-4 text-gris outline-accent active:bg-releve has-focus-visible:outline-2">
           {champ}
