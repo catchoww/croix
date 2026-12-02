@@ -109,6 +109,7 @@ erDiagram
     Seance ||--o{ Tentative : regroupe
     Ligne ||--o{ Tentative : "reçoit"
     Ligne ||--o{ Photo : illustre
+    Secteur ||--o{ Photo : "montre"
     Seance ||--o| Partage : "s'ouvre par"
 
     Seance {
@@ -163,7 +164,8 @@ erDiagram
     }
     Photo {
         uuid id PK
-        uuid ligneId FK
+        uuid ligneId FK "ou secteurId, jamais les deux"
+        uuid secteurId FK "ou ligneId"
         bytes image "JPEG réencodé, 1600 px au plus"
         bytes miniature "400 px, carrée"
         int largeur
