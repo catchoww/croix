@@ -66,6 +66,7 @@ model Secteur {
   modifieLe  DateTime  @updatedAt
   supprimeLe DateTime?
   lignes     Ligne[]
+  photos     Photo[]
 
   @@index([siteId])
 }
@@ -106,10 +107,14 @@ model Ligne {
 }
 
 // Pas de synchro vers le téléphone : trop lourd pour IndexedDB, les photos se regardent en ligne
+// La photo d'une ligne, ou celle d'un secteur où placer ses lignes : jamais les deux (contrainte
+// posée dans la migration, Prisma ne sait pas l'écrire)
 model Photo {
   id        String   @id @db.Uuid
-  ligneId   String   @db.Uuid
-  ligne     Ligne    @relation(fields: [ligneId], references: [id], onDelete: Cascade)
+  ligneId   String?  @db.Uuid
+  ligne     Ligne?   @relation(fields: [ligneId], references: [id], onDelete: Cascade)
+  secteurId String?  @db.Uuid
+  secteur   Secteur? @relation(fields: [secteurId], references: [id], onDelete: Cascade)
   // JPEG réencodé par le serveur : aucune métadonnée EXIF, position GPS comprise
   image     Bytes
   miniature Bytes
@@ -120,6 +125,7 @@ model Photo {
   creeLe    DateTime @default(now())
 
   @@index([ligneId])
+  @@index([secteurId])
 }
 
 model Seance {
