@@ -10,56 +10,16 @@ import {
   type ChangeEvent,
   type PointerEvent,
 } from 'react';
-import {
-  COTE_ENVOI,
-  PHOTOS_PAR_LIGNE,
-  dimensionsReduites,
-  pointDans,
-  simplifierTrace,
-  type Trace,
-} from '@/domaine/photos';
+import { PHOTOS_PAR_LIGNE, pointDans, simplifierTrace, type Trace } from '@/domaine/photos';
 import { Chevron } from '../../chevron';
+import { IconePhoto } from '../../icones';
+import { reduirePhoto } from '../../reduire-photo';
 import { ajouterPhoto, supprimerPhoto, tracerLigne } from '../actions';
 
 export type PhotoDeLigne = { id: string; largeur: number; hauteur: number; trace: Trace | null };
 
 const source = (id: string, miniature = false) =>
   `/api/photos/${id}${miniature ? '?miniature' : ''}`;
-
-// Le téléphone réduit la photo avant l'envoi : quelques centaines de Ko au lieu de plusieurs Mo.
-// Si le navigateur n'y arrive pas, l'originale part et le serveur s'en charge.
-async function reduire(fichier: File): Promise<Blob> {
-  try {
-    const image = await createImageBitmap(fichier, { imageOrientation: 'from-image' });
-    const { largeur, hauteur } = dimensionsReduites(image.width, image.height, COTE_ENVOI);
-    const toile = document.createElement('canvas');
-    toile.width = largeur;
-    toile.height = hauteur;
-    toile.getContext('2d')?.drawImage(image, 0, 0, largeur, hauteur);
-    image.close();
-    const reduite = await new Promise<Blob | null>((fin) => toile.toBlob(fin, 'image/jpeg', 0.85));
-    return reduite ?? fichier;
-  } catch {
-    return fichier;
-  }
-}
-
-function IconePhoto({ className }: { className?: string }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      aria-hidden="true"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinejoin="round"
-      className={className}
-    >
-      <path d="M4 8h3l1.6-2.4h6.8L17 8h3v11H4z" />
-      <circle cx="12" cy="13.2" r="3.4" />
-    </svg>
-  );
-}
 
 type Proprietes = {
   ligneId: string;
@@ -85,7 +45,7 @@ export function PhotosLigne({ ligneId, nom, photos, lectureSeule, sansCarte = fa
     evenement.target.value = '';
     if (!fichier) return;
     setReduction(true);
-    const photo = await reduire(fichier);
+    const photo = await reduirePhoto(fichier);
     setReduction(false);
     const formData = new FormData();
     formData.set('ligneId', ligneId);

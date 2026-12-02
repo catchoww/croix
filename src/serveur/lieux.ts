@@ -45,6 +45,8 @@ export function siteDe(utilisateurId: string, id: string) {
         select: {
           id: true,
           nom: true,
+          // une seule par secteur, celle où placer ses lignes
+          photos: { take: 1, select: { id: true, largeur: true, hauteur: true } },
           // les lignes retirées restent consultables, rangées à part
           lignes: {
             where: { supprimeLe: null },

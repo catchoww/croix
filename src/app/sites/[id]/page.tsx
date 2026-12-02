@@ -22,6 +22,7 @@ import { FormulaireLigne } from './formulaire-ligne';
 import { FormulaireSecteur } from './formulaire-secteur';
 import { LieuDuSite } from './lieu-du-site';
 import { NomModifiable } from './nom-modifiable';
+import { PhotoSecteur } from './photo-secteur';
 import { PluieRecente } from './pluie-recente';
 
 export const metadata: Metadata = { title: 'Site · Croix' };
@@ -193,6 +194,13 @@ async function ContenuSite({
                       }
                     />
                   ))}
+                <PhotoSecteur
+                  secteurId={secteur.id}
+                  nom={plusieursSecteurs ? secteur.nom : site.nom}
+                  quoi={plusieursSecteurs ? 'secteur' : 'site'}
+                  photo={secteur.photos[0] ?? null}
+                  lectureSeule={lectureSeule}
+                />
                 {proposees.length === 0 ? (
                   <p className="text-gris">Pas encore de ligne ici.</p>
                 ) : (
