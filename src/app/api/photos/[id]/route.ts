@@ -11,16 +11,15 @@ export async function GET(request: NextRequest, { params }: RouteContext<'/api/p
 
   const { id } = await params;
   const miniature = request.nextUrl.searchParams.has('miniature');
+  const secteur = {
+    supprimeLe: null,
+    site: { utilisateurId: session.user.id, supprimeLe: null },
+  };
   const photo =
     z.uuid().safeParse(id).success &&
     (await prisma.photo.findFirst({
-      where: {
-        id,
-        ligne: {
-          supprimeLe: null,
-          secteur: { supprimeLe: null, site: { utilisateurId: session.user.id, supprimeLe: null } },
-        },
-      },
+      // la photo d'une ligne, ou celle d'un secteur pour y placer ses lignes
+      where: { id, OR: [{ ligne: { supprimeLe: null, secteur } }, { secteur }] },
       select: { image: !miniature, miniature },
     }));
   const octets = photo && (miniature ? photo.miniature : photo.image);
