@@ -78,3 +78,13 @@ export function IconeEtoile({ className, pleine }: { className?: string; pleine?
     </Icone>
   );
 }
+
+// un appareil photo
+export function IconePhoto({ className }: { className?: string }) {
+  return (
+    <Icone className={className}>
+      <path d="M4 8h3l1.6-2.4h6.8L17 8h3v11H4z" />
+      <circle cx="12" cy="13.2" r="3.4" />
+    </Icone>
+  );
+}
