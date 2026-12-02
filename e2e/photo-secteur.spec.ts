@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
+import sharp from 'sharp';
 import { prisma } from '@/lib/prisma';
 import { emailE2e, nomSiteE2e } from './compte';
 
@@ -65,4 +66,38 @@ test('une photo appartient à une ligne ou à un secteur, pas aux deux', async (
     }),
   ).rejects.toThrow();
   await expect(prisma.photo.create({ data: { id: randomUUID(), ...photo } })).rejects.toThrow();
+});
+
+// une vraie image : le serveur la réencode et refuse ce qui n'en est pas une
+const paroi = async (couleur: string) => ({
+  name: 'paroi.jpg',
+  mimeType: 'image/jpeg',
+  buffer: await sharp({ create: { width: 64, height: 48, channels: 3, background: couleur } })
+    .jpeg()
+    .toBuffer(),
+});
+
+test('le site prend une photo, puis la remplace sans en garder deux', async ({ page }) => {
+  const secteur = await secteurE2e();
+  const photos = () =>
+    prisma.photo.findMany({ where: { secteurId: secteur.id }, select: { id: true } });
+
+  await page.goto('/sites');
+  await page.getByRole('link', { name: new RegExp(nomSiteE2e) }).click();
+  await page.getByLabel(`Ajouter une photo de ${nomSiteE2e}`).setInputFiles(await paroi('#7a6a58'));
+  const vignette = page.getByRole('img', { name: `Photo de ${nomSiteE2e}` });
+  // l'image arrive vraiment, pas seulement sa balise
+  await expect
+    .poll(() => vignette.evaluate((image: HTMLImageElement) => image.naturalWidth))
+    .toBeGreaterThan(0);
+  const [premiere] = await photos();
+
+  await page
+    .getByLabel(`Remplacer la photo de ${nomSiteE2e}`)
+    .setInputFiles(await paroi('#58687a'));
+  await expect
+    .poll(async () => (await photos()).map((photo) => photo.id))
+    .not.toEqual([premiere.id]);
+  expect(await photos()).toHaveLength(1);
+  await expect(page.getByRole('img', { name: `Photo de ${nomSiteE2e}` })).toBeVisible();
 });
