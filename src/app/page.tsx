@@ -16,7 +16,7 @@ type Accueil = Awaited<ReturnType<typeof accueilDe>>;
 export default function Accueil() {
   return (
     <>
-      <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-8 px-5 pt-6 pb-32">
+      <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-8 px-5 pt-6 pb-32 lg:pt-10 lg:pb-16">
         <Suspense fallback={<p className="text-gris">Chargement du profil…</p>}>
           <Profil />
         </Suspense>

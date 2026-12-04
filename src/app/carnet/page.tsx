@@ -14,7 +14,7 @@ export const metadata: Metadata = { title: 'Carnet · Croix' };
 export default function Carnet({ searchParams }: PageProps<'/carnet'>) {
   return (
     <>
-      <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-6 px-5 pt-8 pb-32">
+      <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-6 px-5 pt-8 pb-32 lg:max-w-2xl lg:pt-10 lg:pb-16">
         <h1 className="titre-page">Carnet</h1>
         <Suspense fallback={<p className="text-gris">Chargement du carnet…</p>}>
           <ContenuCarnet searchParams={searchParams} />

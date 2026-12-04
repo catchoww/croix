@@ -104,7 +104,7 @@ export function ListeSeances({ synchro }: { synchro: Synchro }) {
 
   return (
     <>
-      <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-10 px-5 pt-8 pb-32">
+      <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-10 px-5 pt-8 pb-32 lg:max-w-2xl lg:pt-10 lg:pb-16">
         <header className="flex flex-col gap-4">
           <h1 className="titre-page">Séance</h1>
           <EtatSynchro synchro={synchro} />
