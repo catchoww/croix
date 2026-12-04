@@ -44,7 +44,7 @@ const jour = (date: Date) => date.toISOString().slice(0, 10);
 export default function PageSite({ params, searchParams }: PageProps<'/sites/[id]'>) {
   return (
     <>
-      <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-8 px-5 pt-4 pb-32 lg:pt-10 lg:pb-16">
+      <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-8 px-5 pt-4 pb-32 lg:max-w-5xl lg:px-10 lg:pt-10 lg:pb-16">
         <Retour href="/sites">Lieux</Retour>
         <Suspense fallback={<p className="text-gris">Chargement du site…</p>}>
           <ContenuSite params={params} searchParams={searchParams} />
@@ -115,26 +115,30 @@ async function ContenuSite({
         </div>
       </header>
 
-      <Onglets
-        libelle="Vues du site"
-        actif={vue}
-        onglets={onglets.map((onglet) => ({
-          ...onglet,
-          href:
-            onglet.valeur === 'lignes'
-              ? `/sites/${site.id}`
-              : `/sites/${site.id}?vue=${onglet.valeur}`,
-        }))}
-      />
+      <div className="lg:max-w-md">
+        <Onglets
+          libelle="Vues du site"
+          actif={vue}
+          onglets={onglets.map((onglet) => ({
+            ...onglet,
+            href:
+              onglet.valeur === 'lignes'
+                ? `/sites/${site.id}`
+                : `/sites/${site.id}?vue=${onglet.valeur}`,
+          }))}
+        />
+      </div>
 
       {vue === 'seances' && (
-        <Suspense fallback={<p className="text-gris">Chargement des séances…</p>}>
-          <SeancesDuSite utilisateurId={utilisateur.id} siteId={site.id} />
-        </Suspense>
+        <div className="flex flex-col gap-8 lg:max-w-2xl">
+          <Suspense fallback={<p className="text-gris">Chargement des séances…</p>}>
+            <SeancesDuSite utilisateurId={utilisateur.id} siteId={site.id} />
+          </Suspense>
+        </div>
       )}
 
       {vue === 'infos' && (
-        <>
+        <div className="flex flex-col gap-8 lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-10">
           <LieuDuSite
             site={{
               id: site.id,
@@ -156,51 +160,70 @@ async function ContenuSite({
               <PluieRecente lat={site.lat} lng={site.lng} bloc={site.type === 'BLOC'} />
             </Suspense>
           )}
-        </>
+        </div>
       )}
 
       {vue === 'lignes' && (
         <>
           {lectureSeule ? null : site.secteurs.length > 0 ? (
-            <FormulaireLigne
-              secteurs={site.secteurs.map(({ id, nom }) => ({ id, nom }))}
-              typeSite={site.type}
-              ouvertAuDepart={toutes.length === 0}
-            />
+            <div className="lg:max-w-md">
+              <FormulaireLigne
+                secteurs={site.secteurs.map(({ id, nom }) => ({ id, nom }))}
+                typeSite={site.type}
+                ouvertAuDepart={toutes.length === 0}
+              />
+            </div>
           ) : (
             <p className="text-gris">Ajoute d’abord un secteur pour y ranger les lignes.</p>
           )}
 
           {site.secteurs.map((secteur) => {
             const proposees = secteur.lignes.filter((ligne) => !ligne.retireeLe);
+            // sur grand écran, la photo à gauche et ses lignes à droite, quand il y a une photo
+            // ou de quoi en ajouter une
+            const enDeux = secteur.photos.length > 0 || !lectureSeule;
             return (
-              <section key={secteur.id} className="flex flex-col gap-3">
-                {plusieursSecteurs &&
-                  (secteur.nom === nomSecteurGeneral || lectureSeule ? (
-                    <h2 className="text-lg font-medium">{secteur.nom}</h2>
-                  ) : (
-                    <NomModifiable
-                      id={secteur.id}
-                      nom={secteur.nom}
-                      titre="h2"
-                      libelleChamp="Nom du secteur"
-                      renommer={renommerSecteur}
-                      supprimer={supprimerSecteur}
-                      libelleSuppression="Supprimer le secteur"
-                      question={
-                        secteur.lignes.length > 0
-                          ? `Le secteur sera supprimé avec ${pluriel(secteur.lignes.length, 'ligne')} et tous leurs passages.`
-                          : 'Le secteur sera supprimé.'
-                      }
+              <section
+                key={secteur.id}
+                className={
+                  enDeux
+                    ? 'flex flex-col gap-3 lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-8'
+                    : 'flex flex-col gap-3 lg:max-w-2xl'
+                }
+              >
+                {plusieursSecteurs && (
+                  <div className="lg:col-span-2">
+                    {secteur.nom === nomSecteurGeneral || lectureSeule ? (
+                      <h2 className="text-lg font-medium">{secteur.nom}</h2>
+                    ) : (
+                      <NomModifiable
+                        id={secteur.id}
+                        nom={secteur.nom}
+                        titre="h2"
+                        libelleChamp="Nom du secteur"
+                        renommer={renommerSecteur}
+                        supprimer={supprimerSecteur}
+                        libelleSuppression="Supprimer le secteur"
+                        question={
+                          secteur.lignes.length > 0
+                            ? `Le secteur sera supprimé avec ${pluriel(secteur.lignes.length, 'ligne')} et tous leurs passages.`
+                            : 'Le secteur sera supprimé.'
+                        }
+                      />
+                    )}
+                  </div>
+                )}
+                {enDeux && (
+                  <div className="lg:sticky lg:top-10">
+                    <PhotoSecteur
+                      secteurId={secteur.id}
+                      nom={plusieursSecteurs ? secteur.nom : site.nom}
+                      quoi={plusieursSecteurs ? 'secteur' : 'site'}
+                      photo={secteur.photos[0] ?? null}
+                      lectureSeule={lectureSeule}
                     />
-                  ))}
-                <PhotoSecteur
-                  secteurId={secteur.id}
-                  nom={plusieursSecteurs ? secteur.nom : site.nom}
-                  quoi={plusieursSecteurs ? 'secteur' : 'site'}
-                  photo={secteur.photos[0] ?? null}
-                  lectureSeule={lectureSeule}
-                />
+                  </div>
+                )}
                 {proposees.length === 0 ? (
                   <p className="text-gris">Pas encore de ligne ici.</p>
                 ) : (
@@ -215,7 +238,7 @@ async function ContenuSite({
           })}
 
           {retirees.length > 0 && (
-            <details className="group">
+            <details className="group lg:max-w-2xl">
               <summary className="flex h-12 cursor-pointer list-none items-center justify-between text-gris [&::-webkit-details-marker]:hidden">
                 {retirees.length > 1 ? `${retirees.length} lignes retirées` : '1 ligne retirée'}
                 <Chevron className="size-5 transition-transform group-open:rotate-180" />
@@ -229,7 +252,7 @@ async function ContenuSite({
           )}
 
           {!lectureSeule && (
-            <section className="flex flex-col gap-3">
+            <section className="flex flex-col gap-3 lg:max-w-md">
               <h2 className="text-lg font-medium">Nouveau secteur</h2>
               {site.secteurs.length === 1 && (
                 <p className="text-sm text-gris">
