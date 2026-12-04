@@ -40,7 +40,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: scriptTheme }} />
       </head>
-      <body className="flex min-h-full flex-col bg-fond text-encre">
+      <body className="flex min-h-full flex-col bg-fond text-encre lg:has-data-colonne:pl-60">
         {/* Pas de rechargement au retour du réseau : il couperait l'envoi de la file en cours,
             et la synchro repart d'elle-même sur l'événement online */}
         <SerwistProvider
