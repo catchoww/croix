@@ -61,6 +61,13 @@ describe('operationSchema', () => {
     expect(operationSchema.safeParse(ligne({ cotation: null })).success).toBe(true);
   });
 
+  it('accepte une ligne placée sur la photo de son secteur', () => {
+    const placee = ligne({ cotation: '6A', photoX: 0.25, photoY: 0.75 });
+    expect(operationSchema.parse(placee)).toMatchObject({
+      donnees: { photoX: 0.25, photoY: 0.75 },
+    });
+  });
+
   it('refuse une cotation de l’autre échelle', () => {
     expect(operationSchema.safeParse(ligne({ cotation: '6a' })).success).toBe(false);
   });

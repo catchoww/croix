@@ -122,6 +122,28 @@ describe('ligneSchema', () => {
     ).toBe(false);
   });
 
+  it('place une ligne sur la photo du secteur, jamais à moitié', () => {
+    const placee = { ...bloc, cotation: '6A', photoX: 0.42, photoY: 0.8 };
+    expect(ligneSchema('BLOC').parse(placee)).toMatchObject({ photoX: 0.42, photoY: 0.8 });
+    const resultat = ligneSchema('BLOC').safeParse({ ...placee, photoY: null });
+    expect(resultat.error?.issues.map((issue) => issue.message)).toEqual([
+      'Place sur la photo incomplète',
+    ]);
+  });
+
+  it('accepte les bords de la photo, pas au-delà', () => {
+    const coin = { ...voie, cotation: '6a', photoX: 0, photoY: 1 };
+    expect(ligneSchema('FALAISE').safeParse(coin).success).toBe(true);
+    expect(ligneSchema('FALAISE').safeParse({ ...coin, photoX: 1.2 }).success).toBe(false);
+    expect(ligneSchema('FALAISE').safeParse({ ...coin, photoY: -0.1 }).success).toBe(false);
+  });
+
+  it('laisse la place sur la photo absente quand le téléphone ne l’envoie pas', () => {
+    const ligne = ligneSchema('SALLE').parse({ ...bloc, cotation: null });
+    expect(ligne).not.toHaveProperty('photoX');
+    expect(ligne).not.toHaveProperty('photoY');
+  });
+
   it('ignore les champs de bloc sur une voie', () => {
     const ligne = ligneSchema('FALAISE').parse({ ...voie, cotation: '7a', departAssis: true });
     expect(ligne).not.toHaveProperty('departAssis');

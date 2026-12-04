@@ -291,6 +291,7 @@ async function modifierLigne(
     where: { id, secteur: { site: { utilisateurId } } },
     select: {
       discipline: true,
+      secteurId: true,
       modifieLe: true,
       supprimeLe: true,
       secteur: { select: { siteId: true, site: { select: { type: true } } } },
@@ -313,10 +314,13 @@ async function modifierLigne(
   if (!secteur) return refuser(id, 'Secteur inconnu sur ce site');
 
   const { cotation, discipline } = ligne.data;
+  // sa place sur la photo de l'ancien secteur ne veut plus rien dire dans le nouveau
+  const quitteSaPhoto = ligne.data.secteurId !== existante.secteurId && ligne.data.photoX == null;
   await prisma.ligne.update({
     where: { id },
     data: {
       ...ligne.data,
+      ...(quitteSaPhoto && { photoX: null, photoY: null }),
       id: undefined,
       discipline: undefined,
       rang: cotation ? rang(discipline, cotation) : null,

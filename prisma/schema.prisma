@@ -96,6 +96,10 @@ model Ligne {
   // le pied du bloc ou de la voie, sur la carte du site ; jamais en salle
   lat            Float?
   lng            Float?
+  // sa place sur la photo du secteur, de 0 à 1 depuis le coin en haut à gauche : elle tombe
+  // juste à toutes les tailles d'affichage
+  photoX         Float?
+  photoY         Float?
   retireeLe      DateTime?
   creeLe         DateTime    @default(now())
   modifieLe      DateTime    @updatedAt
