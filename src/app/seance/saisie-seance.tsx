@@ -168,8 +168,8 @@ export function SaisieSeance({ id, synchro }: { id: string; synchro: Synchro }) 
       <Cadre>
         <h1 className="titre-page">Séance introuvable</h1>
         <p className="text-gris">
-          Elle n’est pas sur ce téléphone. Si elle a été notée sur un autre appareil, elle arrivera
-          à la prochaine synchronisation.
+          Elle n’est pas sur cet appareil. Si elle a été notée ailleurs, elle arrivera à la
+          prochaine synchronisation.
         </p>
         <EtatSynchro synchro={synchro} />
       </Cadre>

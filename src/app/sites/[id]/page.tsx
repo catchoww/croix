@@ -315,7 +315,7 @@ function questionSite(lignes: number, seances: number) {
     .filter(Boolean)
     .join(' et ');
   return avec
-    ? `Le site sera supprimé avec ${avec}, sur ce téléphone comme sur le serveur.`
+    ? `Le site sera supprimé avec ${avec}, sur cet appareil comme sur le serveur.`
     : 'Le site sera supprimé.';
 }
 

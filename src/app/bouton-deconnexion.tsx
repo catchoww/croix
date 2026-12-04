@@ -48,7 +48,7 @@ export function BoutonDeconnexion() {
           {aPerdre > 1
             ? `${aPerdre} changements ne sont pas encore arrivés sur le serveur.`
             : 'Un changement n’est pas encore arrivé sur le serveur.'}{' '}
-          Te déconnecter maintenant les effacerait de ce téléphone.
+          Te déconnecter maintenant les effacerait de cet appareil.
         </p>
         <div className="flex gap-2">
           <button

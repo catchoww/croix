@@ -182,7 +182,7 @@ export function ListeSeances({ synchro }: { synchro: Synchro }) {
 
         <section className="flex flex-col gap-3">
           <div className="flex items-baseline justify-between">
-            <h2 className="text-lg font-medium">Séances sur ce téléphone</h2>
+            <h2 className="text-lg font-medium">Séances sur cet appareil</h2>
             {seances.length > 0 && (
               <span className="font-chiffres text-xl font-semibold text-gris">
                 {seances.length}

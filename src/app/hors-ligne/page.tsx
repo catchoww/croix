@@ -5,7 +5,7 @@ export default function HorsLigne() {
     <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center gap-3 px-6">
       <h1 className="titre-page">Pas de réseau</h1>
       <p className="text-gris">
-        Cette page n’a pas encore été ouverte sur ce téléphone, elle n’est pas disponible hors
+        Cette page n’a pas encore été ouverte sur cet appareil, elle n’est pas disponible hors
         ligne.
       </p>
       <p className="text-gris">

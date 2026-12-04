@@ -49,7 +49,7 @@ export function DetailsSeance({
       <PartageSeance seanceId={seance.id} />
       <Confirmation
         libelle="Supprimer la séance"
-        question="La séance et tout ce qui y est noté seront supprimés, sur ce téléphone comme sur le serveur."
+        question="La séance et tout ce qui y est noté seront supprimés, sur cet appareil comme sur le serveur."
         confirmer="Supprimer"
         onConfirmer={onSupprimer}
       />
