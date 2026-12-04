@@ -265,6 +265,7 @@ Pensée pour être lue dehors et utilisée d’une main, en thème clair comme e
 - les chiffres passent en premier : la cotation max et la pyramide sont mises en avant dès qu’il y a des croix ;
 - cibles d’au moins 44 px, les actions principales en bas de l’écran, sous le pouce ;
 - une barre de navigation qui flotte en bas : Profil, Carnet, Lieux, Progrès, et au centre le bouton Séance, carré violet à la croix de la marque ;
+- sur ordinateur, à partir de 1024 px, la même barre devient une colonne à gauche, Séance en tête, et les pages s’élargissent : le profil passe sur deux colonnes, la carte des lieux reste à côté de la liste, la photo d’un secteur se place à gauche de ses lignes et celles d’une ligne à gauche de ses onglets ; le carnet, la progression et les séances gagnent seulement en largeur. Le téléphone garde sa mise en page ;
 - les pages les plus remplies, celle d’un site et celle d’une ligne, se rangent en onglets dont le choix vit dans l’adresse : il se partage et le retour arrière le retrouve ;
 - en tête de la progression, les croix du mois sont dessinées comme au stylo sur un panneau violet, chacune un peu penchée : c’est le carnet qu’on remplit ;
 - les cartes gardent les tuiles d’OpenStreetMap, adoucies le jour et inversées par un filtre CSS la nuit.
@@ -335,6 +336,7 @@ npm start
   - ajouter la photo d’un site puis la remplacer, sans en garder deux, et vérifier qu’elle ne se montre qu’à son propriétaire ;
   - créer une salle, vérifier qu’elle n’a ni carte ni onglet Infos et que sa ligne demande une photo ;
   - mettre un site en favori, le renommer sans perdre l’étoile, puis la retirer ;
+  - vérifier que la navigation passe en colonne à gauche du contenu sur ordinateur et reste en bas sur téléphone ;
   - choisir un prénom dans les réglages, le retrouver en titre du profil, puis l’effacer ;
   - partager une séance, l’ouvrir sans compte sans y trouver ses notes, arrêter le partage et vérifier que le lien ne mène plus nulle part.
 - **Connexion dans les tests** : une session créée directement en base, son cookie posé par Playwright. Aucun mode de connexion de test n’existe en production.
@@ -379,7 +381,7 @@ docker compose -f compose.prod.yaml run --rm migration npm run db:demo   # compt
 - **Semaine 3** : saisie de séance directement en local-first, et carnet.
 - **Semaine 4** : progression (pyramide, cotation max, volume).
 - **Semaines 5 et 6** : synchro complète (modifications, suppressions, refus, requalification), tests de bout en bout, compte démo.
-- **Semaine 7** : nouvelle interface (barre de navigation, accueil en tableau de bord), adresse et carte des sites, photos des lignes avec leur tracé, puis un thème sombre et une interface plus moderne, la pluie des dernières 48 heures sur les sites, l’export et l’import du carnet en CSV, le partage d’une séance par lien et les grandes voies, puis les blocs et les voies placés sur la carte du site, un accueil en profil, les sites favoris, et des onglets sur les pages d’un site et d’une ligne.
+- **Semaine 7** : nouvelle interface (barre de navigation, accueil en tableau de bord), adresse et carte des sites, photos des lignes avec leur tracé, puis un thème sombre et une interface plus moderne, la pluie des dernières 48 heures sur les sites, l’export et l’import du carnet en CSV, le partage d’une séance par lien et les grandes voies, puis les blocs et les voies placés sur la carte du site, un accueil en profil, les sites favoris, et des onglets sur les pages d’un site et d’une ligne, puis une mise en page pour ordinateur.
 - **Ensuite** : captures, vidéo du parcours hors ligne (mode avion, séance, retour du réseau) et fiche sur le portfolio.
 
 Si le temps manque, on coupe dans cet ordre : la connexion GitHub, le filtre par période, le graphique de volume.

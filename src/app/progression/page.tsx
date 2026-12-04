@@ -38,7 +38,7 @@ const jour = (date: Date) => date.toISOString().slice(0, 10);
 export default function Progression({ searchParams }: PageProps<'/progression'>) {
   return (
     <>
-      <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-6 px-5 pt-8 pb-32">
+      <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-6 px-5 pt-8 pb-32 lg:max-w-2xl lg:pt-10 lg:pb-16">
         <h1 className="titre-page">Progression</h1>
         <Suspense>
           <MoisEnCours />

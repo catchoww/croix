@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: 'Réglages · Croix' };
 export default function Reglages() {
   return (
     <>
-      <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-6 px-5 pt-4 pb-32">
+      <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-6 px-5 pt-4 pb-32 lg:pt-10 lg:pb-16">
         <Retour href="/">Profil</Retour>
         <h1 className="titre-page">Réglages</h1>
         <Suspense fallback={<p className="text-gris">Chargement des réglages…</p>}>

@@ -16,7 +16,7 @@ type Accueil = Awaited<ReturnType<typeof accueilDe>>;
 export default function Accueil() {
   return (
     <>
-      <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-8 px-5 pt-6 pb-32">
+      <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-8 px-5 pt-6 pb-32 lg:max-w-5xl lg:px-10 lg:pt-10 lg:pb-16">
         <Suspense fallback={<p className="text-gris">Chargement du profil…</p>}>
           <Profil />
         </Suspense>
@@ -66,15 +66,20 @@ async function Profil() {
 
       <EtatEnvoi />
 
-      {accueil.croix === 0 ? (
-        <PremiersPas sites={accueil.sites} seances={accueil.seances} />
-      ) : (
-        <Chiffres croix={accueil.croix} max={accueil.max} />
-      )}
-
-      {accueil.sites > 0 && <TesLieux carte={accueil.carte} />}
-      {accueil.recents.length > 0 && <LieuxRecents lieux={accueil.recents} />}
-      {accueil.derniers.length > 0 && <DerniersPassages entrees={accueil.derniers} />}
+      {/* Sur grand écran, les derniers passages montent à droite des chiffres et de la carte ;
+          l'ordre du téléphone reste celui de la page */}
+      <div className="flex flex-col gap-8 lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-10">
+        <div className="lg:col-start-1 lg:row-start-1">
+          {accueil.croix === 0 ? (
+            <PremiersPas sites={accueil.sites} seances={accueil.seances} />
+          ) : (
+            <Chiffres croix={accueil.croix} max={accueil.max} />
+          )}
+        </div>
+        {accueil.sites > 0 && <TesLieux carte={accueil.carte} />}
+        {accueil.recents.length > 0 && <LieuxRecents lieux={accueil.recents} />}
+        {accueil.derniers.length > 0 && <DerniersPassages entrees={accueil.derniers} />}
+      </div>
     </>
   );
 }
@@ -129,7 +134,10 @@ function EnTete({ id, titre, lien }: { id: string; titre: string; lien?: [string
 
 function TesLieux({ carte }: { carte: Accueil['carte'] }) {
   return (
-    <section aria-labelledby="tes-lieux" className="flex flex-col gap-3">
+    <section
+      aria-labelledby="tes-lieux"
+      className="flex flex-col gap-3 lg:col-start-1 lg:row-start-2"
+    >
       <EnTete
         id="tes-lieux"
         titre={carte.favoris ? 'Tes lieux favoris' : 'Tes lieux'}
@@ -140,7 +148,7 @@ function TesLieux({ carte }: { carte: Accueil['carte'] }) {
           <Carte
             reperes={carte.reperes}
             libelle={carte.favoris ? 'Carte de tes lieux favoris' : 'Carte de tes lieux'}
-            className="h-52 rounded-2xl"
+            className="h-52 rounded-2xl lg:h-80"
           />
           {carte.encombree && (
             <p className="flex items-start gap-2 text-sm text-gris">
@@ -168,11 +176,14 @@ function TesLieux({ carte }: { carte: Accueil['carte'] }) {
 function LieuxRecents({ lieux }: { lieux: Accueil['recents'] }) {
   const ce = aujourdhui();
   return (
-    <section aria-labelledby="lieux-recents" className="flex flex-col gap-3">
+    <section
+      aria-labelledby="lieux-recents"
+      className="flex flex-col gap-3 lg:col-span-2 lg:row-start-3"
+    >
       <EnTete id="lieux-recents" titre="Lieux récents" />
-      <ul className="-mx-5 flex snap-x [scrollbar-width:none] gap-3 overflow-x-auto px-5 pb-1">
+      <ul className="-mx-5 flex snap-x [scrollbar-width:none] gap-3 overflow-x-auto px-5 pb-1 lg:mx-0 lg:grid lg:grid-cols-3 lg:overflow-visible lg:px-0">
         {lieux.map((lieu) => (
-          <li key={lieu.id} className="w-40 shrink-0 snap-start">
+          <li key={lieu.id} className="w-40 shrink-0 snap-start lg:w-auto">
             <Link
               href={`/sites/${lieu.id}`}
               className="flex h-full flex-col gap-3 groupe p-4 active:bg-releve"
@@ -194,7 +205,10 @@ function LieuxRecents({ lieux }: { lieux: Accueil['recents'] }) {
 
 function DerniersPassages({ entrees }: { entrees: Accueil['derniers'] }) {
   return (
-    <section aria-labelledby="derniers" className="flex flex-col gap-3">
+    <section
+      aria-labelledby="derniers"
+      className="flex flex-col gap-3 lg:col-start-2 lg:row-span-2 lg:row-start-1"
+    >
       <EnTete id="derniers" titre="Derniers blocs et voies" lien={['/carnet', 'Tout le carnet']} />
       <ul className="divide-y divide-trait groupe">
         {entrees.map((entree) => (
@@ -215,7 +229,7 @@ function PremiersPas({ sites, seances }: { sites: number; seances: number }) {
     },
     {
       titre: 'Commence une séance',
-      texte: 'Avec le bouton violet à la croix, au centre de la barre du bas, même sans réseau.',
+      texte: 'Avec le bouton violet à la croix, dans la barre de navigation, même sans réseau.',
       fait: seances > 0,
       lien: { href: '/seance', libelle: 'Commencer une séance' },
     },
