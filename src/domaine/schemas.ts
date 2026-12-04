@@ -41,10 +41,17 @@ const champsLigne = {
   // absente : la ligne garde sa place sur la carte, que la saisie de séance ignore
   lat: z.number().min(-90).max(90).nullish(),
   lng: z.number().min(-180).max(180).nullish(),
+  // absente aussi : sa place sur la photo du secteur, de 0 à 1 depuis le coin en haut à gauche
+  photoX: z.number().min(0).max(1).nullish(),
+  photoY: z.number().min(0).max(1).nullish(),
 };
 
 const positionComplete = (ligne: { lat?: number | null; lng?: number | null }) =>
   (ligne.lat == null) === (ligne.lng == null);
+
+const placeComplete = (ligne: { photoX?: number | null; photoY?: number | null }) =>
+  (ligne.photoX == null) === (ligne.photoY == null);
+const placeIncomplete = { path: ['photoX'], message: 'Place sur la photo incomplète' };
 
 // En salle, certaines lignes ne sont cotées que par une couleur
 export function ligneSchema(typeSite: TypeSite) {
@@ -63,7 +70,8 @@ export function ligneSchema(typeSite: TypeSite) {
         circuitCouleur: z.string().trim().max(30).nullish(),
         circuitNumero: z.string().trim().max(10).nullish(),
       })
-      .refine(positionComplete, { path: ['lat'], message: 'Position incomplète' }),
+      .refine(positionComplete, { path: ['lat'], message: 'Position incomplète' })
+      .refine(placeComplete, placeIncomplete),
     z
       .object({
         ...champsLigne,
@@ -77,6 +85,7 @@ export function ligneSchema(typeSite: TypeSite) {
           .optional(),
       })
       .refine(positionComplete, { path: ['lat'], message: 'Position incomplète' })
+      .refine(placeComplete, placeIncomplete)
       .refine((voie) => voie.longueurs?.length !== 1, {
         path: ['longueurs'],
         message: 'Une grande voie a au moins deux longueurs',
