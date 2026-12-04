@@ -49,7 +49,7 @@ Lieux : un site (falaise, site de bloc ou salle) contient des secteurs, qui cont
 
 **Pluie** : sur un site en extérieur placé sur la carte, la pluie des dernières 48 heures, heure par heure, et le temps écoulé depuis la dernière averse. Le grès de Fontainebleau est fragile mouillé : sur un site de bloc, l’app rappelle d’attendre qu’il ait séché. Les données viennent d’Open-Meteo.
 
-**Photos et topo** : jusqu’à six photos par ligne. La première sert de topo : on y trace la ligne au doigt, du départ à la sortie. Le tracé est stocké en points de 0 à 1 et simplifié, il tombe juste à toutes les tailles d’écran. Le téléphone réduit la photo avant l’envoi, le serveur la réencode et retire ses métadonnées EXIF, position GPS comprise. Chaque secteur a aussi sa photo, la paroi ou le rocher en entier, où ses lignes viendront se placer ; sur un site d’un seul secteur, c’est la photo du site. Elle s’affiche en entier, sans recadrage, en tête de ses lignes ; une nouvelle remplace l’ancienne.
+**Photos et topo** : jusqu’à six photos par ligne. La première sert de topo : on y trace la ligne au doigt, du départ à la sortie. Le tracé est stocké en points de 0 à 1 et simplifié, il tombe juste à toutes les tailles d’écran. Le téléphone réduit la photo avant l’envoi, le serveur la réencode et retire ses métadonnées EXIF, position GPS comprise. Chaque secteur a aussi sa photo, la paroi ou le rocher en entier, où ses lignes viendront se placer ; sur un site d’un seul secteur, c’est la photo du site. Elle s’affiche en entier, sans recadrage, en tête de ses lignes ; une nouvelle remplace l’ancienne. Chaque bloc ou voie y garde sa place, en x et y de 0 à 1 comme le tracé : un téléphone qui l’ignore ne l’efface pas en renvoyant la ligne, et elle se perd quand la ligne change de secteur.
 
 **Grandes voies** : une voie peut se découper en longueurs, chacune avec sa cotation, du bas vers le haut. Elle prend la cotation de sa longueur la plus dure, celle qui compte dans la pyramide et le niveau max. Les essais et la croix se notent sur la voie entière.
 
@@ -82,6 +82,7 @@ La moulinette est exclue par défaut des vues voie, avec une case pour l’inclu
 | La cotation appartient à l’échelle de la discipline (6A+ pour un bloc, 6a+ pour une voie)                                                                                         | schéma Zod partagé client et serveur                                                        |
 | La cotation est obligatoire, sauf pour une ligne de salle                                                                                                                         | Zod                                                                                         |
 | Une grande voie a au moins deux longueurs et prend la cotation de la plus dure                                                                                                    | Zod                                                                                         |
+| Une ligne est placée sur la photo de son secteur en entier ou pas du tout, entre 0 et 1, et perd cette place en changeant de secteur                                              | Zod, contrainte CHECK en base, et la synchro pour le changement de secteur                  |
 | À vue n’existe qu’en voie                                                                                                                                                         | schéma Zod de la tentative, construit selon la discipline de la ligne                       |
 | Le mode (tête ou moulinette) est obligatoire en voie, absent en bloc                                                                                                              | schéma Zod de la tentative, construit selon la discipline de la ligne                       |
 | Le style est renseigné si et seulement si la ligne est enchaînée                                                                                                                  | Zod                                                                                         |
@@ -150,6 +151,8 @@ erDiagram
         string[] longueurs "grande voie : la cotation de chaque longueur"
         float lat "le pied, sur la carte du site, facultatif"
         float lng
+        float photoX "sa place sur la photo du secteur, de 0 à 1, facultative"
+        float photoY
         date retireeLe "salle démontée, bloc cassé ou interdit"
     }
     Tentative {
@@ -325,7 +328,7 @@ npm start
 
 ## Tests et CI
 
-- **Vitest** : échelles de cotation (ordre, rang, validation), règles de style, règle d’historique (y compris une séance saisie après coup), calcul de la pyramide (répétitions exclues), traitement d’un lot de synchro (doublon, ordre, refus, requalification, propriétaire), cotation d’une grande voie, position d’une ligne (complète ou absente), étoile d’un site gardée quand le téléphone ne l’envoie pas, dates relatives (« hier », « il y a 3 jours »), lecture et écriture du CSV (guillemets, séparateurs, formules désamorcées, longueurs, aller-retour).
+- **Vitest** : échelles de cotation (ordre, rang, validation), règles de style, règle d’historique (y compris une séance saisie après coup), calcul de la pyramide (répétitions exclues), traitement d’un lot de synchro (doublon, ordre, refus, requalification, propriétaire), cotation d’une grande voie, position d’une ligne sur la carte et sur la photo (complète ou absente, dans les bornes), étoile d’un site gardée quand le téléphone ne l’envoie pas, dates relatives (« hier », « il y a 3 jours »), lecture et écriture du CSV (guillemets, séparateurs, formules désamorcées, longueurs, aller-retour).
 - **Playwright**, contre un build de production, car le service worker ne tourne pas en dev :
   - passer hors ligne, créer une séance avec deux tentatives, revenir en ligne, vérifier que le carnet contient les deux croix et aucune en double ;
   - laisser un envoi à `/api/sync` arriver au serveur mais couper sa réponse, laisser l’app renvoyer le lot, vérifier qu’il n’y a toujours aucun doublon ;
@@ -336,6 +339,7 @@ npm start
   - ajouter la photo d’un site puis la remplacer, sans en garder deux, et vérifier qu’elle ne se montre qu’à son propriétaire ;
   - créer une salle, vérifier qu’elle n’a ni carte ni onglet Infos et que sa ligne demande une photo ;
   - mettre un site en favori, le renommer sans perdre l’étoile, puis la retirer ;
+  - placer une ligne sur la photo par la synchro, la renvoyer sans sa place sans la perdre, la changer de secteur, et vérifier que la base refuse une place à moitié ou hors de la photo ;
   - vérifier que la navigation passe en colonne à gauche du contenu sur ordinateur et reste en bas sur téléphone ;
   - choisir un prénom dans les réglages, le retrouver en titre du profil, puis l’effacer ;
   - partager une séance, l’ouvrir sans compte sans y trouver ses notes, arrêter le partage et vérifier que le lien ne mène plus nulle part.
