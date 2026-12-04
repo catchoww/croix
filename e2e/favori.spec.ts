@@ -3,13 +3,15 @@ import { prisma } from '@/lib/prisma';
 import { emailE2e, nomSiteE2e } from './compte';
 
 const renomme = `${nomSiteE2e} bis`;
+const leSite = { utilisateur: { email: emailE2e }, nom: { in: [nomSiteE2e, renomme] } };
 
-// les autres tests retrouvent le site par son nom : il le reprend, même si celui-ci échoue
+// l'étoile s'affiche avant que le serveur l'ait enregistrée : on attend la base avant de recharger
+const favoriEnBase = async () =>
+  (await prisma.site.findFirstOrThrow({ where: leSite, select: { favori: true } })).favori;
+
+// les autres tests retrouvent le site par son nom, sans étoile : il les reprend, même si celui-ci échoue
 test.afterEach(async () => {
-  await prisma.site.updateMany({
-    where: { utilisateur: { email: emailE2e }, nom: renomme },
-    data: { nom: nomSiteE2e },
-  });
+  await prisma.site.updateMany({ where: leSite, data: { nom: nomSiteE2e, favori: false } });
 });
 
 test('un site mis en favori garde son étoile, même renommé', async ({ page }) => {
@@ -20,6 +22,7 @@ test('un site mis en favori garde son étoile, même renommé', async ({ page })
   await expect(etoile).toHaveAttribute('aria-pressed', 'false');
   await etoile.click();
   await expect(etoile).toHaveAttribute('aria-pressed', 'true');
+  await expect.poll(favoriEnBase).toBe(true);
 
   // un renommage passe par la synchro sans envoyer l'étoile : elle reste
   await page.getByRole('button', { name: 'Modifier' }).first().click();
@@ -35,6 +38,7 @@ test('un site mis en favori garde son étoile, même renommé', async ({ page })
   await page.getByRole('link', { name: new RegExp(nomSiteE2e) }).click();
   await etoile.click();
   await expect(etoile).toHaveAttribute('aria-pressed', 'false');
+  await expect.poll(favoriEnBase).toBe(false);
   await page.reload();
   await expect(etoile).toHaveAttribute('aria-pressed', 'false');
 });
