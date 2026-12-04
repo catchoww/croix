@@ -166,7 +166,7 @@ async function ContenuSite({
       {vue === 'lignes' && (
         <>
           {lectureSeule ? null : site.secteurs.length > 0 ? (
-            <div className="lg:max-w-md">
+            <div className="flex flex-col lg:max-w-md">
               <FormulaireLigne
                 secteurs={site.secteurs.map(({ id, nom }) => ({ id, nom }))}
                 typeSite={site.type}
