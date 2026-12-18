@@ -1,4 +1,11 @@
+import { bandeDe } from '@/domaine/cotations';
 import type { Etage } from '@/domaine/progression';
+
+// chaque étage dans la couleur de sa tranche ; l'après-travail en plus pâle
+const couleur = (cotation: string) => {
+  const bande = bandeDe(cotation);
+  return bande ? `var(--color-bande-${bande})` : 'var(--color-accent)';
+};
 
 // La barre la plus longue prend 85 % de la place : le reste garde le total lisible au bout
 export function Pyramide({ etages, flash }: { etages: Etage[]; flash: string }) {
@@ -20,14 +27,17 @@ export function Pyramide({ etages, flash }: { etages: Etage[]; flash: string }) 
                 >
                   {etage.flash > 0 && (
                     <span
-                      className="bg-accent last:rounded-r"
-                      style={{ flex: `${etage.flash} 1 0` }}
+                      className="last:rounded-r"
+                      style={{ flex: `${etage.flash} 1 0`, background: couleur(etage.cotation) }}
                     />
                   )}
                   {etage.apresTravail > 0 && (
                     <span
-                      className="bg-accent-clair last:rounded-r"
-                      style={{ flex: `${etage.apresTravail} 1 0` }}
+                      className="opacity-40 last:rounded-r"
+                      style={{
+                        flex: `${etage.apresTravail} 1 0`,
+                        background: couleur(etage.cotation),
+                      }}
                     />
                   )}
                 </div>
