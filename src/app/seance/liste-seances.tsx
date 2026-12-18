@@ -111,121 +111,134 @@ export function ListeSeances({
 
   return (
     <>
-      <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-10 px-5 pt-8 pb-32 lg:max-w-2xl lg:pt-10 lg:pb-16">
-        <header className="flex flex-col gap-4">
+      <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-10 px-5 pt-8 pb-32 lg:grid lg:max-w-6xl lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-start lg:gap-x-12 lg:gap-y-8 lg:px-12 lg:pt-10 lg:pb-16">
+        <header className="flex flex-col gap-4 lg:col-span-2">
           <h1 className="titre-page">Séance</h1>
           <EtatSynchro synchro={synchro} />
         </header>
 
-        {lectureSeule ? (
-          <AvisLectureSeule>
-            Compte démo : ouvre une séance pour voir son détail. Rien ne peut y être ajouté.
-          </AvisLectureSeule>
-        ) : (
-          <>
-            <form onSubmit={commencer} className="flex flex-col gap-3">
-              <h2 className="text-lg font-medium">Commencer une séance</h2>
-              {sites.length === 0 ? (
-                <p className="text-gris">Ajoute d’abord un site.</p>
-              ) : (
-                <div className="relative">
-                  <select
-                    value={siteId}
-                    onChange={(event) => setSiteChoisi(event.target.value)}
-                    aria-label="Site"
-                    className="h-14 champ appearance-none pr-12 text-lg"
-                  >
-                    {sites.map((site) => (
-                      <option key={site.id} value={site.id}>
-                        {site.nom} ({libellesType[site.type]})
-                      </option>
-                    ))}
-                  </select>
-                  <Chevron className="pointer-events-none absolute top-1/2 right-4 size-5 -translate-y-1/2 text-gris" />
+        <div className="flex flex-col gap-10 lg:sticky lg:top-10">
+          {lectureSeule ? (
+            <AvisLectureSeule>
+              Compte démo : ouvre une séance pour voir son détail. Rien ne peut y être ajouté.
+            </AvisLectureSeule>
+          ) : (
+            <>
+              <form onSubmit={commencer} className="flex flex-col gap-3">
+                <h2 className="font-chiffres text-[1.625rem] leading-none font-semibold">
+                  Commencer une séance
+                </h2>
+                {sites.length === 0 ? (
+                  <p className="text-gris">Ajoute d’abord un site.</p>
+                ) : (
+                  <div className="relative">
+                    <select
+                      value={siteId}
+                      onChange={(event) => setSiteChoisi(event.target.value)}
+                      aria-label="Site"
+                      className="h-14 champ appearance-none pr-12 text-lg"
+                    >
+                      {sites.map((site) => (
+                        <option key={site.id} value={site.id}>
+                          {site.nom} ({libellesType[site.type]})
+                        </option>
+                      ))}
+                    </select>
+                    <Chevron className="pointer-events-none absolute top-1/2 right-4 size-5 -translate-y-1/2 text-gris" />
+                  </div>
+                )}
+                <button
+                  disabled={!siteId}
+                  className="bouton h-16 rounded-2xl bg-accent text-xl text-sur-accent active:bg-accent-presse"
+                >
+                  Commencer
+                </button>
+              </form>
+
+              <form onSubmit={ajouterSite} className="flex flex-col gap-3">
+                <h2 className="font-chiffres text-[1.625rem] leading-none font-semibold">
+                  Nouveau site
+                </h2>
+                <input
+                  value={nomSite}
+                  onChange={(event) => setNomSite(event.target.value)}
+                  aria-label="Nom du site"
+                  placeholder="Cuvier, Apremont, la salle du coin…"
+                  required
+                  maxLength={100}
+                  className="h-14 champ text-lg"
+                />
+                <div
+                  role="group"
+                  aria-label="Type de site"
+                  className="grid grid-cols-3 gap-1 rounded-2xl bg-surface p-1"
+                >
+                  {typesSite.map((type) => (
+                    <button
+                      key={type}
+                      type="button"
+                      onClick={() => setTypeSite(type)}
+                      aria-pressed={typeSite === type}
+                      className="bouton h-12 rounded-xl font-normal text-gris aria-pressed:bg-pastille aria-pressed:font-medium aria-pressed:text-encre aria-pressed:shadow-sm"
+                    >
+                      {libellesType[type]}
+                    </button>
+                  ))}
                 </div>
-              )}
-              <button
-                disabled={!siteId}
-                className="bouton h-16 rounded-2xl bg-accent text-xl text-sur-accent active:bg-accent-presse"
-              >
-                Commencer
-              </button>
-            </form>
+                <button className="bouton h-14 rounded-2xl bg-surface text-lg active:bg-releve">
+                  Ajouter le site
+                </button>
+              </form>
+            </>
+          )}
+        </div>
 
-            <form onSubmit={ajouterSite} className="flex flex-col gap-3">
-              <h2 className="text-lg font-medium">Nouveau site</h2>
-              <input
-                value={nomSite}
-                onChange={(event) => setNomSite(event.target.value)}
-                aria-label="Nom du site"
-                placeholder="Cuvier, Apremont, la salle du coin…"
-                required
-                maxLength={100}
-                className="h-14 champ text-lg"
-              />
-              <div
-                role="group"
-                aria-label="Type de site"
-                className="grid grid-cols-3 gap-1 rounded-2xl bg-releve p-1"
-              >
-                {typesSite.map((type) => (
-                  <button
-                    key={type}
-                    type="button"
-                    onClick={() => setTypeSite(type)}
-                    aria-pressed={typeSite === type}
-                    className="bouton h-12 rounded-xl font-normal text-gris aria-pressed:bg-pastille aria-pressed:font-medium aria-pressed:text-encre aria-pressed:shadow-sm"
-                  >
-                    {libellesType[type]}
-                  </button>
-                ))}
-              </div>
-              <button className="bouton h-14 rounded-2xl bg-surface text-lg active:bg-releve">
-                Ajouter le site
-              </button>
-            </form>
-          </>
-        )}
-
-        <section className="flex flex-col gap-3">
-          <div className="flex items-baseline justify-between">
-            <h2 className="text-lg font-medium">Séances sur cet appareil</h2>
+        <section aria-labelledby="seances" className="flex flex-col gap-4">
+          <h2
+            id="seances"
+            className="flex items-baseline justify-between gap-4 font-chiffres text-[1.625rem] leading-none font-semibold"
+          >
+            Séances sur cet appareil
             {seances.length > 0 && (
-              <span className="font-chiffres text-xl font-semibold text-gris">
-                {seances.length}
-              </span>
+              <span className="font-sans text-sm font-normal text-gris">{seances.length}</span>
             )}
-          </div>
+          </h2>
           {seances.length === 0 ? (
             <p className="text-gris">Ta première séance apparaîtra ici.</p>
           ) : (
-            parMois(seances).map(([mois, duMois]) => (
-              <div key={mois} className="flex flex-col gap-2">
-                <h3 className="flex items-baseline justify-between text-sm text-gris">
-                  <span className="capitalize">{moisLong(mois)}</span>
-                  {duMois.length > 1 ? `${duMois.length} séances` : '1 séance'}
-                </h3>
-                <ul className="divide-y divide-trait groupe">
+            // les deux derniers mois ouverts, les plus anciens repliés sous leur titre
+            parMois(seances).map(([mois, duMois], index) => (
+              <details key={mois} open={index < 2} className="group">
+                <summary className="flex h-12 cursor-pointer list-none items-center gap-3 border-b border-encre [&::-webkit-details-marker]:hidden">
+                  <span className="flex-1 font-medium first-letter:uppercase">
+                    {moisLong(mois)}
+                  </span>
+                  <span className="text-sm text-gris">
+                    {duMois.length > 1 ? `${duMois.length} séances` : '1 séance'}
+                  </span>
+                  <Chevron className="size-5 text-gris transition-transform group-open:rotate-180" />
+                </summary>
+                <ul>
                   {duMois.map((seance) => {
                     const jour = jourDe(seance.date);
                     return (
-                      <li key={seance.id}>
+                      <li key={seance.id} className="border-b border-trait">
                         <Link
                           href={`/seance?id=${seance.id}`}
                           prefetch={false}
                           onClick={sansRequete}
-                          className="flex items-center gap-4 px-4 py-3 active:bg-releve"
+                          className="-mx-2 flex items-center gap-4 rounded-xl px-2 py-3 outline-accent focus-visible:outline-2 active:bg-surface lg:hover:bg-surface"
                         >
-                          <div className="flex size-12 shrink-0 flex-col items-center justify-center rounded-xl bg-accent-pale text-accent-fonce">
+                          <div className="flex size-12 shrink-0 flex-col items-center justify-center rounded-xl bg-surface">
                             <span className="font-chiffres text-2xl leading-none font-semibold">
                               {jour.numero}
                             </span>
-                            <span className="text-[11px] leading-tight">
+                            <span className="text-[11px] leading-tight text-gris">
                               {jour.semaine.slice(0, 3)}
                             </span>
                           </div>
                           <div className="min-w-0 flex-1">
-                            <p className="truncate">{nomDuSite(seance.siteId)}</p>
+                            <p className="truncate font-medium">{nomDuSite(seance.siteId)}</p>
                             <p className="text-sm text-gris">{contenu(comptes.get(seance.id))}</p>
                           </div>
                           <Chevron className="size-5 shrink-0 -rotate-90 text-gris" />
@@ -234,7 +247,7 @@ export function ListeSeances({
                     );
                   })}
                 </ul>
-              </div>
+              </details>
             ))
           )}
         </section>
