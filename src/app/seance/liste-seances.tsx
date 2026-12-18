@@ -139,7 +139,7 @@ export function ListeSeances({ synchro }: { synchro: Synchro }) {
               )}
               <button
                 disabled={!siteId}
-                className="bouton h-16 rounded-2xl bg-accent text-xl text-white active:bg-accent-presse"
+                className="bouton h-16 rounded-2xl bg-accent text-xl text-sur-accent active:bg-accent-presse"
               >
                 Commencer
               </button>

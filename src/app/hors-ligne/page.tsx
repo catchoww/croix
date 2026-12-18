@@ -13,7 +13,7 @@ export default function HorsLigne() {
       </p>
       <Link
         href="/seance"
-        className="mt-5 bouton h-14 rounded-2xl bg-accent text-lg text-white active:bg-accent-presse"
+        className="mt-5 bouton h-14 rounded-2xl bg-accent text-lg text-sur-accent active:bg-accent-presse"
       >
         Noter une séance
       </Link>

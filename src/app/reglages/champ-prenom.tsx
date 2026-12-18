@@ -32,7 +32,7 @@ export function ChampPrenom({ prenom }: { prenom: string }) {
         />
         <button
           disabled={enCours}
-          className="bouton h-12 shrink-0 rounded-2xl bg-accent px-5 text-white active:bg-accent-presse"
+          className="bouton h-12 shrink-0 rounded-2xl bg-accent px-5 text-sur-accent active:bg-accent-presse"
         >
           Enregistrer
         </button>

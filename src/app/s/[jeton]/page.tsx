@@ -93,7 +93,7 @@ async function Contenu({ params }: { params: Promise<{ jeton: string }> }) {
               {tentative.enchainee && (
                 <span
                   className={`shrink-0 rounded-full px-3 py-1 text-sm ${
-                    tentative.croix ? 'bg-accent text-white' : 'bg-releve text-gris'
+                    tentative.croix ? 'bg-accent text-sur-accent' : 'bg-releve text-gris'
                   }`}
                 >
                   {tentative.croix ? 'croix' : 'répétition'}
@@ -111,7 +111,7 @@ async function Contenu({ params }: { params: Promise<{ jeton: string }> }) {
         </p>
         <Link
           href="/connexion"
-          className="bouton h-12 rounded-xl bg-accent px-5 text-white active:bg-accent-presse"
+          className="bouton h-12 rounded-xl bg-accent px-5 text-sur-accent active:bg-accent-presse"
         >
           Tenir mon carnet
         </Link>

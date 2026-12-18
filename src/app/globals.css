@@ -5,48 +5,60 @@
   --font-chiffres: var(--font-barlow-condensed);
 }
 
-/* Thème clair, « magnésie » : des blocs blancs posés sur un gris froid */
+/* Thème clair, celui d'un topo imprimé : la page blanche, la pierre pour ce qui se range ou se
+   touche, l'encre pour les actions. La couleur vient des cotations et des photos. */
 @theme {
-  --color-fond: #f2f3f6;
-  --color-surface: #ffffff;
-  --color-releve: #e9ebf0;
+  --color-fond: #ffffff;
+  --color-surface: #f3f4f1;
+  --color-releve: #e8eae5;
   /* le choix actif d'un sélecteur, posé sur releve */
   --color-pastille: #ffffff;
-  --color-encre: #14171d;
-  --color-gris: #5f6676;
-  --color-gris-clair: #b4b9c4;
-  --color-trait: #e4e6ec;
-  --color-accent: #5b4bdb;
-  --color-accent-presse: #4a3bc4;
-  --color-accent-pale: #ebe8fd;
-  --color-accent-clair: #a69def;
-  --color-accent-fonce: #3d31a8;
+  --color-encre: #15171a;
+  --color-gris: #5c626a;
+  --color-gris-clair: #b9bdb6;
+  --color-trait: #dcdfd9;
+  --color-accent: #15171a;
+  --color-accent-presse: #34383d;
+  --color-accent-pale: #e8eae5;
+  --color-accent-clair: #c4c8c1;
+  --color-accent-fonce: #15171a;
+  /* le texte posé sur l'encre d'un bouton principal */
+  --color-sur-accent: #ffffff;
+  /* les tranches de cotations, comme les circuits peints de Fontainebleau */
+  --color-bande-jaune: #f2bf1d;
+  --color-bande-orange: #ef7a22;
+  --color-bande-bleu: #2462d6;
+  --color-bande-rouge: #d4312a;
+  --color-bande-noir: #15171a;
+  --color-sur-bande-noir: #ffffff;
   /* la visionneuse de photos reste sombre dans les deux thèmes */
   --color-noir: #0b0d11;
   --color-ok: #1a7a50;
   --color-attente: #9a5f06;
   --color-erreur: #b42318;
   --color-erreur-pale: #fdeceb;
-  /* la pluie des sites, seule couleur de donnée hors du violet */
   --color-pluie: #2e7cc4;
 }
 
-/* Thème sombre, la nuit au pied des blocs : du graphite bleuté, des surfaces un peu plus claires
-   à la place des ombres, un violet plus lumineux pour rester lisible */
+/* Thème sombre, la nuit au pied des blocs : du graphite, des surfaces un peu plus claires à la
+   place des ombres, et l'encre qui s'inverse */
 [data-theme='sombre'] {
-  --color-fond: #0e1117;
-  --color-surface: #171b23;
-  --color-releve: #222733;
-  --color-pastille: #3a4153;
-  --color-encre: #eef0f4;
-  --color-gris: #9aa2b2;
-  --color-gris-clair: #4b5262;
-  --color-trait: #262b36;
-  --color-accent: #6c5ef0;
-  --color-accent-presse: #5a4cdc;
-  --color-accent-pale: #231f46;
-  --color-accent-clair: #463f8f;
-  --color-accent-fonce: #b9b1ff;
+  --color-fond: #101214;
+  --color-surface: #181b1e;
+  --color-releve: #22262a;
+  --color-pastille: #30353b;
+  --color-encre: #eceef0;
+  --color-gris: #a2a8b0;
+  --color-gris-clair: #474c53;
+  --color-trait: #2a2e33;
+  --color-accent: #eceef0;
+  --color-accent-presse: #c9cdd2;
+  --color-accent-pale: #22262a;
+  --color-accent-clair: #4a4f56;
+  --color-accent-fonce: #eceef0;
+  --color-sur-accent: #101214;
+  --color-bande-noir: #e9ebee;
+  --color-sur-bande-noir: #101214;
   --color-ok: #3ccf8e;
   --color-attente: #f0b44c;
   --color-erreur: #ff7a6e;
@@ -73,7 +85,7 @@
 }
 
 @utility titre-page {
-  @apply font-chiffres text-5xl leading-none font-semibold tracking-tight;
+  @apply font-chiffres text-5xl leading-[0.92] font-bold tracking-tight text-balance lg:text-7xl;
 }
 
 /* Leaflet arrive avec ses propres couleurs : on les aligne sur le thème */

@@ -324,7 +324,7 @@ function Passage({ tentative, statut }: { tentative: Tentative; statut?: string 
       {statut && (
         <span
           className={`shrink-0 rounded-full px-3 py-1 text-sm ${
-            statut === 'croix' ? 'bg-accent text-white' : 'bg-trait text-gris'
+            statut === 'croix' ? 'bg-accent text-sur-accent' : 'bg-trait text-gris'
           }`}
         >
           {statut}

@@ -36,7 +36,7 @@ async function Profil() {
       <header className="flex items-center gap-4">
         <span
           aria-hidden="true"
-          className="flex size-16 shrink-0 items-center justify-center rounded-full bg-accent font-chiffres text-3xl font-semibold text-white"
+          className="flex size-16 shrink-0 items-center justify-center rounded-full bg-accent font-chiffres text-3xl font-semibold text-sur-accent"
         >
           {initiales(nom || utilisateur.email)}
         </span>
@@ -252,7 +252,7 @@ function PremiersPas({ sites, seances }: { sites: number; seances: number }) {
             <span
               className={`flex size-9 shrink-0 items-center justify-center rounded-full font-chiffres text-lg font-semibold ${
                 etape.fait
-                  ? 'bg-accent text-white'
+                  ? 'bg-accent text-sur-accent'
                   : index === suivante
                     ? 'border-2 border-accent text-accent-fonce'
                     : 'border border-trait text-gris'
@@ -279,7 +279,7 @@ function PremiersPas({ sites, seances }: { sites: number; seances: number }) {
               {index === suivante && etape.lien && (
                 <Link
                   href={etape.lien.href}
-                  className="mt-2 bouton h-12 rounded-xl bg-accent px-5 text-white active:bg-accent-presse"
+                  className="mt-2 bouton h-12 rounded-xl bg-accent px-5 text-sur-accent active:bg-accent-presse"
                 >
                   {etape.lien.libelle}
                 </Link>

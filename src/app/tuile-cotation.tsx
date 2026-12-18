@@ -19,7 +19,7 @@ export function TuileCotation({
   return (
     <span
       className={`flex size-12 shrink-0 items-center justify-center rounded-xl font-chiffres text-xl font-semibold ${
-        pleine ? 'bg-accent text-white' : 'bg-accent-pale text-accent-fonce'
+        pleine ? 'bg-accent text-sur-accent' : 'bg-accent-pale text-accent-fonce'
       }`}
     >
       {cotation}

@@ -83,7 +83,7 @@ export function FormulaireConnexion() {
       )}
       <button
         disabled={enCours}
-        className="bouton h-14 rounded-2xl bg-accent text-lg text-white active:bg-accent-presse"
+        className="bouton h-14 rounded-2xl bg-accent text-lg text-sur-accent active:bg-accent-presse"
       >
         Se connecter
       </button>
@@ -117,7 +117,7 @@ export function FormulaireConnexion() {
         )}
         <button
           disabled={enCours}
-          className="bouton h-14 rounded-2xl bg-accent text-lg text-white active:bg-accent-presse"
+          className="bouton h-14 rounded-2xl bg-accent text-lg text-sur-accent active:bg-accent-presse"
         >
           {enCours ? 'Envoi du code…' : 'Recevoir un code'}
         </button>

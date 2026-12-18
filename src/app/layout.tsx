@@ -13,7 +13,7 @@ const instrumentSans = Instrument_Sans({
 const barlowCondensed = Barlow_Condensed({
   variable: '--font-barlow-condensed',
   subsets: ['latin'],
-  weight: ['500', '600'],
+  weight: ['500', '600', '700'],
 });
 
 export const metadata: Metadata = {
@@ -24,8 +24,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#f2f3f6' },
-    { media: '(prefers-color-scheme: dark)', color: '#0e1117' },
+    { media: '(prefers-color-scheme: light)', color: '#ffffff' },
+    { media: '(prefers-color-scheme: dark)', color: '#101214' },
   ],
 };
 

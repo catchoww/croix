@@ -104,7 +104,7 @@ export function FiltresCarnet({
             ['12m', '12 derniers mois'],
           ]}
         />
-        <button className="bouton h-12 rounded-2xl bg-accent text-white active:bg-accent-presse">
+        <button className="bouton h-12 rounded-2xl bg-accent text-sur-accent active:bg-accent-presse">
           Filtrer
         </button>
         {actifs > 0 && (

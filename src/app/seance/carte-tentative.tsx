@@ -122,7 +122,7 @@ export function CarteTentative({
             type="button"
             aria-pressed={tentative.enchainee}
             onClick={() => changer({ enchainee: !tentative.enchainee })}
-            className="bouton h-16 rounded-2xl bg-releve text-xl active:bg-gris-clair/50 aria-pressed:bg-accent aria-pressed:text-white"
+            className="bouton h-16 rounded-2xl bg-releve text-xl active:bg-gris-clair/50 aria-pressed:bg-accent aria-pressed:text-sur-accent"
           >
             {tentative.enchainee && <Coche />}
             Enchaînée

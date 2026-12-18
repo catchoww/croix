@@ -41,7 +41,7 @@ export function FormulaireLigne({
     return (
       <button
         onClick={() => setOuvert(true)}
-        className="bouton h-14 rounded-2xl bg-accent text-lg text-white active:bg-accent-presse"
+        className="bouton h-14 rounded-2xl bg-accent text-lg text-sur-accent active:bg-accent-presse"
       >
         Ajouter une ligne
       </button>
@@ -76,7 +76,7 @@ export function FormulaireLigne({
       )}
       <button
         disabled={enCours}
-        className="bouton h-14 rounded-2xl bg-accent text-lg text-white active:bg-accent-presse"
+        className="bouton h-14 rounded-2xl bg-accent text-lg text-sur-accent active:bg-accent-presse"
       >
         Ajouter la ligne
       </button>

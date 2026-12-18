@@ -7,7 +7,7 @@ function Croix({ index, premierCoup }: { index: number; premierCoup: boolean }) 
     <svg
       viewBox="0 0 32 32"
       aria-hidden="true"
-      className={`size-10 ${premierCoup ? 'text-white' : 'text-white/45'}`}
+      className={`size-10 ${premierCoup ? 'text-sur-accent' : 'text-sur-accent/45'}`}
       style={{ rotate: `${((index * 37) % 11) - 5}deg` }}
     >
       <path
@@ -29,14 +29,14 @@ export function CroixDuMois({ mois, croix }: { mois: string; croix: EntreeDuCarn
   return (
     <section
       aria-labelledby="mois"
-      className="flex flex-col gap-5 rounded-[2rem] bg-accent p-5 text-white"
+      className="flex flex-col gap-5 rounded-[2rem] bg-accent p-5 text-sur-accent"
     >
       <div className="flex items-end justify-between gap-4">
         <div>
           <h2 id="mois" className="font-chiffres text-6xl leading-[0.85] font-semibold capitalize">
             {nom}
           </h2>
-          <p className="mt-2 text-white/90">
+          <p className="mt-2 text-sur-accent/90">
             {croix.length === 0
               ? `Pas encore de croix en ${nom}.`
               : premierCoup > 0
@@ -47,7 +47,7 @@ export function CroixDuMois({ mois, croix }: { mois: string; croix: EntreeDuCarn
         {croix.length > 0 && (
           <p className="text-right font-chiffres text-6xl leading-[0.85] font-semibold">
             {croix.length}
-            <span className="block font-sans text-sm font-normal text-white/90">croix</span>
+            <span className="block font-sans text-sm font-normal text-sur-accent/90">croix</span>
           </p>
         )}
       </div>
@@ -58,7 +58,7 @@ export function CroixDuMois({ mois, croix }: { mois: string; croix: EntreeDuCarn
             {croix.map((entree, index) => (
               <li key={entree.id} className="flex flex-col items-center">
                 <Croix index={index} premierCoup={entree.style !== 'APRES_TRAVAIL'} />
-                <span className="font-chiffres text-sm leading-none font-semibold text-white/90">
+                <span className="font-chiffres text-sm leading-none font-semibold text-sur-accent/90">
                   {entree.cotation ?? '–'}
                 </span>
                 <span className="sr-only">
@@ -68,7 +68,7 @@ export function CroixDuMois({ mois, croix }: { mois: string; croix: EntreeDuCarn
               </li>
             ))}
           </ol>
-          <p className="flex gap-5 text-sm text-white/90">
+          <p className="flex gap-5 text-sm text-sur-accent/90">
             <span className="flex items-center gap-2">
               <span className="size-2.5 rounded-full bg-white" />
               du premier coup

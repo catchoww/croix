@@ -202,7 +202,7 @@ function Placement({
         <div className="flex gap-2">
           <button
             disabled={enCours || !point}
-            className="bouton h-12 flex-1 rounded-2xl bg-accent text-white active:bg-accent-presse"
+            className="bouton h-12 flex-1 rounded-2xl bg-accent text-sur-accent active:bg-accent-presse"
           >
             Enregistrer
           </button>
