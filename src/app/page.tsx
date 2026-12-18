@@ -65,17 +65,27 @@ async function Profil() {
 
       <EtatEnvoi />
 
-      {/* Sur grand écran, les derniers passages montent à droite des chiffres et de la carte ;
-          l'ordre du téléphone reste celui de la page */}
+      {/* Sur grand écran, les derniers passages montent à droite des chiffres et de la carte.
+          Sans passage, c'est la carte qui prend la colonne de droite, à côté des premiers pas ;
+          seuls, les premiers pas gardent une largeur de lecture. L'ordre du téléphone reste
+          celui de la page. */}
       <div className="flex flex-col gap-8 lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-10">
-        <div className="lg:col-start-1 lg:row-start-1">
+        <div
+          className={
+            accueil.sites > 0 || accueil.derniers.length > 0
+              ? 'lg:col-start-1 lg:row-start-1'
+              : 'lg:col-span-2 lg:max-w-2xl'
+          }
+        >
           {accueil.croix === 0 ? (
             <PremiersPas sites={accueil.sites} seances={accueil.seances} />
           ) : (
             <Chiffres croix={accueil.croix} max={accueil.max} />
           )}
         </div>
-        {accueil.sites > 0 && <TesLieux carte={accueil.carte} />}
+        {accueil.sites > 0 && (
+          <TesLieux carte={accueil.carte} aDroite={accueil.derniers.length === 0} />
+        )}
         {accueil.recents.length > 0 && <LieuxRecents lieux={accueil.recents} />}
         {accueil.derniers.length > 0 && <DerniersPassages entrees={accueil.derniers} />}
       </div>
@@ -136,11 +146,11 @@ function EnTete({ id, titre, lien }: { id: string; titre: string; lien?: [string
   );
 }
 
-function TesLieux({ carte }: { carte: Accueil['carte'] }) {
+function TesLieux({ carte, aDroite }: { carte: Accueil['carte']; aDroite: boolean }) {
   return (
     <section
       aria-labelledby="tes-lieux"
-      className="flex flex-col gap-3 lg:col-start-1 lg:row-start-2"
+      className={`flex flex-col gap-3 ${aDroite ? 'lg:col-start-2 lg:row-start-1' : 'lg:col-start-1 lg:row-start-2'}`}
     >
       <EnTete
         id="tes-lieux"
@@ -180,10 +190,7 @@ function TesLieux({ carte }: { carte: Accueil['carte'] }) {
 function LieuxRecents({ lieux }: { lieux: Accueil['recents'] }) {
   const ce = aujourdhui();
   return (
-    <section
-      aria-labelledby="lieux-recents"
-      className="flex flex-col gap-3 lg:col-span-2 lg:row-start-3"
-    >
+    <section aria-labelledby="lieux-recents" className="flex flex-col gap-3 lg:col-span-2">
       <EnTete id="lieux-recents" titre="Lieux récents" />
       <ul className="-mx-5 flex snap-x [scrollbar-width:none] gap-3 overflow-x-auto px-5 pb-1 lg:mx-0 lg:grid lg:grid-cols-3 lg:overflow-visible lg:px-0">
         {lieux.map((lieu) => (
