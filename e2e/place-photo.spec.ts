@@ -25,6 +25,18 @@ async function laFissure() {
   });
 }
 
+// une photo unie de 400 × 300 pour le secteur
+async function photographier(secteurId: string) {
+  const image = await sharp({
+    create: { width: 400, height: 300, channels: 3, background: '#7a6a58' },
+  })
+    .jpeg()
+    .toBuffer();
+  await prisma.photo.create({
+    data: { id: randomUUID(), secteurId, image, miniature: image, largeur: 400, hauteur: 300 },
+  });
+}
+
 let secteurDepart: string;
 
 test.beforeAll(async () => {
@@ -107,21 +119,7 @@ test('une ligne se place sur la photo du site au doigt, s’ajuste, puis la quit
   page,
 }) => {
   const ligne = await laFissure();
-  const image = await sharp({
-    create: { width: 400, height: 300, channels: 3, background: '#7a6a58' },
-  })
-    .jpeg()
-    .toBuffer();
-  await prisma.photo.create({
-    data: {
-      id: randomUUID(),
-      secteurId: ligne.secteurId,
-      image,
-      miniature: image,
-      largeur: 400,
-      hauteur: 300,
-    },
-  });
+  await photographier(ligne.secteurId);
 
   await page.goto(`/lignes/${ligne.id}?vue=infos`);
   await page.getByRole('button', { name: 'Placer le bloc sur la photo du site' }).click();
@@ -163,4 +161,33 @@ test('une ligne se place sur la photo du site au doigt, s’ajuste, puis la quit
   await page.getByRole('button', { name: 'Enregistrer' }).click();
   await expect(page.getByRole('region', { name: 'Sur la photo', exact: true })).toBeVisible();
   expect(await laFissure()).toMatchObject({ photoX: 0.55, photoY: 0.49 });
+});
+
+test('les lignes placées s’affichent sur la photo du site et s’ouvrent d’un toucher', async ({
+  page,
+}) => {
+  const ligne = await laFissure();
+  await photographier(ligne.secteurId);
+
+  await page.goto(`/sites/${ligne.secteur.siteId}`);
+  await expect(
+    page.getByText('Chaque ligne se place sur la photo depuis son onglet Infos.'),
+  ).toBeVisible();
+
+  await prisma.ligne.update({ where: { id: ligne.id }, data: { photoX: 0.3, photoY: 0.6 } });
+  await page.reload();
+  const pastille = page.getByRole('link', { name: 'La Fissure, 6A', exact: true });
+  await expect(pastille).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Le Toit, 6B', exact: true })).toHaveCount(0);
+  await expect(page.getByText('Chaque ligne se place sur la photo')).toHaveCount(0);
+
+  // la pastille tombe à sa place, en proportion de la photo
+  const photo = await page.getByRole('figure').boundingBox();
+  const repere = await pastille.boundingBox();
+  expect(repere!.x + repere!.width / 2).toBeCloseTo(photo!.x + photo!.width * 0.3, 0);
+  expect(repere!.y + repere!.height / 2).toBeCloseTo(photo!.y + photo!.height * 0.6, 0);
+
+  await pastille.click();
+  await expect(page).toHaveURL(`/lignes/${ligne.id}`);
+  await expect(page.getByRole('heading', { name: 'La Fissure' })).toBeVisible();
 });
