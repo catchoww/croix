@@ -9,7 +9,15 @@ import { TuileCotation } from '../tuile-cotation';
 export const colonnesCarnet =
   'grid-cols-[auto_minmax(0,1fr)_auto] lg:grid-cols-[3.25rem_minmax(0,1.4fr)_minmax(0,1fr)_8rem_5rem_6.5rem]';
 
-export function LigneDuCarnet({ entree }: { entree: EntreeDuCarnet }) {
+// Dans le carnet, la ligne s'étale en tableau sur grand écran ; ailleurs, elle reste compacte
+export function LigneDuCarnet({
+  entree,
+  tableau = false,
+}: {
+  entree: EntreeDuCarnet;
+  tableau?: boolean;
+}) {
+  const colonne = tableau ? 'hidden lg:block' : 'hidden';
   const style = entree.style && libellesStyle[entree.style].toLowerCase();
   const essais = `${entree.essais} ${entree.essais > 1 ? 'essais' : 'essai'}`;
   const details = [entree.site, style, essais, entree.mode === 'MOULINETTE' && 'moulinette'].filter(
@@ -20,19 +28,21 @@ export function LigneDuCarnet({ entree }: { entree: EntreeDuCarnet }) {
     <li className="border-b border-trait">
       <Link
         href={`/lignes/${entree.ligneId}`}
-        className={`-mx-2 grid items-center gap-3 rounded-xl px-2 py-3 outline-accent focus-visible:outline-2 active:bg-surface lg:gap-5 lg:hover:bg-surface ${colonnesCarnet}`}
+        className={`-mx-2 grid items-center gap-3 rounded-xl px-2 py-3 outline-accent focus-visible:outline-2 active:bg-surface lg:hover:bg-surface ${tableau ? `lg:gap-5 ${colonnesCarnet}` : 'grid-cols-[auto_minmax(0,1fr)_auto]'}`}
       >
         <TuileCotation cotation={entree.cotation} />
         <div className="min-w-0">
           <p className="truncate font-medium">{entree.nom}</p>
-          <p className="truncate text-sm text-gris lg:hidden">{details.join(', ')}</p>
+          <p className={`truncate text-sm text-gris ${tableau ? 'lg:hidden' : ''}`}>
+            {details.join(', ')}
+          </p>
         </div>
-        <p className="hidden truncate text-gris lg:block">{entree.site}</p>
-        <p className="hidden text-gris first-letter:uppercase lg:block">
+        <p className={`truncate text-gris ${colonne}`}>{entree.site}</p>
+        <p className={`text-gris first-letter:uppercase ${colonne}`}>
           {style ?? '–'}
           {entree.mode === 'MOULINETTE' && <span className="block text-sm">moulinette</span>}
         </p>
-        <p className="hidden text-gris lg:block">{essais}</p>
+        <p className={`text-gris ${colonne}`}>{essais}</p>
         <div className="text-right">
           <p className="flex items-center justify-end gap-1 font-chiffres text-lg leading-tight font-semibold">
             {entree.croix && <CroixStylo className="size-4" />}

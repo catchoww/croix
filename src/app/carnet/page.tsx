@@ -121,7 +121,7 @@ async function ContenuCarnet({
               </h2>
               <ul>
                 {duMois.map((entree) => (
-                  <LigneDuCarnet key={entree.id} entree={entree} />
+                  <LigneDuCarnet key={entree.id} entree={entree} tableau />
                 ))}
               </ul>
             </section>
