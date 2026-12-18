@@ -247,7 +247,7 @@ L’API Background Sync n’existe pas sur Safari, d’où la synchro déclench�
 | `/connexion`                            | code par e-mail, GitHub, compte démo                                                                                                                      |
 | `/seance`                               | nouvelle séance : choix du site, lu dans IndexedDB pour marcher hors ligne                                                                                |
 | `/seance?id=<uuid>`                     | saisie d’une séance : grosses cibles (+1 essai, enchaînée, style), utilisables d’une main, mains pleines de magnésie, et lisibles en plein soleil         |
-| `/carnet`                               | toutes les croix et répétitions, filtres dans l’URL pour pouvoir partager une vue                                                                         |
+| `/carnet`                               | toutes les croix et répétitions par mois, filtres dans l’URL pour pouvoir partager une vue                                                                |
 | `/progression`                          | le mois en croix, puis onglets bloc et voie : pyramide, cotation max, volume                                                                              |
 | `/sites`, `/sites/[id]`, `/lignes/[id]` | les lieux et leur carte ; un site en onglets (lignes, séances, infos : carte, adresse, pluie) ; une ligne avec ses photos, puis ses passages et ses infos |
 | `/api/sync`                             | point d’entrée de la synchronisation                                                                                                                      |
@@ -259,21 +259,22 @@ Lecture en Server Components, écriture en Server Actions validées par Zod. `/s
 
 ### Interface
 
-Pensée pour être lue dehors et utilisée d’une main, en thème clair comme en sombre :
+Pensée comme un topo d’escalade, à lire dehors et à utiliser d’une main, en thème clair comme en sombre :
 
-- deux thèmes, « magnésie » le jour (blocs blancs sur un gris froid `#f2f3f6`, texte `#14171d`) et graphite bleuté la nuit (`#0e1117`, des surfaces plus claires à la place des ombres) ; par défaut l’app suit le réglage du téléphone, et les réglages permettent de forcer l’un ou l’autre ;
-- une seule couleur d’action, le violet des dégaines (`#5b4bdb`, éclairci en `#6c5ef0` la nuit), réservée aux boutons principaux et aux éléments actifs ;
-- Instrument Sans pour le texte, Barlow Condensed pour les titres et tous les chiffres (cotations, dates, compteurs), qui restent lisibles en grand sans prendre de place ;
-- les listes sont rangées dans des blocs arrondis séparés par des filets, comme les réglages d’un téléphone, et les boutons secondaires sont des surfaces pleines plutôt que des contours ;
-- les chiffres passent en premier : la cotation max et la pyramide sont mises en avant dès qu’il y a des croix ;
+- des pages blanches, des zones en gris pierre (`#f3f4f1`) et l’encre (`#15171a`) pour le texte et les actions ; la nuit, les mêmes rôles passent en graphite (`#101214`) avec une encre claire. Par défaut l’app suit le réglage du téléphone, et les réglages permettent de forcer l’un ou l’autre ;
+- la couleur vient des cotations, comme les circuits peints de Bleau : jaune jusqu’au 5, orange pour le 6a, bleu pour le 6b, rouge pour le 6c, noir à partir du 7, en bloc comme en voie (`bandeDe` dans `src/domaine/cotations.ts`). Les tuiles de cotation, les repères sur les photos et les cartes, le tracé d’une ligne, la pyramide et les croix du mois en prennent la teinte ; une cotation de salle sans échelle reste en gris ;
+- la croix de la marque est tracée comme au stylo, deux traits effilés : c’est elle qui marque une ligne faite, toujours accompagnée de sa date ou d’un libellé pour ne pas être prise pour un bouton de fermeture ;
+- Instrument Sans pour le texte, Barlow Condensed en gras pour les titres et tous les chiffres (cotations, dates, compteurs) ;
+- des listes ouvertes, séparées par des filets, plutôt que des blocs arrondis ; les chiffres d’en-tête ne sont pas encadrés, glissés dans une phrase ou alignés sur une ligne ;
+- les parties d’une page sont des onglets soulignés ; un choix entre deux vues de la même chose (bloc ou voie, toutes, à faire ou faites, croix ou répétitions) prend la forme de segments avec leurs comptes. Le choix vit dans l’adresse : il se partage et le retour arrière le retrouve ;
+- un site se parcourt secteur par secteur : sa photo porte des pastilles numérotées dans la couleur de chaque ligne, et la liste à côté suit les mêmes numéros ;
 - cibles d’au moins 44 px, les actions principales en bas de l’écran, sous le pouce ;
-- une barre de navigation qui flotte en bas : Profil, Carnet, Lieux, Progrès, et au centre le bouton Séance, carré violet à la croix de la marque ;
-- sur ordinateur, à partir de 1024 px, la même barre devient une colonne à gauche, Séance en tête, et les pages s’élargissent : le profil passe sur deux colonnes, la carte des lieux reste à côté de la liste, la photo d’un secteur se place à gauche de ses lignes et celles d’une ligne à gauche de ses onglets ; le carnet, la progression et les séances gagnent seulement en largeur. Le téléphone garde sa mise en page ;
-- les pages les plus remplies, celle d’un site et celle d’une ligne, se rangent en onglets dont le choix vit dans l’adresse : il se partage et le retour arrière le retrouve ;
-- en tête de la progression, les croix du mois sont dessinées comme au stylo sur un panneau violet, chacune un peu penchée : c’est le carnet qu’on remplit ;
+- sur téléphone, une barre posée en bas : Profil, Carnet, Lieux, Progression, et au centre le bouton + qui ouvre une séance ; les photos et les cartes vont d’un bord à l’autre ;
+- sur ordinateur, à partir de 1024 px, la barre devient une colonne en gris pierre, la marque en tête et « Nouvelle séance » en bas, présente aussi pendant la saisie. Les pages passent sur deux colonnes : la photo d’un secteur ou d’une ligne reste à gauche pendant qu’on parcourt la liste, le carnet devient un tableau, la saisie d’une séance met l’ajout de lignes à droite des lignes notées ;
+- en tête de la progression, les croix du mois sur un panneau à l’encre, chacune un peu penchée ; tant que le mois commence sans croix, le précédent garde la place ;
 - les cartes gardent les tuiles d’OpenStreetMap, adoucies le jour et inversées par un filtre CSS la nuit.
 
-Les couleurs et les polices sont déclarées dans `src/app/globals.css`. Le thème sombre redéfinit les mêmes variables sous `[data-theme='sombre']`, posé avant l’affichage par un petit script dans `<head>` (`src/app/theme.ts`) pour éviter un flash blanc. Classes partagées : `champ` pour les saisies, `bouton` pour les boutons, `groupe` pour les blocs de liste, `titre-page` pour les grands titres.
+Les couleurs et les polices sont déclarées dans `src/app/globals.css`. Le thème sombre redéfinit les mêmes variables sous `[data-theme='sombre']`, posé avant l’affichage par un petit script dans `<head>` (`src/app/theme.ts`) pour éviter un flash blanc. Classes partagées : `champ` pour les saisies, `bouton` pour les boutons, `groupe` pour les blocs de réglages, `titre-page` pour les grands titres.
 
 ## Stack
 

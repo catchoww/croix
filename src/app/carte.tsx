@@ -3,6 +3,7 @@
 import 'leaflet/dist/leaflet.css';
 import type { LatLngTuple, LayerGroup, Map as CarteLeaflet } from 'leaflet';
 import { useRouter } from 'next/navigation';
+import { bandeDe } from '@/domaine/cotations';
 import { useEffect, useRef, useState } from 'react';
 
 // Un site est une épingle ; une ligne, une pastille à sa cotation. Les voisines se montrent
@@ -27,7 +28,7 @@ const ZOOM_COTATIONS = 18;
 // La marque dans une épingle, aux couleurs de l'app
 const epingle = `<svg viewBox="0 0 32 40" width="32" height="40" aria-hidden="true">
   <path d="M16 38.5S29 26.6 29 16A13 13 0 0 0 3 16c0 10.6 13 22.5 13 22.5Z" style="fill: var(--color-accent)" stroke="#fff" stroke-width="2"/>
-  <path d="m11.5 11.5 9 9m0-9-9 9" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>
+  <path fill="#fff" d="M10.7 10.7c3.1 1.5 5.9 3.9 8.3 7.3-3.5-2.1-6.3-4.5-8.3-7.3ZM21.3 10.1c-2 3.1-4.6 6.1-7.4 8.4 1.6-3.3 4.2-6.2 7.4-8.4Z"/>
 </svg>`;
 
 type Proprietes = {
@@ -109,10 +110,13 @@ export function Carte({
       iconSize: [32, 40],
       iconAnchor: [16, 39],
     });
-    const iconeLigne = (repere: Repere) =>
+    const iconeLigne = (
+      repere: Repere,
+      bande = repere.cotation ? bandeDe(repere.cotation) : undefined,
+    ) =>
       L.divIcon({
         className: '',
-        html: `<span class="repere-ligne"${repere.voisine ? ' data-voisine' : ''}>${echapper(repere.cotation ?? '?')}</span>`,
+        html: `<span class="repere-ligne"${repere.voisine ? ' data-voisine' : ''}${bande ? ` data-bande="${bande}"` : ''}>${echapper(repere.cotation ?? '?')}</span>`,
         iconSize: [36, 36],
         iconAnchor: [18, 18],
       });

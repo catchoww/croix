@@ -10,13 +10,14 @@ import { aujourdhui, ilYA, moisLong } from './dates';
 import { EtatEnvoi } from './etat-envoi';
 import { IconeEtoile, IconeReglages, IconeSites } from './icones';
 import { libellesDiscipline, libellesType } from './libelles';
+import { TuileCotation } from './tuile-cotation';
 
 type Accueil = Awaited<ReturnType<typeof accueilDe>>;
 
 export default function Accueil() {
   return (
     <>
-      <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-8 px-5 pt-6 pb-32 lg:max-w-5xl lg:px-10 lg:pt-10 lg:pb-16">
+      <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-8 px-5 pt-6 pb-32 lg:max-w-6xl lg:gap-10 lg:px-12 lg:pt-10 lg:pb-16">
         <Suspense fallback={<p className="text-gris">Chargement du profil…</p>}>
           <Profil />
         </Suspense>
@@ -33,18 +34,16 @@ async function Profil() {
 
   return (
     <>
-      <header className="flex items-center gap-4">
+      <header className="flex items-center gap-4 lg:gap-6">
         <span
           aria-hidden="true"
-          className="flex size-16 shrink-0 items-center justify-center rounded-full bg-accent font-chiffres text-3xl font-semibold text-white"
+          className="flex size-16 shrink-0 items-center justify-center rounded-full bg-accent font-chiffres text-3xl font-semibold text-sur-accent lg:size-20 lg:text-4xl"
         >
           {initiales(nom || utilisateur.email)}
         </span>
         <div className="min-w-0 flex-1">
-          <h1 className="truncate font-chiffres text-4xl leading-none font-semibold">
-            {nom || 'Ton profil'}
-          </h1>
-          <p className="mt-1 text-gris">
+          <h1 className="titre-page max-lg:text-4xl">{nom || 'Ton profil'}</h1>
+          <p className="mt-2 text-gris">
             {accueil.debut
               ? `Grimpe depuis ${moisLong(accueil.debut.slice(0, 7))}`
               : 'Première séance à venir'}
@@ -58,7 +57,7 @@ async function Profil() {
         <Link
           href="/reglages"
           aria-label="Réglages"
-          className="flex size-11 shrink-0 items-center justify-center self-start rounded-xl text-gris active:bg-releve"
+          className="flex size-12 shrink-0 items-center justify-center self-start rounded-2xl bg-surface text-gris active:bg-releve lg:hover:text-encre"
         >
           <IconeReglages className="size-6" />
         </Link>
@@ -97,19 +96,21 @@ function Chiffres({ croix, max }: { croix: number; max: Accueil['max'] }) {
     <Link
       href="/progression"
       aria-label="Voir la progression"
-      className="grid grid-cols-3 divide-x divide-trait groupe py-4 active:bg-releve"
+      className="grid grid-cols-3 items-end gap-4 border-y border-trait py-5 outline-accent focus-visible:outline-2 active:bg-surface"
     >
-      <p className="px-4 text-sm text-gris">
-        <span className="block font-chiffres text-4xl leading-none font-semibold text-encre">
-          {croix}
-        </span>
+      <p className="flex flex-col gap-2 text-sm text-gris">
+        <span className="font-chiffres text-6xl leading-[0.8] font-bold text-encre">{croix}</span>
         croix
       </p>
       {disciplines.map((discipline) => (
-        <p key={discipline} className="px-4 text-sm text-gris">
-          <span className="block font-chiffres text-4xl leading-none font-semibold text-encre">
-            {max[discipline] ?? '–'}
-          </span>
+        <p key={discipline} className="flex flex-col items-start gap-2 text-sm text-gris">
+          {max[discipline] ? (
+            <TuileCotation cotation={max[discipline]} grande />
+          ) : (
+            <span className="font-chiffres text-6xl leading-[0.8] font-bold text-gris-clair">
+              –
+            </span>
+          )}
           max en {libellesDiscipline[discipline].toLowerCase()}
         </p>
       ))}
@@ -119,12 +120,15 @@ function Chiffres({ croix, max }: { croix: number; max: Accueil['max'] }) {
 
 function EnTete({ id, titre, lien }: { id: string; titre: string; lien?: [string, string] }) {
   return (
-    <div className="flex items-baseline justify-between">
-      <h2 id={id} className="text-lg font-medium">
+    <div className="flex items-baseline justify-between gap-4">
+      <h2 id={id} className="font-chiffres text-[1.625rem] leading-none font-semibold">
         {titre}
       </h2>
       {lien && (
-        <Link href={lien[0]} className="text-sm text-accent-fonce">
+        <Link
+          href={lien[0]}
+          className="text-sm text-gris underline decoration-gris-clair underline-offset-4 lg:hover:text-encre"
+        >
           {lien[1]}
         </Link>
       )}
@@ -160,7 +164,7 @@ function TesLieux({ carte }: { carte: Accueil['carte'] }) {
       ) : (
         <Link
           href="/sites"
-          className="flex flex-col items-start gap-2 rounded-2xl border border-dashed border-gris-clair p-5 text-gris active:bg-releve"
+          className="flex flex-col items-start gap-2 rounded-2xl border border-dashed border-gris p-5 text-gris active:bg-surface"
         >
           <IconeSites className="size-6" />
           <span>
@@ -210,7 +214,7 @@ function DerniersPassages({ entrees }: { entrees: Accueil['derniers'] }) {
       className="flex flex-col gap-3 lg:col-start-2 lg:row-span-2 lg:row-start-1"
     >
       <EnTete id="derniers" titre="Derniers blocs et voies" lien={['/carnet', 'Tout le carnet']} />
-      <ul className="divide-y divide-trait groupe">
+      <ul>
         {entrees.map((entree) => (
           <LigneDuCarnet key={entree.id} entree={entree} />
         ))}
@@ -229,7 +233,7 @@ function PremiersPas({ sites, seances }: { sites: number; seances: number }) {
     },
     {
       titre: 'Commence une séance',
-      texte: 'Avec le bouton violet à la croix, dans la barre de navigation, même sans réseau.',
+      texte: 'Avec le bouton + de la barre de navigation, même sans réseau.',
       fait: seances > 0,
       lien: { href: '/seance', libelle: 'Commencer une séance' },
     },
@@ -252,7 +256,7 @@ function PremiersPas({ sites, seances }: { sites: number; seances: number }) {
             <span
               className={`flex size-9 shrink-0 items-center justify-center rounded-full font-chiffres text-lg font-semibold ${
                 etape.fait
-                  ? 'bg-accent text-white'
+                  ? 'bg-accent text-sur-accent'
                   : index === suivante
                     ? 'border-2 border-accent text-accent-fonce'
                     : 'border border-trait text-gris'
@@ -279,7 +283,7 @@ function PremiersPas({ sites, seances }: { sites: number; seances: number }) {
               {index === suivante && etape.lien && (
                 <Link
                   href={etape.lien.href}
-                  className="mt-2 bouton h-12 rounded-xl bg-accent px-5 text-white active:bg-accent-presse"
+                  className="mt-2 bouton h-12 rounded-xl bg-accent px-5 text-sur-accent active:bg-accent-presse"
                 >
                   {etape.lien.libelle}
                 </Link>

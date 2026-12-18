@@ -75,7 +75,7 @@ async function Contenu({ params }: { params: Promise<{ jeton: string }> }) {
         <ul className="divide-y divide-trait groupe">
           {seance.tentatives.map((tentative, index) => (
             <li key={index} className="flex items-center gap-4 px-4 py-3">
-              <TuileCotation cotation={tentative.cotation} pleine={tentative.croix} />
+              <TuileCotation cotation={tentative.cotation} />
               <span className="min-w-0 flex-1">
                 <span className="block truncate">{tentative.nom}</span>
                 <span className="block text-sm text-gris">
@@ -93,7 +93,7 @@ async function Contenu({ params }: { params: Promise<{ jeton: string }> }) {
               {tentative.enchainee && (
                 <span
                   className={`shrink-0 rounded-full px-3 py-1 text-sm ${
-                    tentative.croix ? 'bg-accent text-white' : 'bg-releve text-gris'
+                    tentative.croix ? 'bg-accent text-sur-accent' : 'bg-releve text-gris'
                   }`}
                 >
                   {tentative.croix ? 'croix' : 'répétition'}
@@ -111,7 +111,7 @@ async function Contenu({ params }: { params: Promise<{ jeton: string }> }) {
         </p>
         <Link
           href="/connexion"
-          className="bouton h-12 rounded-xl bg-accent px-5 text-white active:bg-accent-presse"
+          className="bouton h-12 rounded-xl bg-accent px-5 text-sur-accent active:bg-accent-presse"
         >
           Tenir mon carnet
         </Link>

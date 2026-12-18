@@ -6,12 +6,13 @@ import { ListeSeances } from './liste-seances';
 import { SaisieSeance } from './saisie-seance';
 
 export function SeanceHorsLigne() {
-  const id = useSearchParams().get('id');
+  const recherche = useSearchParams();
+  const id = recherche.get('id');
   const synchro = useSynchro();
 
   return id ? (
     <SaisieSeance key={id} id={id} synchro={synchro} />
   ) : (
-    <ListeSeances synchro={synchro} />
+    <ListeSeances synchro={synchro} siteDemande={recherche.get('site')} />
   );
 }

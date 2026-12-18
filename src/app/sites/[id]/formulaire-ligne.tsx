@@ -4,6 +4,7 @@ import { useActionState, useState } from 'react';
 import type { Discipline } from '@/domaine/cotations';
 import type { TypeSite } from '@/domaine/schemas';
 import { ChampsLigne, valeursSaisies, type ValeursLigne } from '../../champs-ligne';
+import { IconePlus } from '../../icones';
 import { libellesDiscipline } from '../../libelles';
 import { Segments } from '../../segments';
 import { ajouterLigne, type EtatFormulaire } from '../actions';
@@ -17,10 +18,12 @@ type Etat = EtatFormulaire & { saisie?: ValeursLigne };
 
 export function FormulaireLigne({
   secteurs,
+  secteurId,
   typeSite,
   ouvertAuDepart,
 }: {
   secteurs: { id: string; nom: string }[];
+  secteurId: string;
   typeSite: TypeSite;
   ouvertAuDepart: boolean;
 }) {
@@ -41,8 +44,9 @@ export function FormulaireLigne({
     return (
       <button
         onClick={() => setOuvert(true)}
-        className="bouton h-14 rounded-2xl bg-accent text-lg text-white active:bg-accent-presse"
+        className="bouton h-12 rounded-2xl bg-surface active:bg-releve lg:hover:bg-releve"
       >
+        <IconePlus className="size-5" />
         Ajouter une ligne
       </button>
     );
@@ -62,6 +66,7 @@ export function FormulaireLigne({
         secteurs={secteurs}
         cotationRequise={!cotationFacultative}
         valeurs={etat.saisie}
+        secteurParDefaut={secteurId}
       />
 
       {etat.erreur && (
@@ -76,7 +81,7 @@ export function FormulaireLigne({
       )}
       <button
         disabled={enCours}
-        className="bouton h-14 rounded-2xl bg-accent text-lg text-white active:bg-accent-presse"
+        className="bouton h-14 rounded-2xl bg-accent text-lg text-sur-accent active:bg-accent-presse"
       >
         Ajouter la ligne
       </button>

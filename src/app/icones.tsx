@@ -88,3 +88,12 @@ export function IconePhoto({ className }: { className?: string }) {
     </Icone>
   );
 }
+
+// une nouvelle séance
+export function IconePlus({ className }: { className?: string }) {
+  return (
+    <Icone className={className}>
+      <path d="M12 5v14M5 12h14" strokeWidth="2.2" />
+    </Icone>
+  );
+}

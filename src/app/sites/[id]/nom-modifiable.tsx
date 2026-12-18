@@ -10,6 +10,7 @@ type Proprietes = {
   id: string;
   nom: string;
   titre: 'h1' | 'h2';
+  idTitre?: string;
   libelleChamp: string;
   renommer: (etat: EtatFormulaire, formData: FormData) => Promise<EtatFormulaire>;
   supprimer: (formData: FormData) => Promise<void>;
@@ -20,12 +21,21 @@ type Proprietes = {
 // Le nom d'un site ou d'un secteur, avec de quoi le renommer ou le supprimer
 export function NomModifiable(proprietes: Proprietes) {
   const [ouvert, setOuvert] = useState(false);
-  const { nom, titre: Titre } = proprietes;
+  const { nom, titre: Titre, idTitre } = proprietes;
 
   if (!ouvert) {
     return (
       <div className="flex items-center justify-between gap-2">
-        <Titre className={Titre === 'h1' ? 'titre-page' : 'text-lg font-medium'}>{nom}</Titre>
+        <Titre
+          id={idTitre}
+          className={
+            Titre === 'h1'
+              ? 'titre-page'
+              : 'font-chiffres text-[1.75rem] leading-none font-semibold tracking-tight'
+          }
+        >
+          {nom}
+        </Titre>
         <button
           type="button"
           onClick={() => setOuvert(true)}
@@ -82,7 +92,7 @@ function Edition({
         <div className="flex gap-2">
           <button
             disabled={enCours}
-            className="bouton h-12 flex-1 rounded-2xl bg-accent text-white active:bg-accent-presse"
+            className="bouton h-12 flex-1 rounded-2xl bg-accent text-sur-accent active:bg-accent-presse"
           >
             Enregistrer
           </button>

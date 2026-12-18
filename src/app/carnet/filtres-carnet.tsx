@@ -13,9 +13,12 @@ type Option = [valeur: string, libelle: string];
 
 export function FiltresCarnet({
   filtres,
+  vue,
   sites,
 }: {
   filtres: Filtres;
+  // croix ou répétitions : choisi à côté, gardé quand on filtre
+  vue?: string;
   sites: { id: string; nom: string }[];
 }) {
   const router = useRouter();
@@ -39,17 +42,16 @@ export function FiltresCarnet({
   const memeDiscipline = filtres.discipline === discipline;
 
   return (
-    <details open={actifs > 0} className="group rounded-3xl bg-surface">
-      <summary className="flex h-12 cursor-pointer list-none items-center justify-between px-4 [&::-webkit-details-marker]:hidden">
+    <details open={actifs > 0} className="group rounded-2xl bg-surface">
+      <summary className="flex h-13 cursor-pointer list-none items-center justify-between px-4 [&::-webkit-details-marker]:hidden">
         <span>
           Filtres
-          {actifs > 0 && (
-            <span className="ml-2 font-chiffres text-lg font-semibold text-accent">{actifs}</span>
-          )}
+          {actifs > 0 && <span className="ml-2 font-chiffres text-lg font-semibold">{actifs}</span>}
         </span>
         <Chevron className="size-5 text-gris transition-transform group-open:rotate-180" />
       </summary>
       <form onSubmit={filtrer} className="flex flex-col gap-3 border-t border-trait p-4">
+        {vue && <input type="hidden" name="vue" value={vue} />}
         <Choix
           nom="discipline"
           libelle="Discipline"
@@ -104,12 +106,12 @@ export function FiltresCarnet({
             ['12m', '12 derniers mois'],
           ]}
         />
-        <button className="bouton h-12 rounded-2xl bg-accent text-white active:bg-accent-presse">
+        <button className="bouton h-12 rounded-2xl bg-accent text-sur-accent active:bg-accent-presse">
           Filtrer
         </button>
         {actifs > 0 && (
           <Link
-            href="/carnet"
+            href={vue ? `/carnet?vue=${vue}` : '/carnet'}
             className="bouton h-11 rounded-2xl font-normal text-gris active:bg-releve"
           >
             Tout afficher

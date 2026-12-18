@@ -10,7 +10,7 @@ export default function Introuvable() {
       </p>
       <Link
         href="/"
-        className="mt-5 bouton h-14 rounded-2xl bg-accent text-lg text-white active:bg-accent-presse"
+        className="mt-5 bouton h-14 rounded-2xl bg-accent text-lg text-sur-accent active:bg-accent-presse"
       >
         Revenir à l’accueil
       </Link>

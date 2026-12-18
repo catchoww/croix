@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-export type Serie = { libelle: string; couleur: string; forme: 'barre' | 'ligne' };
+export type Serie = { libelle: string; couleur: string; forme: 'barre' | 'ligne'; pale?: boolean };
 
 export function Legende({ series }: { series: Serie[] }) {
   return (
@@ -8,7 +8,7 @@ export function Legende({ series }: { series: Serie[] }) {
       {series.map((serie) => (
         <li key={serie.libelle} className="flex items-center gap-2">
           <span
-            className={serie.forme === 'barre' ? 'size-3 rounded-sm' : 'h-0.5 w-3 rounded-full'}
+            className={`${serie.forme === 'barre' ? 'size-3 rounded-sm' : 'h-0.5 w-3 rounded-full'} ${serie.pale ? 'opacity-40' : ''}`}
             style={{ background: `var(--color-${serie.couleur})` }}
           />
           {serie.libelle}
@@ -66,8 +66,8 @@ export function Section({
   return (
     <section className="flex flex-col gap-3">
       <div>
-        <h2 className="text-lg font-medium">{titre}</h2>
-        {sousTitre && <p className="text-sm text-gris">{sousTitre}</p>}
+        <h2 className="font-chiffres text-[1.625rem] leading-none font-semibold">{titre}</h2>
+        {sousTitre && <p className="mt-1.5 text-sm text-gris">{sousTitre}</p>}
       </div>
       {children}
     </section>

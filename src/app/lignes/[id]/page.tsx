@@ -8,15 +8,16 @@ import { nomSecteurGeneral } from '@/domaine/schemas';
 import { ligneDe } from '@/serveur/lieux';
 import { utilisateurConnecte } from '@/serveur/session';
 import { BarreNavigation } from '../../barre-navigation';
-import { Chiffre } from '../../chiffre';
 import { Confirmation } from '../../confirmation';
+import { CroixStylo } from '../../croix-stylo';
 import { dateCourte, jourDe } from '../../dates';
 import { detailsLigne } from '../../details-ligne';
 import { libellesDiscipline, libellesRessenti, libellesStyle } from '../../libelles';
+import { Nombre } from '../../nombre';
 import { Onglets } from '../../onglets';
 import { Retour } from '../../retour';
 import { basculerRetrait, supprimerLigne } from '../../sites/actions';
-import { TuileCotation } from '../../tuile-cotation';
+import { couleursCotation, TuileCotation } from '../../tuile-cotation';
 import { ModifierLigne } from './modifier-ligne';
 import { PhotosLigne } from './photos-ligne';
 import { PlaceLigne } from './place-ligne';
@@ -37,7 +38,7 @@ const vueSchema = z.enum(['passages', 'infos']).catch('passages');
 export default function PageLigne({ params, searchParams }: PageProps<'/lignes/[id]'>) {
   return (
     <>
-      <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-8 px-5 pt-4 pb-32 lg:max-w-5xl lg:px-10 lg:pt-10 lg:pb-16">
+      <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-6 px-5 pt-4 pb-32 lg:max-w-7xl lg:px-12 lg:pt-8 lg:pb-16">
         <Suspense fallback={<p className="text-gris">Chargement de la ligne…</p>}>
           <ContenuLigne params={params} searchParams={searchParams} />
         </Suspense>
@@ -83,20 +84,26 @@ async function ContenuLigne({
     libellesDiscipline[ligne.discipline],
     secteur.nom !== nomSecteurGeneral && secteur.nom,
     ...detailsLigne(ligne),
-  ].filter(Boolean);
+  ].filter((morceau) => typeof morceau === 'string');
   // sur grand écran, les photos restent à gauche pendant qu'on parcourt les onglets
   const enDeux = ligne.photos.length > 0 || !utilisateur.lectureSeule;
 
   return (
     <>
       <Retour href={`/sites/${secteur.site.id}`}>{secteur.site.nom}</Retour>
-      <header className="flex items-center gap-4">
-        <TuileCotation cotation={ligne.cotation} pleine={Boolean(croix)} />
-        <div className="min-w-0">
+      <header className="flex items-start gap-4 lg:gap-6">
+        <TuileCotation cotation={ligne.cotation} grande />
+        <div className="flex min-w-0 flex-col gap-3">
           <h1 className="titre-page">{ligne.nom}</h1>
-          <p className="text-gris first-letter:uppercase">{description.join(' · ')}</p>
+          <p className="flex flex-wrap gap-x-5 gap-y-1 text-gris">
+            {description.map((morceau) => (
+              <span key={morceau} className="first-letter:uppercase">
+                {morceau}
+              </span>
+            ))}
+          </p>
           {ligne.retireeLe && (
-            <p className="mt-2 inline-block rounded-full bg-trait px-3 py-1 text-sm text-gris">
+            <p className="self-start rounded-full bg-releve px-3 py-1 text-sm text-gris">
               Retirée le {dateCourte(jour(ligne.retireeLe))}
             </p>
           )}
@@ -106,15 +113,16 @@ async function ContenuLigne({
       <div
         className={
           enDeux
-            ? 'flex flex-col gap-8 lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-10'
-            : 'flex flex-col gap-8 lg:max-w-2xl'
+            ? 'flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-start lg:gap-10'
+            : 'flex flex-col gap-6 lg:max-w-2xl'
         }
       >
         {enDeux && (
-          <div className="lg:sticky lg:top-10">
+          <div className="-mx-5 lg:sticky lg:top-8 lg:mx-0">
             <PhotosLigne
               ligneId={ligne.id}
               nom={ligne.nom}
+              cotation={ligne.cotation}
               photos={ligne.photos.map((photo) => ({
                 ...photo,
                 trace: traceSchema.safeParse(photo.trace).data ?? null,
@@ -124,7 +132,7 @@ async function ContenuLigne({
             />
           </div>
         )}
-        <div className="flex flex-col gap-8">
+        <div className="flex flex-col gap-6">
           {avecInfos && (
             <Onglets
               libelle="Vues de la ligne"
@@ -138,20 +146,32 @@ async function ContenuLigne({
 
           {vue === 'passages' && (
             <>
-              <div className="flex gap-8">
-                <Chiffre
-                  valeur={tentatives.length}
-                  libelle={tentatives.length > 1 ? 'séances' : 'séance'}
-                />
-                <Chiffre valeur={essais} libelle={essais > 1 ? 'essais' : 'essai'} />
-                <Chiffre
-                  valeur={croix ? dateCourte(jour(croix.date)) : '–'}
-                  libelle={croix ? 'croix' : 'pas encore enchaînée'}
-                />
-              </div>
+              <p className="flex flex-wrap items-baseline gap-x-5 gap-y-2 text-gris">
+                {croix ? (
+                  <span className="flex items-center gap-1.5 self-center text-encre">
+                    <CroixStylo className="size-5" />
+                    Faite le <Nombre>{dateCourte(jour(croix.date))}</Nombre>
+                  </span>
+                ) : (
+                  <span className="text-encre">Pas encore faite</span>
+                )}
+                {tentatives.length > 0 && (
+                  <>
+                    <span>
+                      <Nombre>{tentatives.length}</Nombre>{' '}
+                      {tentatives.length > 1 ? 'séances' : 'séance'}
+                    </span>
+                    <span>
+                      <Nombre>{essais}</Nombre> {essais > 1 ? 'essais' : 'essai'}
+                    </span>
+                  </>
+                )}
+              </p>
 
-              <section className="flex flex-col gap-3">
-                <h2 className="text-lg font-medium">Historique</h2>
+              <section aria-labelledby="historique" className="flex flex-col gap-1">
+                <h2 id="historique" className="sr-only">
+                  Historique
+                </h2>
                 {tentatives.length === 0 ? (
                   <p className="text-gris">
                     {ligne.retireeLe
@@ -159,7 +179,7 @@ async function ContenuLigne({
                       : 'Pas encore essayée. Ajoute-la à ta prochaine séance.'}
                   </p>
                 ) : (
-                  <ul className="divide-y divide-trait groupe">
+                  <ul>
                     {tentatives.toReversed().map((tentative) => (
                       <Passage
                         key={tentative.id}
@@ -191,12 +211,10 @@ async function ContenuLigne({
                       <li
                         key={index}
                         className={`flex items-baseline gap-1.5 rounded-xl px-3 py-2 ${
-                          cotation === ligne.cotation
-                            ? 'bg-accent-pale text-accent-fonce'
-                            : 'bg-surface'
+                          cotation === ligne.cotation ? couleursCotation(cotation) : 'bg-surface'
                         }`}
                       >
-                        <span className="text-sm text-gris">L{index + 1}</span>
+                        <span className="text-sm opacity-70">L{index + 1}</span>
                         <span className="font-chiffres text-xl leading-none font-semibold">
                           {cotation}
                         </span>
@@ -300,36 +318,30 @@ async function ContenuLigne({
   );
 }
 
-function Passage({ tentative, statut }: { tentative: Tentative; statut?: string }) {
+// Chaque passage s'annonce par ce qu'il a donné : la croix, une répétition, ou du travail
+function Passage({ tentative, statut }: { tentative: Tentative; statut?: 'croix' | 'répétition' }) {
   const { numero, mois, semaine } = jourDe(jour(tentative.date));
-  const resume = [
+  const details = [
+    semaine,
     `${tentative.essais} ${tentative.essais > 1 ? 'essais' : 'essai'}`,
-    tentative.enchainee && tentative.style
-      ? libellesStyle[tentative.style].toLowerCase()
-      : 'pas enchaînée',
+    tentative.enchainee && tentative.style && libellesStyle[tentative.style].toLowerCase(),
     tentative.mode === 'MOULINETTE' && 'moulinette',
     tentative.ressenti && `ressenti ${libellesRessenti[tentative.ressenti].toLowerCase()}`,
   ].filter(Boolean);
 
   return (
-    <li className="flex items-center gap-4 px-4 py-3">
-      <div className="flex size-12 shrink-0 flex-col items-center justify-center rounded-xl bg-accent-pale text-accent-fonce">
+    <li className="flex items-center gap-4 border-b border-trait py-3">
+      <div className="flex size-12 shrink-0 flex-col items-center justify-center rounded-xl bg-surface">
         <span className="font-chiffres text-2xl leading-none font-semibold">{numero}</span>
-        <span className="text-[11px] leading-tight">{mois}</span>
+        <span className="text-[11px] leading-tight text-gris">{mois}</span>
       </div>
       <div className="min-w-0 flex-1">
-        <p className="first-letter:uppercase">{semaine}</p>
-        <p className="text-sm text-gris">{resume.join(' · ')}</p>
+        <p className="flex items-center gap-1.5 font-medium">
+          {statut === 'croix' && <CroixStylo className="size-4" />}
+          {statut === 'croix' ? 'La croix' : statut === 'répétition' ? 'Répétée' : 'Travaillée'}
+        </p>
+        <p className="text-sm text-gris first-letter:uppercase">{details.join(', ')}</p>
       </div>
-      {statut && (
-        <span
-          className={`shrink-0 rounded-full px-3 py-1 text-sm ${
-            statut === 'croix' ? 'bg-accent text-white' : 'bg-trait text-gris'
-          }`}
-        >
-          {statut}
-        </span>
-      )}
     </li>
   );
 }

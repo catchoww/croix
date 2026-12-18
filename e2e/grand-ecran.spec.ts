@@ -7,7 +7,9 @@ test('sur ordinateur, la barre devient une colonne à gauche du contenu', async 
 
   const navigation = page.getByRole('navigation', { name: 'Navigation principale' });
   await expect(navigation.getByText('Croix')).toBeVisible();
-  await expect(navigation.getByRole('link', { name: 'Séance' })).toHaveText('Séance');
+  await expect(navigation.getByRole('link', { name: 'Nouvelle séance' })).toHaveText(
+    'Nouvelle séance',
+  );
 
   // le contenu commence après la colonne, rien ne passe dessous
   const colonne = await navigation.boundingBox();
@@ -15,12 +17,12 @@ test('sur ordinateur, la barre devient une colonne à gauche du contenu', async 
   expect(colonne!.height).toBe(800);
   expect(contenu!.x).toBeGreaterThanOrEqual(colonne!.x + colonne!.width);
 
-  await navigation.getByRole('link', { name: 'Progrès' }).click();
+  await navigation.getByRole('link', { name: 'Progression' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Progression' })).toBeVisible();
   await expect(
     page
       .getByRole('navigation', { name: 'Navigation principale' })
-      .getByRole('link', { name: 'Progrès' }),
+      .getByRole('link', { name: 'Progression' }),
   ).toHaveAttribute('aria-current', 'page');
 });
 

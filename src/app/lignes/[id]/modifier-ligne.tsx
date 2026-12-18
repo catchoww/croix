@@ -82,7 +82,7 @@ function Edition({
       <div className="flex gap-2">
         <button
           disabled={enCours}
-          className="bouton h-14 flex-1 rounded-2xl bg-accent text-lg text-white active:bg-accent-presse"
+          className="bouton h-14 flex-1 rounded-2xl bg-accent text-lg text-sur-accent active:bg-accent-presse"
         >
           Enregistrer
         </button>
