@@ -88,3 +88,18 @@ export function laPlusDure(discipline: Discipline, cotations: readonly string[])
 export function cotationDuRang(discipline: Discipline, rangCherche: number): string | undefined {
   return echelle(discipline).find((cotation) => rang(discipline, cotation) === rangCherche);
 }
+
+// Les tranches de cotations, comme les circuits peints de Fontainebleau : le jaune jusqu'au 5+,
+// une couleur par lettre du 6, le noir à partir du 7. La même pour le bloc et la voie, la casse
+// ne compte pas. Une cotation de salle qui ne suit pas l'échelle n'a pas de tranche.
+export type Bande = 'jaune' | 'orange' | 'bleu' | 'rouge' | 'noir';
+
+export function bandeDe(cotation: string): Bande | undefined {
+  const lue = /^([3-9])([abc])?\+?$/i.exec(cotation.trim());
+  if (!lue) return undefined;
+  const chiffre = Number(lue[1]);
+  if (chiffre < 6) return 'jaune';
+  if (chiffre > 6) return 'noir';
+  const lettre = (lue[2] ?? 'a').toLowerCase();
+  return lettre === 'a' ? 'orange' : lettre === 'b' ? 'bleu' : 'rouge';
+}
