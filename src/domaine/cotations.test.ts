@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { cotationDuRang, cotationsBloc, cotationsVoie, laPlusDure, rang } from './cotations';
+import {
+  bandeDe,
+  cotationDuRang,
+  cotationsBloc,
+  cotationsVoie,
+  laPlusDure,
+  rang,
+} from './cotations';
 
 describe('rang', () => {
   it('suit l’ordre de l’échelle bloc', () => {
@@ -55,5 +62,27 @@ describe('laPlusDure', () => {
 
   it('ne trouve rien dans une liste vide', () => {
     expect(laPlusDure('VOIE', [])).toBeUndefined();
+  });
+});
+
+describe('bandeDe', () => {
+  it('range le bloc et la voie dans les mêmes tranches', () => {
+    expect(['4+', '5', '5+', '5c'].map(bandeDe)).toEqual(['jaune', 'jaune', 'jaune', 'jaune']);
+    expect(['6A', '6a+'].map(bandeDe)).toEqual(['orange', 'orange']);
+    expect(['6B', '6b+'].map(bandeDe)).toEqual(['bleu', 'bleu']);
+    expect(['6C+', '6c'].map(bandeDe)).toEqual(['rouge', 'rouge']);
+    expect(['7A', '8b+', '9c'].map(bandeDe)).toEqual(['noir', 'noir', 'noir']);
+  });
+
+  it('couvre toute l’échelle, sans trou', () => {
+    for (const cotation of [...cotationsBloc, ...cotationsVoie]) {
+      expect(bandeDe(cotation)).toBeDefined();
+    }
+  });
+
+  it('laisse sans tranche une cotation de salle hors de l’échelle', () => {
+    expect(bandeDe('vert')).toBeUndefined();
+    expect(bandeDe('V4')).toBeUndefined();
+    expect(bandeDe('')).toBeUndefined();
   });
 });
