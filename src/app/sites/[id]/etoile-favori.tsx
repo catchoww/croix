@@ -19,7 +19,7 @@ export function EtoileFavori({ id, favori }: { id: string; favori: boolean }) {
       <button
         aria-label="Site favori"
         aria-pressed={affiche}
-        className="-mr-2 bouton size-11 rounded-xl text-gris active:bg-releve aria-pressed:text-accent"
+        className="bouton size-12 shrink-0 rounded-2xl bg-surface text-gris active:bg-releve aria-pressed:text-encre"
       >
         <IconeEtoile pleine={affiche} className="size-6" />
       </button>

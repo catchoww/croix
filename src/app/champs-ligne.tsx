@@ -41,11 +41,14 @@ export function ChampsLigne({
   secteurs,
   cotationRequise,
   valeurs,
+  secteurParDefaut,
 }: {
   discipline: Discipline;
   secteurs: { id: string; nom: string }[];
   cotationRequise: boolean;
   valeurs?: ValeursLigne;
+  // le secteur ouvert sur la page du site, quand on ajoute une ligne
+  secteurParDefaut?: string;
 }) {
   const detailsRemplis = Boolean(
     valeurs &&
@@ -72,7 +75,7 @@ export function ChampsLigne({
           <select
             name="secteurId"
             aria-label="Secteur"
-            defaultValue={valeurs?.secteurId}
+            defaultValue={valeurs?.secteurId ?? secteurParDefaut}
             className="h-14 champ appearance-none pr-12 text-lg"
           >
             {secteurs.map((secteur) => (
@@ -84,7 +87,11 @@ export function ChampsLigne({
           <Chevron className="pointer-events-none absolute top-1/2 right-4 size-5 -translate-y-1/2 text-gris" />
         </div>
       ) : (
-        <input type="hidden" name="secteurId" value={valeurs?.secteurId ?? secteurs[0].id} />
+        <input
+          type="hidden"
+          name="secteurId"
+          value={valeurs?.secteurId ?? secteurParDefaut ?? secteurs[0].id}
+        />
       )}
 
       {discipline === 'BLOC' ? (

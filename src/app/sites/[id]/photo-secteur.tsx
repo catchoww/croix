@@ -15,7 +15,14 @@ type Proprietes = {
   quoi: 'site' | 'secteur';
   photo: { id: string; largeur: number; hauteur: number } | null;
   // les lignes du secteur posées sur la photo, de 0 à 1
-  placees: { id: string; nom: string; cotation: string | null; x: number; y: number }[];
+  placees: {
+    id: string;
+    numero: number;
+    nom: string;
+    cotation: string | null;
+    x: number;
+    y: number;
+  }[];
   // de quoi suggérer de placer les lignes quand aucune ne l'est
   aPlacer: boolean;
   lectureSeule: boolean;
@@ -69,7 +76,7 @@ export function PhotoSecteur({
         // Une photo en hauteur se rétrécit pour tenir dans l'écran.
         <figure
           style={{ maxWidth: `calc(70dvh * ${photo.largeur / photo.hauteur})` }}
-          className="relative mx-auto w-full overflow-hidden rounded-2xl bg-trait"
+          className="relative mx-auto w-full overflow-hidden bg-trait lg:rounded-2xl"
         >
           <Image
             src={`/api/photos/${photo.id}`}
@@ -92,7 +99,7 @@ export function PhotoSecteur({
                   className="repere-ligne"
                   data-bande={ligne.cotation ? bandeDe(ligne.cotation) : undefined}
                 >
-                  {ligne.cotation ?? '?'}
+                  {ligne.numero}
                 </span>
               </span>
             </Link>
@@ -106,7 +113,7 @@ export function PhotoSecteur({
           )}
         </figure>
       ) : (
-        <label className="flex cursor-pointer items-center gap-4 rounded-2xl border border-dashed border-gris-clair p-4 text-gris outline-accent active:bg-releve has-focus-visible:outline-2">
+        <label className="mx-5 flex cursor-pointer items-center gap-4 rounded-2xl border border-dashed border-gris p-4 text-gris outline-accent active:bg-surface has-focus-visible:outline-2 lg:mx-0 lg:aspect-[16/10] lg:flex-col lg:justify-center lg:text-center">
           {champ}
           <IconePhoto className="size-7 shrink-0" />
           <span>
@@ -120,12 +127,12 @@ export function PhotoSecteur({
         </label>
       )}
       {photo && placees.length === 0 && aPlacer && !lectureSeule && (
-        <p className="text-sm text-gris">
+        <p className="mx-5 text-sm text-gris lg:mx-0">
           Chaque ligne se place sur la photo depuis son onglet Infos.
         </p>
       )}
       {etat.erreur && !occupe && (
-        <p role="alert" className="text-sm text-erreur">
+        <p role="alert" className="mx-5 text-sm text-erreur lg:mx-0">
           {etat.erreur}
         </p>
       )}
