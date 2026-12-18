@@ -83,7 +83,7 @@
 
 /* Une liste rangée dans un bloc arrondi, séparée par des filets, comme les réglages d'un téléphone */
 @utility groupe {
-  @apply overflow-hidden rounded-3xl bg-surface;
+  @apply overflow-hidden rounded-2xl bg-surface;
 }
 
 @utility titre-page {
