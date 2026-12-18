@@ -102,6 +102,7 @@ async function ContenuProgression({
   return (
     <>
       <Onglets
+        segments
         libelle="Discipline"
         actif={discipline}
         onglets={disciplines.map((choix) => ({
