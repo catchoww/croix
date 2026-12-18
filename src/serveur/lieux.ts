@@ -67,6 +67,13 @@ export function siteDe(utilisateurId: string, id: string) {
               lng: true,
               photoX: true,
               photoY: true,
+              // la première fois qu'elle est passée : la croix et sa date
+              tentatives: {
+                where: { enchainee: true, supprimeLe: null, seance: { supprimeLe: null } },
+                orderBy: { seance: { date: 'asc' } },
+                take: 1,
+                select: { seance: { select: { date: true } } },
+              },
             },
           },
         },
