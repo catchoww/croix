@@ -94,10 +94,18 @@ export function ligneDe(utilisateurId: string, id: string) {
       longueurs: true,
       lat: true,
       lng: true,
+      photoX: true,
+      photoY: true,
       retireeLe: true,
       secteur: {
         select: {
           nom: true,
+          // la photo du secteur où placer la ligne, et ses voisines déjà dessus
+          photos: { take: 1, select: { id: true, largeur: true, hauteur: true } },
+          lignes: {
+            where: { id: { not: id }, supprimeLe: null, retireeLe: null, photoX: { not: null } },
+            select: { id: true, nom: true, cotation: true, photoX: true, photoY: true },
+          },
           site: {
             select: {
               id: true,

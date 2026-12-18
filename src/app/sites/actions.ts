@@ -314,6 +314,42 @@ export async function placerLigne(
   return { enregistre: true };
 }
 
+// Le départ du bloc ou de la voie sur la photo de son secteur, de 0 à 1. Sans place, la ligne
+// quitte la photo.
+export async function placerSurPhoto(
+  _etat: EtatFormulaire,
+  formData: FormData,
+): Promise<EtatFormulaire> {
+  const utilisateur = await utilisateurQuiEcrit();
+  if (!utilisateur) return { erreur: refusLectureSeule };
+  const id = idDe(formData);
+  const existante = id && (await ligneEnregistree(utilisateur.id, id));
+  if (!existante) return { erreur: 'Ligne introuvable' };
+  const ligne = ligneSchema('SALLE').safeParse({
+    ...existante,
+    photoX: nombre(formData.get('photoX')),
+    photoY: nombre(formData.get('photoY')),
+  });
+  if (!ligne.success) return { erreur: ligne.error.issues[0].message };
+  if (ligne.data.photoX != null) {
+    const photo = await prisma.photo.count({ where: { secteurId: existante.secteurId } });
+    if (photo === 0) return { erreur: 'Le secteur n’a pas encore de photo' };
+  }
+
+  const erreur = echec(
+    await traiter(utilisateur.id, {
+      type: 'ligne',
+      action: 'modifier',
+      id: existante.id,
+      donnees: { ...ligne.data, retireeLe: existante.retireeLe?.toISOString() ?? null },
+      modifieLe: maintenant(),
+    }),
+  );
+  if (erreur) return { erreur };
+  refresh();
+  return { enregistre: true };
+}
+
 export async function supprimerLigne(formData: FormData) {
   const utilisateur = await utilisateurQuiEcrit();
   if (!utilisateur) return;
