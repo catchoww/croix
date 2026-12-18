@@ -6,6 +6,7 @@ import { stylesPossibles } from '@/domaine/styles';
 import type { LigneLocale, TentativeLocale } from '@/hors-ligne/base';
 import { Chevron } from '../chevron';
 import { Confirmation } from '../confirmation';
+import { CroixStylo } from '../croix-stylo';
 import { dateCourte } from '../dates';
 import { libellesMode, libellesRessenti, libellesStyle } from '../libelles';
 import { Segments } from '../segments';
@@ -65,19 +66,19 @@ export function CarteTentative({
     tentative.mode === 'MOULINETTE' && 'moulinette',
   ]
     .filter(Boolean)
-    .join(' · ');
+    .join(', ');
 
   return (
-    <li className="rounded-3xl bg-surface">
+    <li className="rounded-2xl bg-surface">
       <button
         type="button"
         onClick={onBasculer}
         aria-expanded={ouverte}
-        className="flex w-full items-center gap-4 rounded-3xl p-3 text-left outline-accent focus-visible:outline-2"
+        className="flex w-full items-center gap-4 rounded-2xl p-3 text-left outline-accent focus-visible:outline-2"
       >
         <TuileCotation cotation={ligne.cotation} />
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-lg">{ligne.nom}</span>
+          <span className="block truncate text-lg font-medium">{ligne.nom}</span>
           <span className="block text-sm text-gris">{resume}</span>
         </span>
         <Chevron
@@ -105,14 +106,14 @@ export function CarteTentative({
               aria-label="Un essai de moins"
               disabled={tentative.essais <= 1}
               onClick={() => changer({ essais: tentative.essais - 1 })}
-              className="bouton size-14 rounded-2xl bg-releve text-3xl active:bg-gris-clair/50"
+              className="bouton size-14 rounded-2xl bg-releve text-3xl active:bg-gris-clair/50 disabled:text-gris-clair"
             >
               −
             </button>
             <button
               type="button"
               onClick={() => changer({ essais: tentative.essais + 1 })}
-              className="bouton h-14 rounded-2xl bg-accent-pale px-6 text-lg text-accent-fonce active:bg-accent-clair/40"
+              className="bouton h-14 rounded-2xl bg-fond px-6 text-lg shadow-sm active:bg-releve"
             >
               +1 essai
             </button>
@@ -124,7 +125,7 @@ export function CarteTentative({
             onClick={() => changer({ enchainee: !tentative.enchainee })}
             className="bouton h-16 rounded-2xl bg-releve text-xl active:bg-gris-clair/50 aria-pressed:bg-accent aria-pressed:text-sur-accent"
           >
-            {tentative.enchainee && <Coche />}
+            {tentative.enchainee && <CroixStylo className="size-6" />}
             Enchaînée
           </button>
 
@@ -190,22 +191,5 @@ export function CarteTentative({
         </fieldset>
       )}
     </li>
-  );
-}
-
-function Coche() {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className="size-6"
-    >
-      <path d="m5 12 5 5 9-10" />
-    </svg>
   );
 }
