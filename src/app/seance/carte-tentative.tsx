@@ -75,7 +75,7 @@ export function CarteTentative({
         aria-expanded={ouverte}
         className="flex w-full items-center gap-4 rounded-3xl p-3 text-left outline-accent focus-visible:outline-2"
       >
-        <TuileCotation cotation={ligne.cotation} pleine={tentative.enchainee} />
+        <TuileCotation cotation={ligne.cotation} />
         <span className="min-w-0 flex-1">
           <span className="block truncate text-lg">{ligne.nom}</span>
           <span className="block text-sm text-gris">{resume}</span>

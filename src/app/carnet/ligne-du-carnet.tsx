@@ -18,7 +18,7 @@ export function LigneDuCarnet({ entree }: { entree: EntreeDuCarnet }) {
         href={`/lignes/${entree.ligneId}`}
         className="flex items-center gap-4 px-4 py-3 active:bg-releve"
       >
-        <TuileCotation cotation={entree.cotation} pleine={entree.croix} />
+        <TuileCotation cotation={entree.cotation} />
         <div className="min-w-0 flex-1">
           <p className="truncate">{entree.nom}</p>
           <p className="truncate text-sm text-gris">{details.join(' · ')}</p>

@@ -3,6 +3,7 @@
 import 'leaflet/dist/leaflet.css';
 import type { LatLngTuple, LayerGroup, Map as CarteLeaflet } from 'leaflet';
 import { useRouter } from 'next/navigation';
+import { bandeDe } from '@/domaine/cotations';
 import { useEffect, useRef, useState } from 'react';
 
 // Un site est une épingle ; une ligne, une pastille à sa cotation. Les voisines se montrent
@@ -109,10 +110,13 @@ export function Carte({
       iconSize: [32, 40],
       iconAnchor: [16, 39],
     });
-    const iconeLigne = (repere: Repere) =>
+    const iconeLigne = (
+      repere: Repere,
+      bande = repere.cotation ? bandeDe(repere.cotation) : undefined,
+    ) =>
       L.divIcon({
         className: '',
-        html: `<span class="repere-ligne"${repere.voisine ? ' data-voisine' : ''}>${echapper(repere.cotation ?? '?')}</span>`,
+        html: `<span class="repere-ligne"${repere.voisine ? ' data-voisine' : ''}${bande ? ` data-bande="${bande}"` : ''}>${echapper(repere.cotation ?? '?')}</span>`,
         iconSize: [36, 36],
         iconAnchor: [18, 18],
       });

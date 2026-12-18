@@ -12,6 +12,7 @@ import {
   type ReactNode,
   type Ref,
 } from 'react';
+import { bandeDe } from '@/domaine/cotations';
 import { Confirmation } from '../../confirmation';
 import { IconePhoto } from '../../icones';
 import { placerSurPhoto, type EtatFormulaire } from '../../sites/actions';
@@ -318,7 +319,11 @@ function Pastille({
 }) {
   const position = { left: `${place.x * 100}%`, top: `${place.y * 100}%` };
   const contenu = (
-    <span className="repere-ligne" data-voisine={voisine ? '' : undefined}>
+    <span
+      className="repere-ligne"
+      data-voisine={voisine ? '' : undefined}
+      data-bande={!voisine && cotation ? bandeDe(cotation) : undefined}
+    >
       {cotation ?? '?'}
     </span>
   );

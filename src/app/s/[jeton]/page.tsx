@@ -75,7 +75,7 @@ async function Contenu({ params }: { params: Promise<{ jeton: string }> }) {
         <ul className="divide-y divide-trait groupe">
           {seance.tentatives.map((tentative, index) => (
             <li key={index} className="flex items-center gap-4 px-4 py-3">
-              <TuileCotation cotation={tentative.cotation} pleine={tentative.croix} />
+              <TuileCotation cotation={tentative.cotation} />
               <span className="min-w-0 flex-1">
                 <span className="block truncate">{tentative.nom}</span>
                 <span className="block text-sm text-gris">

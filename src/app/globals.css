@@ -31,6 +31,8 @@
   --color-bande-rouge: #d4312a;
   --color-bande-noir: #15171a;
   --color-sur-bande-noir: #ffffff;
+  /* l'encre sur le jaune et l'orange, la même dans les deux thèmes */
+  --color-sur-bande-clair: #15171a;
   /* la visionneuse de photos reste sombre dans les deux thèmes */
   --color-noir: #0b0d11;
   --color-ok: #1a7a50;
@@ -127,6 +129,29 @@
 [data-loin] .repere-ligne {
   font-size: 0;
   transform: scale(0.4);
+}
+
+.repere-ligne[data-bande='jaune'] {
+  background: var(--color-bande-jaune);
+  color: var(--color-sur-bande-clair);
+}
+
+.repere-ligne[data-bande='orange'] {
+  background: var(--color-bande-orange);
+  color: var(--color-sur-bande-clair);
+}
+
+.repere-ligne[data-bande='bleu'] {
+  background: var(--color-bande-bleu);
+}
+
+.repere-ligne[data-bande='rouge'] {
+  background: var(--color-bande-rouge);
+}
+
+.repere-ligne[data-bande='noir'] {
+  background: var(--color-bande-noir);
+  color: var(--color-sur-bande-noir);
 }
 
 .repere-ligne[data-voisine] {

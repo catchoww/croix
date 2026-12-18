@@ -91,7 +91,7 @@ async function ContenuLigne({
     <>
       <Retour href={`/sites/${secteur.site.id}`}>{secteur.site.nom}</Retour>
       <header className="flex items-center gap-4">
-        <TuileCotation cotation={ligne.cotation} pleine={Boolean(croix)} />
+        <TuileCotation cotation={ligne.cotation} />
         <div className="min-w-0">
           <h1 className="titre-page">{ligne.nom}</h1>
           <p className="text-gris first-letter:uppercase">{description.join(' · ')}</p>

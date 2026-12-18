@@ -2,6 +2,7 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
+import { bandeDe } from '@/domaine/cotations';
 import { useActionState, useState, useTransition, type ChangeEvent } from 'react';
 import { IconePhoto } from '../../icones';
 import { reduirePhoto } from '../../reduire-photo';
@@ -87,7 +88,12 @@ export function PhotoSecteur({
               className="absolute flex size-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full outline-white focus-visible:outline-2 active:scale-95"
             >
               <span className="size-9">
-                <span className="repere-ligne">{ligne.cotation ?? '?'}</span>
+                <span
+                  className="repere-ligne"
+                  data-bande={ligne.cotation ? bandeDe(ligne.cotation) : undefined}
+                >
+                  {ligne.cotation ?? '?'}
+                </span>
               </span>
             </Link>
           ))}
