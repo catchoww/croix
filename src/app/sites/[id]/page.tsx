@@ -13,6 +13,7 @@ import { dateCourte, dateLongue, moisLong } from '../../dates';
 import { detailsLigne } from '../../details-ligne';
 import { IconeEtoile, IconePlus } from '../../icones';
 import { libellesType } from '../../libelles';
+import { Nombre } from '../../nombre';
 import { Onglets } from '../../onglets';
 import { Retour } from '../../retour';
 import { TuileCotation } from '../../tuile-cotation';
@@ -391,10 +392,6 @@ function SecteurDuSite({
     </section>
   );
 }
-
-const Nombre = ({ children }: { children: number }) => (
-  <span className="font-chiffres text-xl leading-none font-semibold text-encre">{children}</span>
-);
 
 // Les séances du site, rangées par mois
 async function SeancesDuSite({ utilisateurId, siteId }: { utilisateurId: string; siteId: string }) {
