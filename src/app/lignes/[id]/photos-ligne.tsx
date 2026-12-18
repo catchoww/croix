@@ -10,6 +10,7 @@ import {
   type ChangeEvent,
   type PointerEvent,
 } from 'react';
+import { bandeDe } from '@/domaine/cotations';
 import { PHOTOS_PAR_LIGNE, pointDans, simplifierTrace, type Trace } from '@/domaine/photos';
 import { Chevron } from '../../chevron';
 import { IconePhoto } from '../../icones';
@@ -24,6 +25,7 @@ const source = (id: string, miniature = false) =>
 type Proprietes = {
   ligneId: string;
   nom: string;
+  cotation: string | null;
   photos: PhotoDeLigne[];
   lectureSeule: boolean;
   // en salle, pas de carte : la photo prend toute la place pour la demander
@@ -31,7 +33,14 @@ type Proprietes = {
 };
 
 // La première photo sert de topo, en grand avec son tracé ; les suivantes en vignettes
-export function PhotosLigne({ ligneId, nom, photos, lectureSeule, sansCarte = false }: Proprietes) {
+export function PhotosLigne({
+  ligneId,
+  nom,
+  cotation,
+  photos,
+  lectureSeule,
+  sansCarte = false,
+}: Proprietes) {
   const [ouverte, setOuverte] = useState<string | null>(null);
   const [etat, envoyer, envoi] = useActionState(ajouterPhoto, {});
   const [reduction, setReduction] = useState(false);
@@ -57,7 +66,7 @@ export function PhotosLigne({ ligneId, nom, photos, lectureSeule, sansCarte = fa
     <input type="file" accept="image/*" onChange={choisir} disabled={occupe} className="sr-only" />
   );
   const erreur = etat.erreur && !occupe && (
-    <p role="alert" className="text-sm text-erreur">
+    <p role="alert" className="mx-5 text-sm text-erreur lg:mx-0">
       {etat.erreur}
     </p>
   );
@@ -66,7 +75,7 @@ export function PhotosLigne({ ligneId, nom, photos, lectureSeule, sansCarte = fa
     if (lectureSeule) return null;
     return (
       <div className="flex flex-col gap-2">
-        <label className="flex aspect-[4/3] cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-gris-clair p-6 text-center text-gris outline-accent active:bg-releve has-focus-visible:outline-2">
+        <label className="mx-5 flex aspect-[4/3] cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-gris p-6 text-center text-gris outline-accent active:bg-surface has-focus-visible:outline-2 lg:mx-0">
           {champ}
           <IconePhoto className="mb-1 size-10" />
           <span className="text-encre">{occupe ? 'Envoi de la photo…' : 'Ajouter une photo'}</span>
@@ -83,7 +92,7 @@ export function PhotosLigne({ ligneId, nom, photos, lectureSeule, sansCarte = fa
     if (lectureSeule) return null;
     return (
       <div className="flex flex-col gap-2">
-        <label className="flex cursor-pointer items-center gap-4 rounded-2xl border border-dashed border-gris-clair p-4 text-gris outline-accent active:bg-releve has-focus-visible:outline-2">
+        <label className="mx-5 flex cursor-pointer items-center gap-4 rounded-2xl border border-dashed border-gris p-4 text-gris outline-accent active:bg-surface has-focus-visible:outline-2 lg:mx-0 lg:aspect-[4/3] lg:flex-col lg:justify-center lg:text-center">
           {champ}
           <IconePhoto className="size-7 shrink-0" />
           <span>
@@ -101,18 +110,22 @@ export function PhotosLigne({ ligneId, nom, photos, lectureSeule, sansCarte = fa
   const [topo, ...autres] = photos;
 
   return (
-    <section aria-label="Photos" className="flex flex-col gap-2">
+    <section
+      aria-label="Photos"
+      data-trace={(cotation && bandeDe(cotation)) ?? 'aucune'}
+      className="flex flex-col gap-2"
+    >
       <button
         type="button"
         onClick={() => setOuverte(topo.id)}
         aria-label="Agrandir la photo"
-        className="flex justify-center overflow-hidden rounded-2xl bg-noir outline-accent focus-visible:outline-2 focus-visible:outline-offset-2"
+        className="flex justify-center overflow-hidden bg-noir outline-accent focus-visible:outline-2 focus-visible:outline-offset-2 lg:rounded-2xl"
       >
         <PhotoTracee photo={topo} nom={nom} className="max-h-[60dvh] w-auto" />
       </button>
 
       {(autres.length > 0 || peutAjouter) && (
-        <ul className="grid grid-cols-4 gap-2">
+        <ul className="grid grid-cols-4 gap-2 px-5 lg:px-0">
           {autres.map((photo) => (
             <li key={photo.id}>
               <button
@@ -134,7 +147,7 @@ export function PhotosLigne({ ligneId, nom, photos, lectureSeule, sansCarte = fa
           ))}
           {peutAjouter && (
             <li>
-              <label className="flex aspect-square w-full cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-gris-clair text-xs text-gris outline-accent active:bg-releve has-focus-visible:outline-2">
+              <label className="flex aspect-square w-full cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-gris text-xs text-gris outline-accent active:bg-surface has-focus-visible:outline-2">
                 {champ}
                 <IconePhoto className="size-6" />
                 {occupe ? 'Envoi…' : 'Ajouter'}
@@ -208,11 +221,11 @@ function TraceSurPhoto({ trace }: { trace: Trace }) {
         className="pointer-events-none absolute inset-0 size-full"
       >
         <polyline {...trait} stroke="#fff" strokeOpacity="0.9" strokeWidth="7" />
-        <polyline {...trait} className="stroke-accent" strokeWidth="3.5" />
+        <polyline {...trait} className="stroke-(--trace)" strokeWidth="3.5" />
       </svg>
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute size-4 -translate-1/2 rounded-full border-[3px] border-white bg-accent"
+        className="pointer-events-none absolute size-4 -translate-1/2 rounded-full border-[3px] border-white bg-(--trace)"
         style={{ left: `${departX * 100}%`, top: `${departY * 100}%` }}
       />
     </>

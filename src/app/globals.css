@@ -154,6 +154,22 @@
   color: var(--color-sur-bande-noir);
 }
 
+[data-trace] {
+  --trace: var(--color-noir);
+}
+[data-trace='jaune'] {
+  --trace: var(--color-bande-jaune);
+}
+[data-trace='orange'] {
+  --trace: var(--color-bande-orange);
+}
+[data-trace='bleu'] {
+  --trace: var(--color-bande-bleu);
+}
+[data-trace='rouge'] {
+  --trace: var(--color-bande-rouge);
+}
+
 .repere-ligne[data-voisine] {
   border-color: var(--color-trait);
   background: var(--color-surface);
