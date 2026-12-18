@@ -17,12 +17,14 @@ export function couleursCotation(cotation: string | null) {
 
 export function TuileCotation({
   cotation,
-  petite = false,
+  grande = false,
 }: {
   cotation: string | null;
-  petite?: boolean;
+  grande?: boolean;
 }) {
-  const taille = petite ? 'h-10 w-11 rounded-lg text-lg' : 'h-11 w-13 rounded-xl text-[1.4rem]';
+  const taille = grande
+    ? 'h-16 min-w-19 px-2 rounded-2xl text-[2.1rem]'
+    : 'h-11 w-13 rounded-xl text-[1.4rem]';
 
   if (!cotation) {
     return (
