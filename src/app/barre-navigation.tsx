@@ -9,13 +9,20 @@ type Ecran = 'profil' | 'carnet' | 'seance' | 'lieux' | 'progres';
 // qui ouvre une séance. Les lieux viennent avant la progression : on y va en grimpant. Chaque
 // page dit où elle se trouve : lire l'adresse côté client empêcherait le rendu statique.
 // Sur grand écran, la même barre devient une colonne à gauche, la marque en tête et la séance
-// en bas ; le body laisse sa place grâce à data-colonne.
-export function BarreNavigation({ ecran }: { ecran: Ecran }) {
+// en bas ; le body laisse sa place grâce à data-colonne. Pendant la saisie d'une séance, le
+// téléphone garde tout l'écran pour noter : la barre n'y reste que sur grand écran.
+export function BarreNavigation({
+  ecran,
+  bureauSeulement = false,
+}: {
+  ecran: Ecran;
+  bureauSeulement?: boolean;
+}) {
   return (
     <nav
       aria-label="Navigation principale"
       data-colonne
-      className="fixed inset-x-0 bottom-0 z-10 border-t border-trait bg-fond/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:inset-y-0 lg:right-auto lg:flex lg:w-60 lg:flex-col lg:border-t-0 lg:bg-surface lg:px-4 lg:pt-7 lg:pb-6 lg:backdrop-blur-none"
+      className={`${bureauSeulement ? 'max-lg:hidden' : ''} fixed inset-x-0 bottom-0 z-10 border-t border-trait bg-fond/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:inset-y-0 lg:right-auto lg:flex lg:w-60 lg:flex-col lg:border-t-0 lg:bg-surface lg:px-4 lg:pt-7 lg:pb-6 lg:backdrop-blur-none`}
     >
       <p className="hidden px-2 pb-8 lg:block">
         <Marque petite />
