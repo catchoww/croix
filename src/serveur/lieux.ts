@@ -65,6 +65,8 @@ export function siteDe(utilisateurId: string, id: string) {
               longueurs: true,
               lat: true,
               lng: true,
+              photoX: true,
+              photoY: true,
             },
           },
         },

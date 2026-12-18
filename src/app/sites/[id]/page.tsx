@@ -220,6 +220,12 @@ async function ContenuSite({
                       nom={plusieursSecteurs ? secteur.nom : site.nom}
                       quoi={plusieursSecteurs ? 'secteur' : 'site'}
                       photo={secteur.photos[0] ?? null}
+                      placees={proposees.flatMap(({ id, nom, cotation, photoX, photoY }) =>
+                        photoX !== null && photoY !== null
+                          ? [{ id, nom, cotation, x: photoX, y: photoY }]
+                          : [],
+                      )}
+                      aPlacer={proposees.length > 0}
                       lectureSeule={lectureSeule}
                     />
                   </div>

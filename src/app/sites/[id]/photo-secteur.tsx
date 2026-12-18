@@ -1,6 +1,7 @@
 'use client';
 
 import Image from 'next/image';
+import Link from 'next/link';
 import { useActionState, useState, useTransition, type ChangeEvent } from 'react';
 import { IconePhoto } from '../../icones';
 import { reduirePhoto } from '../../reduire-photo';
@@ -12,11 +13,23 @@ type Proprietes = {
   nom: string;
   quoi: 'site' | 'secteur';
   photo: { id: string; largeur: number; hauteur: number } | null;
+  // les lignes du secteur posées sur la photo, de 0 à 1
+  placees: { id: string; nom: string; cotation: string | null; x: number; y: number }[];
+  // de quoi suggérer de placer les lignes quand aucune ne l'est
+  aPlacer: boolean;
   lectureSeule: boolean;
 };
 
 // La paroi ou le rocher en entier : ses lignes viendront s'y placer
-export function PhotoSecteur({ secteurId, nom, quoi, photo, lectureSeule }: Proprietes) {
+export function PhotoSecteur({
+  secteurId,
+  nom,
+  quoi,
+  photo,
+  placees,
+  aPlacer,
+  lectureSeule,
+}: Proprietes) {
   const [etat, envoyer, envoi] = useActionState(photographierSecteur, {});
   const [reduction, setReduction] = useState(false);
   const [, demarrer] = useTransition();
@@ -65,6 +78,19 @@ export function PhotoSecteur({ secteurId, nom, quoi, photo, lectureSeule }: Prop
             alt={`Photo de ${nom}`}
             className="h-auto w-full"
           />
+          {placees.map((ligne) => (
+            <Link
+              key={ligne.id}
+              href={`/lignes/${ligne.id}`}
+              aria-label={ligne.cotation ? `${ligne.nom}, ${ligne.cotation}` : ligne.nom}
+              style={{ left: `${ligne.x * 100}%`, top: `${ligne.y * 100}%` }}
+              className="absolute flex size-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full outline-white focus-visible:outline-2 active:scale-95"
+            >
+              <span className="size-9">
+                <span className="repere-ligne">{ligne.cotation ?? '?'}</span>
+              </span>
+            </Link>
+          ))}
           {!lectureSeule && (
             <label className="absolute right-2 bottom-2 bouton h-10 cursor-pointer rounded-xl bg-noir/55 px-3 text-sm font-normal text-white outline-white backdrop-blur-sm active:bg-noir/70 has-focus-visible:outline-2">
               {champ}
@@ -86,6 +112,11 @@ export function PhotoSecteur({ secteurId, nom, quoi, photo, lectureSeule }: Prop
             </span>
           </span>
         </label>
+      )}
+      {photo && placees.length === 0 && aPlacer && !lectureSeule && (
+        <p className="text-sm text-gris">
+          Chaque ligne se place sur la photo depuis son onglet Infos.
+        </p>
       )}
       {etat.erreur && !occupe && (
         <p role="alert" className="text-sm text-erreur">
