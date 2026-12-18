@@ -36,3 +36,18 @@ test('sur téléphone, la barre reste en bas sans le nom de l’appli', async ({
   expect(barre!.y).toBeGreaterThan(700);
   await expect(page.getByRole('link', { name: new RegExp(nomSiteE2e) })).toBeVisible();
 });
+
+test('sur ordinateur, un profil sans croix met ses lieux à droite des premiers pas', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1600, height: 900 });
+  await page.goto('/');
+
+  const premiersPas = await page
+    .getByRole('heading', { name: 'Ton carnet est vierge' })
+    .boundingBox();
+  const lieux = await page.getByRole('heading', { name: 'Tes lieux' }).boundingBox();
+  // côte à côte, pas l'un sous l'autre avec une moitié d'écran vide
+  expect(lieux!.x).toBeGreaterThan(premiersPas!.x + premiersPas!.width);
+  expect(Math.abs(lieux!.y - premiersPas!.y)).toBeLessThan(premiersPas!.height);
+});

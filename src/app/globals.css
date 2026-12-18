@@ -177,12 +177,13 @@
   box-shadow: none;
 }
 
-.leaflet-container .leaflet-control-attribution {
-  background: color-mix(in srgb, var(--color-surface) 80%, transparent);
+/* leaflet.css est chargée après cette feuille : la classe .leaflet-control en plus garde notre fond */
+.leaflet-container .leaflet-control-attribution.leaflet-control {
+  background: color-mix(in srgb, var(--color-surface) 85%, transparent);
   color: var(--color-gris);
   border-top-left-radius: 0.5rem;
 }
 
 .leaflet-container .leaflet-control-attribution a {
-  color: var(--color-accent-fonce);
+  color: var(--color-encre);
 }
