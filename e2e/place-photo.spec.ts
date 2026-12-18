@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
+import sharp from 'sharp';
 import { VERSION_SYNCHRO } from '@/domaine/synchro';
 import { prisma } from '@/lib/prisma';
 import { emailE2e, nomSiteE2e } from './compte';
@@ -37,6 +38,7 @@ test.afterEach(async () => {
     data: { secteurId: secteurDepart, photoX: null, photoY: null },
   });
   await prisma.secteur.deleteMany({ where: { siteId: ligne.secteur.siteId, nom: nomSecteur } });
+  await prisma.photo.deleteMany({ where: { secteurId: secteurDepart } });
 });
 
 test('la place sur la photo passe par la synchro et suit le secteur', async ({ page }) => {
@@ -99,4 +101,66 @@ test('la base refuse une place à moitié ou hors de la photo', async () => {
   await expect(
     prisma.ligne.update({ where: { id }, data: { photoX: 1, photoY: 0 } }),
   ).resolves.toMatchObject({ photoX: 1, photoY: 0 });
+});
+
+test('une ligne se place sur la photo du site au doigt, s’ajuste, puis la quitte', async ({
+  page,
+}) => {
+  const ligne = await laFissure();
+  const image = await sharp({
+    create: { width: 400, height: 300, channels: 3, background: '#7a6a58' },
+  })
+    .jpeg()
+    .toBuffer();
+  await prisma.photo.create({
+    data: {
+      id: randomUUID(),
+      secteurId: ligne.secteurId,
+      image,
+      miniature: image,
+      largeur: 400,
+      hauteur: 300,
+    },
+  });
+
+  await page.goto(`/lignes/${ligne.id}?vue=infos`);
+  await page.getByRole('button', { name: 'Placer le bloc sur la photo du site' }).click();
+  const photo = page.getByRole('button', { name: 'Placer La Fissure au centre de la photo' });
+  const cadre = await photo.boundingBox();
+  await photo.click({ position: { x: cadre!.width * 0.25, y: cadre!.height * 0.75 } });
+
+  // la pastille posée se fait glisser jusqu'au départ
+  const pastille = page.getByRole('button', { name: 'Place de La Fissure sur la photo' });
+  const depart = await pastille.boundingBox();
+  await page.mouse.move(depart!.x + depart!.width / 2, depart!.y + depart!.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(cadre!.x + cadre!.width * 0.6, cadre!.y + cadre!.height * 0.4, {
+    steps: 8,
+  });
+  await page.mouse.up();
+  await page.getByRole('button', { name: 'Enregistrer' }).click();
+
+  await expect(page.getByRole('region', { name: 'Sur la photo', exact: true })).toBeVisible();
+  const placee = await laFissure();
+  expect(placee.photoX).toBeCloseTo(0.6, 1);
+  expect(placee.photoY).toBeCloseTo(0.4, 1);
+
+  await page.getByRole('button', { name: 'Déplacer' }).first().click();
+  await page.getByRole('button', { name: 'Retirer de la photo' }).click();
+  await page.getByRole('button', { name: 'Retirer', exact: true }).click();
+  await expect(
+    page.getByRole('button', { name: 'Placer le bloc sur la photo du site' }),
+  ).toBeVisible();
+  expect(await laFissure()).toMatchObject({ photoX: null, photoY: null });
+
+  // au clavier : la photo pose la pastille au centre, les flèches l'ajustent
+  await page.getByRole('button', { name: 'Placer le bloc sur la photo du site' }).click();
+  await page.getByRole('button', { name: 'Placer La Fissure au centre de la photo' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(pastille).toBeFocused();
+  await page.keyboard.press('Shift+ArrowRight');
+  await page.keyboard.press('ArrowUp');
+  await page.getByRole('button', { name: 'Enregistrer' }).click();
+  await expect(page.getByRole('region', { name: 'Sur la photo', exact: true })).toBeVisible();
+  expect(await laFissure()).toMatchObject({ photoX: 0.55, photoY: 0.49 });
 });
