@@ -18,8 +18,9 @@ import {
 } from '@/hors-ligne/base';
 import type { Synchro } from '@/hors-ligne/use-synchro';
 import { AvisLectureSeule } from '../avis-lecture-seule';
-import { Chiffre } from '../chiffre';
+import { BarreNavigation } from '../barre-navigation';
 import { dateLongue } from '../dates';
+import { Nombre } from '../nombre';
 import { Retour } from '../retour';
 import { AjoutLigne } from './ajout-ligne';
 import { CarteTentative } from './carte-tentative';
@@ -30,12 +31,15 @@ import { passagesAvant } from './passages';
 
 function Cadre({ children }: { children: ReactNode }) {
   return (
-    <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-6 px-5 pt-4 pb-10">
-      <Retour href="/seance" onClick={sansRequete}>
-        Séances
-      </Retour>
-      {children}
-    </main>
+    <>
+      <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-6 px-5 pt-4 pb-10 lg:max-w-6xl lg:px-12 lg:pt-8 lg:pb-16">
+        <Retour href="/seance" onClick={sansRequete}>
+          Séances
+        </Retour>
+        {children}
+      </main>
+      <BarreNavigation ecran="seance" bureauSeulement />
+    </>
   );
 }
 
@@ -185,17 +189,25 @@ export function SaisieSeance({ id, synchro }: { id: string; synchro: Synchro }) 
   return (
     <Cadre>
       <header className="flex flex-col gap-4">
-        <div>
+        <div className="flex flex-col gap-3">
           <h1 className="titre-page">{lue.site.nom}</h1>
-          <p className="text-gris first-letter:uppercase">{dateLongue(lue.seance.date)}</p>
+          <p className="flex flex-wrap items-baseline gap-x-5 gap-y-1 text-gris">
+            <span className="first-letter:uppercase">{dateLongue(lue.seance.date)}</span>
+            {notees.length > 0 && (
+              <>
+                <span>
+                  <Nombre>{notees.length}</Nombre> {notees.length > 1 ? 'lignes' : 'ligne'}
+                </span>
+                <span>
+                  <Nombre>{croix}</Nombre> croix
+                </span>
+                <span>
+                  <Nombre>{essais}</Nombre> {essais > 1 ? 'essais' : 'essai'}
+                </span>
+              </>
+            )}
+          </p>
         </div>
-        {notees.length > 0 && (
-          <div className="flex gap-8">
-            <Chiffre valeur={notees.length} libelle={notees.length > 1 ? 'lignes' : 'ligne'} />
-            <Chiffre valeur={croix} libelle="croix" />
-            <Chiffre valeur={essais} libelle={essais > 1 ? 'essais' : 'essai'} />
-          </div>
-        )}
         {lectureSeule ? (
           <AvisLectureSeule>
             Compte démo : la séance se consulte sans être modifiée.
@@ -210,45 +222,49 @@ export function SaisieSeance({ id, synchro }: { id: string; synchro: Synchro }) 
         )}
       </header>
 
-      {notees.length > 0 && (
-        <ol className="flex flex-col gap-3">
-          {notees.map(({ tentative, ligne }) => (
-            <CarteTentative
-              key={tentative.id}
-              tentative={tentative}
-              ligne={ligne}
-              avant={passages.get(ligne.id) ?? []}
-              ouverte={ouverteAffichee === tentative.id}
-              onBasculer={() => setOuverte(ouverteAffichee === tentative.id ? null : tentative.id)}
-              onModifier={(suivante) => modifier(suivante, ligne)}
-              onRetirer={() => retirer(tentative)}
-              lectureSeule={lectureSeule}
+      <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-start lg:gap-10">
+        {notees.length > 0 && (
+          <ol className="flex flex-col gap-3">
+            {notees.map(({ tentative, ligne }) => (
+              <CarteTentative
+                key={tentative.id}
+                tentative={tentative}
+                ligne={ligne}
+                avant={passages.get(ligne.id) ?? []}
+                ouverte={ouverteAffichee === tentative.id}
+                onBasculer={() =>
+                  setOuverte(ouverteAffichee === tentative.id ? null : tentative.id)
+                }
+                onModifier={(suivante) => modifier(suivante, ligne)}
+                onRetirer={() => retirer(tentative)}
+                lectureSeule={lectureSeule}
+              />
+            ))}
+          </ol>
+        )}
+
+        {!lectureSeule && (
+          <div className="flex flex-col gap-6 lg:sticky lg:top-8 lg:col-start-2 lg:row-start-1">
+            <AjoutLigne
+              site={lue.site}
+              secteurs={lue.secteurs}
+              // une ligne retirée (salle démontée, bloc cassé) n'est plus proposée
+              lignes={lue.lignes.filter((ligne) => !dansLaSeance.has(ligne.id) && !ligne.retireeLe)}
+              passages={passages}
+              ouvertAuDepart={notees.length === 0}
+              onChoisir={(ligne) => noter(ligne)}
+              onCreer={creerPuisNoter}
             />
-          ))}
-        </ol>
-      )}
 
-      {!lectureSeule && (
-        <>
-          <AjoutLigne
-            site={lue.site}
-            secteurs={lue.secteurs}
-            // une ligne retirée (salle démontée, bloc cassé) n'est plus proposée
-            lignes={lue.lignes.filter((ligne) => !dansLaSeance.has(ligne.id) && !ligne.retireeLe)}
-            passages={passages}
-            ouvertAuDepart={notees.length === 0}
-            onChoisir={(ligne) => noter(ligne)}
-            onCreer={creerPuisNoter}
-          />
-
-          <DetailsSeance
-            key={lue.seance.id}
-            seance={lue.seance}
-            onModifier={modifierLaSeance}
-            onSupprimer={supprimerLaSeance}
-          />
-        </>
-      )}
+            <DetailsSeance
+              key={lue.seance.id}
+              seance={lue.seance}
+              onModifier={modifierLaSeance}
+              onSupprimer={supprimerLaSeance}
+            />
+          </div>
+        )}
+      </div>
     </Cadre>
   );
 }
