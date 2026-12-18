@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: 'Réglages · Croix' };
 export default function Reglages() {
   return (
     <>
-      <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-6 px-5 pt-4 pb-32 lg:pt-10 lg:pb-16">
+      <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-6 px-5 pt-4 pb-32 lg:max-w-6xl lg:px-12 lg:pt-8 lg:pb-16 lg:*:max-w-xl">
         <Retour href="/">Profil</Retour>
         <h1 className="titre-page">Réglages</h1>
         <Suspense fallback={<p className="text-gris">Chargement des réglages…</p>}>
@@ -28,7 +28,7 @@ export default function Reglages() {
 function Rubrique({ id, titre, children }: { id: string; titre: string; children: ReactNode }) {
   return (
     <section aria-labelledby={id} className="flex flex-col gap-3">
-      <h2 id={id} className="text-lg font-medium">
+      <h2 id={id} className="font-chiffres text-[1.625rem] leading-none font-semibold">
         {titre}
       </h2>
       <div className="flex flex-col gap-4 groupe p-4">{children}</div>
