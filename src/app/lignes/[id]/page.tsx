@@ -20,6 +20,7 @@ import { TuileCotation } from '../../tuile-cotation';
 import { ModifierLigne } from './modifier-ligne';
 import { PhotosLigne } from './photos-ligne';
 import { PlaceLigne } from './place-ligne';
+import { PlacePhoto } from './place-photo';
 
 export const metadata: Metadata = { title: 'Ligne · Croix' };
 
@@ -60,9 +61,14 @@ async function ContenuLigne({
   if (!ligne) notFound();
 
   const { secteur } = ligne;
-  // en salle, sans longueurs ni droit d'écrire, l'onglet Infos serait vide
+  const surPhoto =
+    ligne.photoX !== null && ligne.photoY !== null ? { x: ligne.photoX, y: ligne.photoY } : null;
+  // en salle, sans longueurs, ni place sur la photo, ni droit d'écrire, l'onglet Infos serait vide
   const avecInfos =
-    !utilisateur.lectureSeule || ligne.longueurs.length > 1 || secteur.site.type !== 'SALLE';
+    !utilisateur.lectureSeule ||
+    ligne.longueurs.length > 1 ||
+    surPhoto !== null ||
+    secteur.site.type !== 'SALLE';
   const vue = avecInfos ? demandee : 'passages';
   const tentatives = ligne.tentatives
     .map(({ seance, ...tentative }) => ({
@@ -199,6 +205,20 @@ async function ContenuLigne({
                   </ol>
                 </section>
               )}
+
+              <PlacePhoto
+                ligne={{ id: ligne.id, nom: ligne.nom, cotation: ligne.cotation, place: surPhoto }}
+                photo={secteur.photos[0] ?? null}
+                voisines={secteur.lignes.flatMap(({ id, cotation, photoX, photoY }) =>
+                  photoX !== null && photoY !== null
+                    ? [{ id, cotation, place: { x: photoX, y: photoY } }]
+                    : [],
+                )}
+                siteId={secteur.site.id}
+                lieu={secteur.site.secteurs.length > 1 ? 'secteur' : 'site'}
+                bloc={ligne.discipline === 'BLOC'}
+                lectureSeule={utilisateur.lectureSeule}
+              />
 
               {secteur.site.type !== 'SALLE' && (
                 <PlaceLigne
