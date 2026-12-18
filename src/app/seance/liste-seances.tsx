@@ -50,12 +50,19 @@ function contenu(compte: Compte | undefined) {
   return `${compte.lignes} ${compte.lignes > 1 ? 'lignes' : 'ligne'}, ${compte.croix} croix`;
 }
 
-export function ListeSeances({ synchro }: { synchro: Synchro }) {
+export function ListeSeances({
+  synchro,
+  siteDemande,
+}: {
+  synchro: Synchro;
+  // le site d'où l'on vient, par « Séance ici »
+  siteDemande: string | null;
+}) {
   const { versionDonnees, synchroniser, lectureSeule } = synchro;
   const [sites, setSites] = useState<SiteLocal[]>([]);
   const [seances, setSeances] = useState<SeanceLocale[]>([]);
   const [comptes, setComptes] = useState(new Map<string, Compte>());
-  const [siteChoisi, setSiteChoisi] = useState('');
+  const [siteChoisi, setSiteChoisi] = useState(siteDemande ?? '');
   const [nomSite, setNomSite] = useState('');
   const [typeSite, setTypeSite] = useState<TypeSite>('BLOC');
 
@@ -80,7 +87,7 @@ export function ListeSeances({ synchro }: { synchro: Synchro }) {
     };
   }, [versionDonnees]);
 
-  const siteId = siteChoisi || sites[0]?.id || '';
+  const siteId = sites.some((site) => site.id === siteChoisi) ? siteChoisi : (sites[0]?.id ?? '');
 
   async function ajouterSite(event: FormEvent) {
     event.preventDefault();
