@@ -11,6 +11,7 @@ import { chercherAdresse } from './geocodage';
 type Trouves = { autourDe: string; spots: (Spot & { distance: number })[] };
 
 const LIMITE = 8;
+const muet = 'OpenStreetMap ne répond pas. Réessaie plus tard, ou note le site toi-même.';
 
 const kilometres = (metres: number) =>
   metres < 1000 ? '< 1 km' : `${Math.round(metres / 1000)} km`;
@@ -31,10 +32,7 @@ export function SpotsProches({
 
   async function lister(point: Point, autourDe: string) {
     const spots = await chercherSpots(arrondir(point)).catch(() => null);
-    if (!spots) {
-      setMessage('OpenStreetMap ne répond pas. Réessaie plus tard, ou note le site toi-même.');
-      return;
-    }
+    if (!spots) return setMessage(muet);
     const proches = spotsProches(spots, point, dejaLa);
     if (proches.length === 0) {
       setMessage(`Aucun nouveau spot à moins de 20 km ${autourDe}.`);
@@ -58,7 +56,9 @@ export function SpotsProches({
     evenement.preventDefault();
     if (!lieu.trim()) return;
     lancer(async () => {
-      const [trouve] = await chercherAdresse(lieu.trim()).catch(() => []);
+      const lieux = await chercherAdresse(lieu.trim()).catch(() => null);
+      if (!lieux) return setMessage(muet);
+      const [trouve] = lieux;
       if (!trouve) return setMessage('Lieu introuvable. Essaie avec le nom de la commune.');
       await lister(trouve, `de ${trouve.adresse}`);
     });
