@@ -1,13 +1,12 @@
 'use client';
 
 import { useActionState, useState } from 'react';
+import { distance, type Point } from '@/domaine/distance';
 import { Carte, type Repere } from '../../carte';
 import { Confirmation } from '../../confirmation';
-import { IconeSites } from '../../icones';
+import { IconeCible, IconeSites } from '../../icones';
 import { itineraire } from '../../itineraire';
 import { placerLigne, type EtatFormulaire } from '../../sites/actions';
-
-type Point = { lat: number; lng: number };
 
 type Proprietes = {
   ligne: { id: string; nom: string; cotation: string | null; point: Point | null };
@@ -20,14 +19,6 @@ type Proprietes = {
 
 // plus près, deux blocs voisins se confondent ; plus loin, on ne voit plus le chemin
 const ZOOM_LIGNE = 18;
-
-// à vol d'oiseau, assez juste à l'échelle d'un site
-function distance(a: Point, b: Point) {
-  const rad = Math.PI / 180;
-  const x = (b.lng - a.lng) * rad * Math.cos(((a.lat + b.lat) / 2) * rad);
-  const y = (b.lat - a.lat) * rad;
-  return Math.hypot(x, y) * 6_371_000;
-}
 
 function aQuelleDistance(point: Point, site: Point | null, bloc: boolean) {
   if (!site) return `Placé${bloc ? '' : 'e'} sur la carte du site`;
@@ -149,13 +140,7 @@ function Placement({
         disabled={recherche}
         className="-ml-3 bouton h-11 self-start rounded-xl px-3 font-normal text-accent-fonce active:bg-accent-pale"
       >
-        <svg viewBox="0 0 24 24" aria-hidden="true" className="size-5">
-          <g fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
-            <circle cx="12" cy="12" r="6.5" />
-            <path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3" />
-          </g>
-          <circle cx="12" cy="12" r="2.2" fill="currentColor" />
-        </svg>
+        <IconeCible className="size-5" />
         {recherche
           ? 'Recherche de la position…'
           : `Je suis au pied ${bloc ? 'du bloc' : 'de la voie'}`}

@@ -1,14 +1,14 @@
 'use client';
 
 import { useActionState, useState, type FormEvent } from 'react';
+import type { Point } from '@/domaine/distance';
 import { Carte, type Repere } from '../../carte';
 import { Confirmation } from '../../confirmation';
-import { IconeSites } from '../../icones';
+import { IconeCible, IconeSites } from '../../icones';
 import { itineraire } from '../../itineraire';
 import { placerSite, type EtatFormulaire } from '../actions';
 import { adresseDe, chercherAdresse } from '../geocodage';
 
-type Point = { lat: number; lng: number };
 type Site = {
   id: string;
   nom: string;
@@ -193,13 +193,7 @@ function Edition({ site, onFermer }: { site: Site; onFermer: () => void }) {
         onClick={localiser}
         className="-mt-2 -ml-3 bouton h-11 self-start rounded-xl px-3 font-normal text-accent-fonce active:bg-accent-pale"
       >
-        <svg viewBox="0 0 24 24" aria-hidden="true" className="size-5">
-          <g fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
-            <circle cx="12" cy="12" r="6.5" />
-            <path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3" />
-          </g>
-          <circle cx="12" cy="12" r="2.2" fill="currentColor" />
-        </svg>
+        <IconeCible className="size-5" />
         Je suis sur place
       </button>
 
