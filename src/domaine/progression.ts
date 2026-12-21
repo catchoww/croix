@@ -2,16 +2,16 @@ import { echelle, rang, type Discipline } from './cotations';
 import { chronologique, type Moment } from './historique';
 import type { Mode, Style } from './schemas';
 
-export type TentativeCotee = Moment & {
-  ligneId: string;
+type Passage = Moment & { ligneId: string; enchainee: boolean };
+
+export type TentativeCotee = Passage & {
   cotation: string | null;
   rang: number | null;
-  enchainee: boolean;
   style: Style | null;
   mode: Mode | null;
 };
 
-export function premieresCroix<T extends TentativeCotee>(tentatives: T[]): T[] {
+export function premieresCroix<T extends Passage>(tentatives: T[]): T[] {
   const parLigne = new Map<string, T>();
   for (const tentative of tentatives.filter((t) => t.enchainee).sort(chronologique)) {
     if (!parLigne.has(tentative.ligneId)) parLigne.set(tentative.ligneId, tentative);

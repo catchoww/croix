@@ -12,7 +12,6 @@ import {
   listerTentatives,
   type SeanceLocale,
   type SiteLocal,
-  type TentativeLocale,
 } from '@/hors-ligne/base';
 import type { Synchro } from '@/hors-ligne/use-synchro';
 import { AvisLectureSeule } from '../avis-lecture-seule';
@@ -22,19 +21,7 @@ import { aujourdhui, jourDe, moisLong } from '../dates';
 import { libellesType } from '../libelles';
 import { EtatSynchro } from './etat-synchro';
 import { allerA, sansRequete } from './navigation';
-
-type Compte = { lignes: number; croix: number };
-
-function compter(tentatives: TentativeLocale[]) {
-  const parSeance = new Map<string, Compte>();
-  for (const tentative of tentatives) {
-    const compte = parSeance.get(tentative.seanceId) ?? { lignes: 0, croix: 0 };
-    compte.lignes++;
-    if (tentative.enchainee) compte.croix++;
-    parSeance.set(tentative.seanceId, compte);
-  }
-  return parSeance;
-}
+import { compterParSeance, type Compte } from './passages';
 
 // les séances arrivent de la plus récente à la plus ancienne, l'ordre se garde dans chaque mois
 function parMois(seances: SeanceLocale[]) {
@@ -80,7 +67,7 @@ export function ListeSeances({
         if (!affichee) return;
         setSites(sitesLocaux);
         setSeances(seancesLocales);
-        setComptes(compter(tentatives));
+        setComptes(compterParSeance(seancesLocales, tentatives));
       },
     );
     return () => {

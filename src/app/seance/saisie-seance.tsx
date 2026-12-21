@@ -28,6 +28,7 @@ import { DetailsSeance } from './details-seance';
 import { EtatSynchro } from './etat-synchro';
 import { allerA, sansRequete } from './navigation';
 import { passagesAvant } from './passages';
+import { ResumeSeance } from './resume-seance';
 
 function Cadre({ children }: { children: ReactNode }) {
   return (
@@ -181,7 +182,11 @@ export function SaisieSeance({ id, synchro }: { id: string; synchro: Synchro }) 
   }
 
   const { notees, passages } = vue;
-  const croix = notees.filter(({ tentative }) => tentative.enchainee).length;
+  const dejaFaite = (ligneId: string) =>
+    passages.get(ligneId)?.some((passage) => passage.enchainee) ?? false;
+  const croix = notees.filter(
+    ({ tentative, ligne }) => tentative.enchainee && !dejaFaite(ligne.id),
+  ).length;
   const essais = notees.reduce((total, { tentative }) => total + tentative.essais, 0);
   const dansLaSeance = new Set(notees.map(({ ligne }) => ligne.id));
   const ouverteAffichee = ouverte === undefined ? notees.at(-1)?.tentative.id : ouverte;
@@ -209,9 +214,14 @@ export function SaisieSeance({ id, synchro }: { id: string; synchro: Synchro }) 
           </p>
         </div>
         {lectureSeule ? (
-          <AvisLectureSeule>
-            Compte démo : la séance se consulte sans être modifiée.
-          </AvisLectureSeule>
+          <>
+            {lue.seance.notes && (
+              <p className="max-w-prose text-lg whitespace-pre-line">{lue.seance.notes}</p>
+            )}
+            <AvisLectureSeule>
+              Compte démo : la séance se consulte sans être modifiée.
+            </AvisLectureSeule>
+          </>
         ) : (
           <EtatSynchro synchro={synchro} />
         )}
@@ -222,28 +232,29 @@ export function SaisieSeance({ id, synchro }: { id: string; synchro: Synchro }) 
         )}
       </header>
 
-      <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-start lg:gap-10">
-        {notees.length > 0 && (
-          <ol className="flex flex-col gap-3">
-            {notees.map(({ tentative, ligne }) => (
-              <CarteTentative
-                key={tentative.id}
-                tentative={tentative}
-                ligne={ligne}
-                avant={passages.get(ligne.id) ?? []}
-                ouverte={ouverteAffichee === tentative.id}
-                onBasculer={() =>
-                  setOuverte(ouverteAffichee === tentative.id ? null : tentative.id)
-                }
-                onModifier={(suivante) => modifier(suivante, ligne)}
-                onRetirer={() => retirer(tentative)}
-                lectureSeule={lectureSeule}
-              />
-            ))}
-          </ol>
-        )}
+      {lectureSeule ? (
+        <ResumeSeance notees={notees} passages={passages} />
+      ) : (
+        <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-start lg:gap-10">
+          {notees.length > 0 && (
+            <ol className="flex flex-col gap-3">
+              {notees.map(({ tentative, ligne }) => (
+                <CarteTentative
+                  key={tentative.id}
+                  tentative={tentative}
+                  ligne={ligne}
+                  avant={passages.get(ligne.id) ?? []}
+                  ouverte={ouverteAffichee === tentative.id}
+                  onBasculer={() =>
+                    setOuverte(ouverteAffichee === tentative.id ? null : tentative.id)
+                  }
+                  onModifier={(suivante) => modifier(suivante, ligne)}
+                  onRetirer={() => retirer(tentative)}
+                />
+              ))}
+            </ol>
+          )}
 
-        {!lectureSeule && (
           <div className="flex flex-col gap-6 lg:sticky lg:top-8 lg:col-start-2 lg:row-start-1">
             <AjoutLigne
               site={lue.site}
@@ -263,8 +274,8 @@ export function SaisieSeance({ id, synchro }: { id: string; synchro: Synchro }) 
               onSupprimer={supprimerLaSeance}
             />
           </div>
-        )}
-      </div>
+        </div>
+      )}
     </Cadre>
   );
 }

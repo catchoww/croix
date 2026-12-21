@@ -52,7 +52,7 @@ export function PlaceLigne(proprietes: Proprietes) {
       <button
         type="button"
         onClick={() => setOuvert(true)}
-        className="bouton h-14 justify-start rounded-2xl border border-dashed border-gris-clair px-4 font-normal text-gris active:bg-releve"
+        className="bouton h-14 justify-start rounded-2xl border border-dashed border-gris px-4 font-normal text-gris active:bg-releve"
       >
         <IconeSites className="size-5" />
         Placer {bloc ? 'le bloc' : 'la voie'} sur la carte du site

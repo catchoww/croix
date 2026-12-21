@@ -30,7 +30,7 @@ export function TuileCotation({
     return (
       <span
         aria-label="Sans cotation"
-        className={`flex shrink-0 items-center justify-center border border-dashed border-gris-clair text-gris ${taille}`}
+        className={`flex shrink-0 items-center justify-center border border-dashed border-gris text-gris ${taille}`}
       >
         –
       </span>
