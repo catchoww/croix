@@ -122,17 +122,24 @@ export function FormulaireConnexion() {
           {enCours ? 'Envoi du code…' : 'Recevoir un code'}
         </button>
       </form>
-      <div className="flex flex-col gap-2 border-t border-trait pt-8">
+      <section aria-labelledby="demo" className="flex flex-col gap-4 rounded-2xl bg-surface p-5">
+        <div className="flex flex-col gap-1.5">
+          <h2 id="demo" className="font-chiffres text-[1.625rem] leading-none font-semibold">
+            Juste pour voir ?
+          </h2>
+          <p className="text-gris">
+            Huit mois de salle, de bloc et de falaise, à parcourir sans créer de compte.
+          </p>
+        </div>
         <button
           type="button"
           onClick={entrerEnDemo}
           disabled={enCours}
-          className="bouton h-12 rounded-2xl bg-surface active:bg-releve"
+          className="bouton h-14 rounded-2xl bg-pastille text-lg shadow-sm active:bg-releve"
         >
-          Voir le compte démo
+          Ouvrir le carnet de démo
         </button>
-        <p className="text-center text-sm text-gris">Huit mois de séances, en lecture seule.</p>
-      </div>
+      </section>
     </>
   );
 }
