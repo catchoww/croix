@@ -1,5 +1,6 @@
 import { tentativesAvant, type Moment } from '@/domaine/historique';
-import type { SeanceLocale, SeanceLue } from '@/hors-ligne/base';
+import { premieresCroix } from '@/domaine/progression';
+import type { SeanceLocale, SeanceLue, TentativeLocale } from '@/hors-ligne/base';
 
 export type Passage = Moment & { jour: string; enchainee: boolean };
 
@@ -25,4 +26,23 @@ export function passagesAvant({ seance, seances, tentatives }: SeanceLue) {
   return new Map(
     [...parLigne].map(([ligneId, passages]) => [ligneId, tentativesAvant(passages, ici)]),
   );
+}
+
+export type Compte = { lignes: number; croix: number };
+
+// Une ligne déjà enchaînée avant n'est pas une croix de plus : c'est une répétition
+export function compterParSeance(seances: SeanceLocale[], tentatives: TentativeLocale[]) {
+  const seancesParId = new Map(seances.map((seance) => [seance.id, seance]));
+  const datees = tentatives.flatMap((tentative) => {
+    const seance = seancesParId.get(tentative.seanceId);
+    return seance ? [{ ...tentative, ...momentDe(seance) }] : [];
+  });
+
+  const parSeance = new Map<string, Compte>();
+  for (const { seanceId } of datees) {
+    const compte = parSeance.get(seanceId) ?? { lignes: 0, croix: 0 };
+    parSeance.set(seanceId, { ...compte, lignes: compte.lignes + 1 });
+  }
+  for (const { seanceId } of premieresCroix(datees)) parSeance.get(seanceId)!.croix++;
+  return parSeance;
 }
