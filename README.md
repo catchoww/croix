@@ -4,16 +4,29 @@ Carnet de grimpe en Next.js. On y note ses séances de bloc et de voie, même sa
 
 > « Faire une croix », c’est enchaîner un bloc ou une voie, et la noter dans son carnet.
 
-Pitch pour le portfolio, une fois le projet en ligne :
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/ordinateur-sombre.webp">
+  <img src="docs/ordinateur-clair.webp" alt="Un site de bloc sur ordinateur : le topo du secteur, une pastille numérotée par ligne, et la liste avec la date de chaque croix">
+</picture>
 
-- **FR** : Mon carnet de grimpe : je note mes séances de bloc et de voie, même sans réseau au pied des rochers, et je suis ma progression par cotation.
-- **EN** : My climbing logbook: I log bouldering and route sessions, even with no signal at the crag, and track my progress grade by grade.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/telephone-sombre.webp">
+  <img src="docs/telephone-clair.webp" alt="Quatre écrans sur téléphone : le profil, une falaise, le carnet et la progression">
+</picture>
+
+Le texte de présentation pour le portfolio, en français et en anglais, est dans [docs/portfolio.md](docs/portfolio.md).
 
 ## Pourquoi
 
 - Je grimpe surtout en bloc, en milieu naturel. Au pied des blocs, il n’y a souvent pas de réseau : l’app doit marcher hors ligne et synchroniser au retour.
 - Le bloc et la voie n’ont ni la même échelle de cotation ni les mêmes styles. Un seul outil pour les deux, sans jamais mélanger les cotations.
 - Un carnet papier ne dit pas si je progresse. Je veux voir ma pyramide et l’évolution de mon niveau max.
+
+<p align="center">
+  <img src="docs/hors-ligne.webp" width="320" alt="Sans réseau, une séance commence, une ligne se choisit sur la photo du secteur et sa croix se trace ; le réseau revenu, tout part et la croix est dans le carnet">
+</p>
+
+Les captures montrent les données de démonstration : sites et lignes sont inventés, les topos sont dessinés.
 
 ## Vocabulaire
 
@@ -38,7 +51,7 @@ Lieux : un site (falaise, site de bloc ou salle) contient des secteurs, qui cont
 
 ### Version 1
 
-**Comptes** : connexion avec Better Auth, par code à usage unique envoyé par e-mail ou par GitHub. Le code se saisit dans l’app : sur iPhone, un lien magique s’ouvrirait dans Safari, qui ne partage pas ses cookies avec l’app installée. Les sessions durent 90 jours, on ne se reconnecte pas au pied d’un bloc. Chaque grimpeur ne voit que ses données.
+**Comptes** : connexion avec Better Auth, par code à usage unique envoyé par e-mail. Le code se saisit dans l’app : sur iPhone, un lien magique s’ouvrirait dans Safari, qui ne partage pas ses cookies avec l’app installée. Les sessions durent 90 jours, on ne se reconnecte pas au pied d’un bloc. Chaque grimpeur ne voit que ses données.
 
 **Compte démo** : en lecture seule, avec des données réalistes, pour voir le carnet et la progression sans créer de compte. Deux secteurs y ont leur topo, dessiné en SVG (`public/topos`) pour n’emprunter la photo de personne, avec des lignes placées et quelques tracés.
 
@@ -250,7 +263,7 @@ L’API Background Sync n’existe pas sur Safari, d’où la synchro déclench�
 | --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `/`                                     | profil : prénom, croix et niveau max, carte des sites, lieux récents, derniers passages, état de la synchro ; les premiers pas pour un compte vide        |
 | `/reglages`                             | prénom, thème, export et import du carnet, compte                                                                                                         |
-| `/connexion`                            | code par e-mail, GitHub, compte démo                                                                                                                      |
+| `/connexion`                            | code par e-mail, compte démo                                                                                                                              |
 | `/seance`                               | nouvelle séance : choix du site, lu dans IndexedDB pour marcher hors ligne                                                                                |
 | `/seance?id=<uuid>`                     | saisie d’une séance : grosses cibles (+1 essai, enchaînée, style), utilisables d’une main, mains pleines de magnésie, et lisibles en plein soleil         |
 | `/carnet`                               | toutes les croix et répétitions par mois, filtres dans l’URL pour pouvoir partager une vue                                                                |
@@ -288,7 +301,7 @@ Les couleurs et les polices sont déclarées dans `src/app/globals.css`. Le thè
 
 - Next.js (App Router), TypeScript strict
 - PostgreSQL et Prisma
-- Better Auth : code à usage unique par e-mail, GitHub
+- Better Auth : code à usage unique par e-mail
 - Zod pour la validation, partagée entre formulaires, synchro et serveur
 - Tailwind CSS
 - Serwist (service worker) et idb pour IndexedDB
@@ -401,9 +414,9 @@ docker compose -f compose.prod.yaml run --rm migration npm run db:demo   # compt
 - **Semaine 4** : progression (pyramide, cotation max, volume).
 - **Semaines 5 et 6** : synchro complète (modifications, suppressions, refus, requalification), tests de bout en bout, compte démo.
 - **Semaine 7** : nouvelle interface (barre de navigation, accueil en tableau de bord), adresse et carte des sites, photos des lignes avec leur tracé, puis un thème sombre et une interface plus moderne, la pluie des dernières 48 heures sur les sites, l’export et l’import du carnet en CSV, le partage d’une séance par lien et les grandes voies, puis les blocs et les voies placés sur la carte du site, un accueil en profil, les sites favoris, et des onglets sur les pages d’un site et d’une ligne, puis une mise en page pour ordinateur.
-- **Ensuite** : captures, vidéo du parcours hors ligne (mode avion, séance, retour du réseau) et fiche sur le portfolio.
+- **Semaine 8** : interface repensée comme un topo (couleurs des cotations, croix au stylo, secteurs numérotés sur leur photo, colonne et tableaux sur ordinateur), séance du jour à reprendre, lignes ajoutées depuis la photo sans réseau, couleur des prises en salle, spots connus d’OpenStreetMap, captures et parcours hors ligne en images.
 
-Si le temps manque, on coupe dans cet ordre : la connexion GitHub, le filtre par période, le graphique de volume.
+La connexion par GitHub, première coupe prévue si le temps manquait, n’a pas été faite : le code par e-mail suffit, et le compte démo se visite sans inscription.
 
 ## Points d’attention
 
