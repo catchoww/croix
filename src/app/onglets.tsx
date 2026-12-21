@@ -32,7 +32,7 @@ export function Onglets<T extends string>({
           aria-current={onglet.valeur === actif ? 'page' : undefined}
           className={
             segments
-              ? 'bouton h-11 flex-1 rounded-xl text-gris aria-[current=page]:bg-pastille aria-[current=page]:text-encre aria-[current=page]:shadow-sm'
+              ? 'bouton h-11 flex-auto rounded-xl px-1.5 text-gris aria-[current=page]:bg-pastille aria-[current=page]:text-encre aria-[current=page]:shadow-sm'
               : '-mb-px flex h-12 items-center border-b-2 border-transparent font-medium text-gris outline-accent focus-visible:outline-2 aria-[current=page]:border-encre aria-[current=page]:text-encre'
           }
         >
