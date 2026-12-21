@@ -2,7 +2,7 @@
 /// <reference lib="webworker" />
 import { defaultCache } from '@serwist/turbopack/worker';
 import type { PrecacheEntry, RuntimeCaching, SerwistGlobalConfig } from 'serwist';
-import { CacheFirst, ExpirationPlugin, Serwist } from 'serwist';
+import { CacheFirst, ExpirationPlugin, NetworkOnly, Serwist } from 'serwist';
 
 declare global {
   interface WorkerGlobalScope extends SerwistGlobalConfig {
@@ -24,6 +24,13 @@ const photos: RuntimeCaching = {
   }),
 };
 
+// Le reste de l'API vient du réseau ou échoue. Une ancienne lecture de /api/sync rejouée après un
+// envoi effacerait du téléphone ce qui vient de partir ; hors ligne, c'est IndexedDB qui répond.
+const api: RuntimeCaching = {
+  matcher: ({ url, sameOrigin }) => sameOrigin && url.pathname.startsWith('/api/'),
+  handler: new NetworkOnly({ networkTimeoutSeconds: 20 }),
+};
+
 const serwist = new Serwist({
   precacheEntries: self.__SW_MANIFEST,
   // /seance?id=... doit retomber sur la page mise en cache
@@ -31,7 +38,7 @@ const serwist = new Serwist({
   skipWaiting: true,
   clientsClaim: true,
   navigationPreload: true,
-  runtimeCaching: [photos, ...defaultCache],
+  runtimeCaching: [photos, api, ...defaultCache],
   fallbacks: {
     entries: [{ url: '/hors-ligne', matcher: ({ request }) => request.destination === 'document' }],
   },
