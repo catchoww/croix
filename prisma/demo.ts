@@ -392,7 +392,7 @@ async function photosDesTopos() {
   for (const dans of secteurs) {
     const topo = topos[dans.nom];
     if (!topo) continue;
-    const photo = await preparerPhoto(await readFile(`prisma/dessins/${topo.fichier}`));
+    const photo = await preparerPhoto(await readFile(`public/topos/${topo.fichier}`));
     photos.push({ ...photo, id: crypto.randomUUID(), secteurId: dans.id });
     for (const tracee of lignes.filter((candidate) => candidate.secteurId === dans.id)) {
       const trace = topo.traces[tracee.nom];

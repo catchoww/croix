@@ -39,7 +39,7 @@ Lieux : un site (falaise, site de bloc ou salle) contient des secteurs, qui cont
 
 **Comptes** : connexion avec Better Auth, par code à usage unique envoyé par e-mail ou par GitHub. Le code se saisit dans l’app : sur iPhone, un lien magique s’ouvrirait dans Safari, qui ne partage pas ses cookies avec l’app installée. Les sessions durent 90 jours, on ne se reconnecte pas au pied d’un bloc. Chaque grimpeur ne voit que ses données.
 
-**Compte démo** : en lecture seule, avec des données réalistes, pour voir le carnet et la progression sans créer de compte. Deux secteurs y ont leur topo, dessiné en SVG (`prisma/dessins`) pour n’emprunter la photo de personne, avec des lignes placées et quelques tracés.
+**Compte démo** : en lecture seule, avec des données réalistes, pour voir le carnet et la progression sans créer de compte. Deux secteurs y ont leur topo, dessiné en SVG (`public/topos`) pour n’emprunter la photo de personne, avec des lignes placées et quelques tracés.
 
 **Profil** : l’accueil présente le grimpeur, son prénom et depuis quand il grimpe, puis ses croix et son niveau max en bloc et en voie, la carte de ses sites en extérieur (une salle n’en a pas besoin), ses lieux récents et ses derniers blocs et voies. Un compte vide affiche à la place les trois premiers pas : ajouter un site, commencer une séance, noter ses essais. Les réglages (prénom, thème, carnet en CSV, compte) ont leur propre page.
 
@@ -271,6 +271,7 @@ Pensée comme un topo d’escalade, à lire dehors et à utiliser d’une main, 
 - cibles d’au moins 44 px, les actions principales en bas de l’écran, sous le pouce ;
 - sur téléphone, une barre posée en bas : Profil, Carnet, Lieux, Progression, et au centre le bouton + qui ouvre une séance. Tant qu’une séance porte la date du jour, il la reprend et affiche un point ; les photos et les cartes vont d’un bord à l’autre ;
 - sur ordinateur, à partir de 1024 px, la barre devient une colonne en gris pierre, la marque en tête et « Nouvelle séance » en bas, présente aussi pendant la saisie. Les pages passent sur deux colonnes : la photo d’un secteur ou d’une ligne reste à gauche pendant qu’on parcourt la liste, le carnet devient un tableau, la saisie d’une séance met l’ajout de lignes à droite des lignes notées ;
+- la page de connexion montre un topo dessiné à l’encre où les croix se tracent une à une, de la ligne la plus facile à la plus dure : c’est la seule animation que personne n’a demandée, et elle s’efface si le système demande moins de mouvement ;
 - en tête de la progression, les croix du mois sur un panneau à l’encre, chacune un peu penchée ; tant que le mois commence sans croix, le précédent garde la place ;
 - les cartes gardent les tuiles d’OpenStreetMap, adoucies le jour et inversées par un filtre CSS la nuit.
 

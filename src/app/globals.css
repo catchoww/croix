@@ -93,11 +93,11 @@
 /* La croix se trace en deux coups de stylo, un trait puis l'autre, quand une ligne passe */
 @media (prefers-reduced-motion: no-preference) {
   .croix-tracee path {
-    animation: trait-de-gauche 140ms ease-out both;
+    animation: trait-de-gauche 140ms ease-out var(--attente, 0ms) both;
   }
 
   .croix-tracee path:last-child {
-    animation: trait-de-droite 140ms ease-out 170ms both;
+    animation: trait-de-droite 140ms ease-out calc(var(--attente, 0ms) + 170ms) both;
   }
 }
 
@@ -117,6 +117,11 @@
   to {
     clip-path: inset(0);
   }
+}
+
+/* Un topo dessiné à l'encre passe en blanc sur graphite la nuit */
+[data-theme='sombre'] .topo-dessin {
+  filter: invert(0.92) hue-rotate(180deg);
 }
 
 /* Leaflet arrive avec ses propres couleurs : on les aligne sur le thème */
