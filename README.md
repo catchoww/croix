@@ -46,6 +46,8 @@ Lieux : un site (falaise, site de bloc ou salle) contient des secteurs, qui cont
 
 **Sites, secteurs, lignes** : création rapide depuis le terrain. Type de site, adresse et position facultatives ; une salle n’en a pas besoin, elle reste hors des cartes et sa page n’a pas d’onglet Infos. Sans carte, c’est la photo qui retrouve une ligne de salle : sa page la demande en grand. Une étoile met un site en favori : il passe en tête de liste, et quand plus de huit sites sont placés, la carte du profil ne garde que les favoris. En V1, un site et tout ce qu’il contient restent privés à celui qui l’a créé.
 
+**Spots connus** : en créant un site, l’app propose ceux qu’OpenStreetMap connaît à moins de 20 km, autour du téléphone ou d’une commune, du plus proche au plus loin et sans ceux déjà notés. En choisir un remplit le nom, le type et la position ; tout reste modifiable avant d’ajouter.
+
 **Carte** : un site se place de trois façons, qui se complètent : chercher son adresse, prendre la position du téléphone une fois sur place, puis ajuster l’épingle à la main (le parking, le pied des voies). Les sites placés apparaissent sur une carte, et « Y aller » ouvre l’itinéraire dans l’application de cartes du téléphone. Dehors, chaque bloc et chaque voie se place aussi sur la carte du site, au pied : la position du téléphone une fois devant, puis la pastille à ajuster du doigt. La carte du site les montre tous ; de loin ce sont des points, en zoomant chacun affiche sa cotation. La page d’une ligne la centre parmi ses voisines, dit à quelle distance elle est du point du site, et « Y aller » y mène.
 
 **Pluie** : sur un site en extérieur placé sur la carte, la pluie des dernières 48 heures, heure par heure, et le temps écoulé depuis la dernière averse. Le grès de Fontainebleau est fragile mouillé : sur un site de bloc, l’app rappelle d’attendre qu’il ait séché. Les données viennent d’Open-Meteo.
@@ -290,7 +292,7 @@ Les couleurs et les polices sont déclarées dans `src/app/globals.css`. Le thè
 - Tailwind CSS
 - Serwist (service worker) et idb pour IndexedDB
 - Recharts pour les graphiques
-- Leaflet et les tuiles OpenStreetMap pour les cartes, Nominatim pour la recherche d’adresse
+- Leaflet et les tuiles OpenStreetMap pour les cartes, Nominatim pour la recherche d’adresse, Overpass pour les spots connus
 - sharp pour réencoder les photos
 - Open-Meteo pour la pluie des sites
 - Vitest et Playwright
@@ -345,6 +347,7 @@ npm start
   - ajouter la photo d’un site puis la remplacer, sans en garder deux, et vérifier qu’elle ne se montre qu’à son propriétaire ;
   - créer une salle, vérifier qu’elle n’a ni carte ni onglet Infos et que sa ligne demande une photo ;
   - donner une couleur de prises à une ligne de salle, la changer, et retrouver la ligne en cherchant cette couleur pendant une séance ;
+  - choisir un spot proche, vérifier que la position exacte ne part pas et que le site arrive placé sur la carte, puis noter un site à la main quand OpenStreetMap ne répond pas (un faux serveur Overpass local remplace le vrai) ;
   - mettre un site en favori, le renommer sans perdre l’étoile, puis la retirer ;
   - ouvrir une ligne depuis sa pastille sur la photo du site, posée à sa place ;
   - ajouter deux lignes à une séance depuis la photo du secteur, réseau coupé ;
@@ -405,6 +408,7 @@ Si le temps manque, on coupe dans cet ordre : la connexion GitHub, le filtre par
 - **Topos** : les topos publiés sont protégés par le droit d’auteur. Pas d’import de guides, chacun saisit ses propres lignes.
 - **Sites sensibles** : certains sites ont des accès négociés ou des interdictions temporaires (nidification). Les sites sont privés et la position GPS reste facultative. Les photos perdent leurs métadonnées EXIF, position comprise, à l’envoi.
 - **Services d’OpenStreetMap** : les tuiles et Nominatim sont gratuits mais demandent un usage mesuré. Une recherche d’adresse ne part que sur demande, jamais pendant la frappe, et l’attribution reste visible sur chaque carte. Le texte cherché quitte l’app pour Nominatim, et « Y aller » ouvre Google Maps : rien ne part tant que le grimpeur ne le demande pas.
+- **Overpass** : l’API qui interroge les données d’OpenStreetMap (ODbL, attribution sous la liste). Le téléphone arrondit sa position au dixième de degré, une dizaine de kilomètres, avant de l’envoyer au serveur, qui demande un rectangle autour et garde la réponse une journée ; les distances se calculent sur le téléphone. Les serveurs publics sont souvent saturés : un second prend le relais, et si aucun ne répond, le site se note à la main. `OVERPASS_URL` permet d’en choisir un autre. Seuls les noms et les positions sont repris, jamais les voies.
 - **Open-Meteo** : gratuit pour un usage non commercial, avec attribution (CC BY 4.0), affichée sous le graphique. C’est le serveur qui l’appelle, jamais le téléphone. Il envoie la position du site arrondie à un kilomètre environ, et garde la réponse une demi-heure : un même secteur ne coûte qu’un appel, et un échec n’est pas gardé. Si Open-Meteo ne répond pas, la page du site s’affiche sans la pluie.
 - **Fichiers CSV** : un nom de ligne qui commence par `=`, `+`, `-` ou `@` serait exécuté comme une formule par le tableur qui ouvre l’export. Ces cellules partent précédées d’une apostrophe, retirée à l’import : le fichier revient à l’identique. L’import est limité à 2 Mo et 3 000 lignes, et refusé au compte démo.
 - **Liens partagés** : la seule page lisible sans compte. Le jeton n’est pas l’identifiant de la séance mais 144 bits tirés au hasard, impossibles à deviner ; la page porte `noindex`, et ne montre ni notes, ni adresse, ni nom ou e-mail du grimpeur.
