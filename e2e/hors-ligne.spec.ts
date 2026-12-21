@@ -87,3 +87,32 @@ test('un lot dont la réponse se perd est renvoyé sans doublon', async ({ page,
   await page.goto('/seance');
   await expect(page.getByRole('link', { name: /2 lignes, 2 croix/ })).toBeVisible();
 });
+
+test('une réponse perdue après l’envoi ne ramène pas d’anciennes données', async ({
+  page,
+  context,
+}) => {
+  await ouvrirLaSaisie(page);
+  // dès la deuxième ouverture, les lectures passent par le service worker
+  await page.reload();
+  await expect(page.getByText('Tout est envoyé')).toBeVisible();
+  await context.setOffline(true);
+  await noterDeuxCroix(page);
+
+  // l'envoi passe, puis le réseau lâche avant que le téléphone ne relise ses données
+  let lectures = 0;
+  await context.route('**/api/sync', (route) => {
+    if (route.request().method() === 'POST') return route.fallback();
+    lectures++;
+    return route.abort('connectionreset');
+  });
+  await revenirEnLigne(page, context);
+  await expect.poll(async () => (await seancesEnBase()).length).toBe(1);
+  await expect.poll(() => lectures).toBeGreaterThan(0);
+  await expect(page.getByText('en attente')).toBeHidden();
+
+  // la séance envoyée reste sur le téléphone, au lieu de laisser place à la lecture d'avant
+  await page.goto('/seance');
+  await expect(page.getByRole('link', { name: /2 lignes, 2 croix/ })).toBeVisible();
+  expect(await page.evaluate(async () => Boolean(await caches.match('/api/sync')))).toBe(false);
+});
