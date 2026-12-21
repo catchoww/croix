@@ -1,5 +1,5 @@
-import { expect, test } from '@playwright/test';
 import { nomSiteE2e } from './compte';
+import { expect, test } from './test';
 
 test('sur ordinateur, la barre devient une colonne à gauche du contenu', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });

@@ -1,7 +1,6 @@
-import { expect, test, type BrowserContext, type Page } from '@playwright/test';
-import { lignesE2e, seancesEnBase, viderSeances } from './compte';
-
-test.beforeEach(viderSeances);
+import type { BrowserContext, Page } from '@playwright/test';
+import { lignesE2e, seancesEnBase } from './compte';
+import { expect, test } from './test';
 
 // Ouvre la saisie en ligne, le temps que le service worker prenne la page en charge
 // et que les sites arrivent sur le téléphone
@@ -86,5 +85,5 @@ test('un lot dont la réponse se perd est renvoyé sans doublon', async ({ page,
 
   // ce que le téléphone a gardé après le renvoi : une seule séance, deux croix
   await page.goto('/seance');
-  await expect(page.getByText('2 lignes, 2 croix')).toBeVisible();
+  await expect(page.getByRole('link', { name: /2 lignes, 2 croix/ })).toBeVisible();
 });

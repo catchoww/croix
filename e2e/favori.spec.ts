@@ -1,6 +1,7 @@
-import { expect, test } from '@playwright/test';
 import { prisma } from '@/lib/prisma';
-import { emailE2e, nomSiteE2e } from './compte';
+import { nomSiteE2e } from './compte';
+import { emailE2e } from './comptes';
+import { expect, test } from './test';
 
 const renomme = `${nomSiteE2e} bis`;
 const leSite = { utilisateur: { email: emailE2e }, nom: { in: [nomSiteE2e, renomme] } };

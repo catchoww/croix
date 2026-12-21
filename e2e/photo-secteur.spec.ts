@@ -1,8 +1,9 @@
 import { randomUUID } from 'node:crypto';
-import { expect, test } from '@playwright/test';
 import sharp from 'sharp';
 import { prisma } from '@/lib/prisma';
-import { emailE2e, nomSiteE2e } from './compte';
+import { nomSiteE2e } from './compte';
+import { emailE2e } from './comptes';
+import { expect, test } from './test';
 
 const octets = Buffer.from('jpeg');
 

@@ -1,7 +1,5 @@
-import { expect, test } from '@playwright/test';
-import { creerSeanceE2e, nomSiteE2e, viderSeances } from './compte';
-
-test.beforeEach(viderSeances);
+import { creerSeanceE2e, nomSiteE2e } from './compte';
+import { expect, test } from './test';
 
 test('une séance partagée se lit sans compte, sans ses notes, jusqu’à l’arrêt du partage', async ({
   page,
