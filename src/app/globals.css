@@ -33,6 +33,18 @@
   --color-sur-bande-noir: #ffffff;
   /* l'encre sur le jaune et l'orange, la même dans les deux thèmes */
   --color-sur-bande-clair: #15171a;
+  /* les prises en résine d'une salle, les mêmes de jour comme de nuit */
+  --color-prise-jaune: #ffd21f;
+  --color-prise-orange: #ff8a1f;
+  --color-prise-rouge: #e0342c;
+  --color-prise-rose: #ff6fb5;
+  --color-prise-violet: #8646d8;
+  --color-prise-bleu: #1f7ae0;
+  --color-prise-vert: #23a559;
+  --color-prise-marron: #8a5a34;
+  --color-prise-gris: #8d9298;
+  --color-prise-noir: #1b1d20;
+  --color-prise-blanc: #ffffff;
   /* la visionneuse de photos reste sombre dans les deux thèmes */
   --color-noir: #0b0d11;
   --color-ok: #1a7a50;

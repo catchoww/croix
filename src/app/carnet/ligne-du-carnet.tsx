@@ -30,7 +30,7 @@ export function LigneDuCarnet({
         href={`/lignes/${entree.ligneId}`}
         className={`-mx-2 grid items-center gap-3 rounded-xl px-2 py-3 outline-accent focus-visible:outline-2 active:bg-surface lg:hover:bg-surface ${tableau ? `lg:gap-5 ${colonnesCarnet}` : 'grid-cols-[auto_minmax(0,1fr)_auto]'}`}
       >
-        <TuileCotation cotation={entree.cotation} />
+        <TuileCotation cotation={entree.cotation} prises={entree.couleurPrises} />
         <div className="min-w-0">
           <p className="truncate font-medium">{entree.nom}</p>
           <p className={`truncate text-sm text-gris ${tableau ? 'lg:hidden' : ''}`}>

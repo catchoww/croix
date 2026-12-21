@@ -456,7 +456,7 @@ function LigneDuSite({ ligne, numero, salle }: { ligne: Ligne; numero?: number; 
         <span className="text-right font-chiffres text-lg leading-none font-semibold text-gris">
           {numero}
         </span>
-        <TuileCotation cotation={ligne.cotation} />
+        <TuileCotation cotation={ligne.cotation} prises={ligne.couleurPrises} />
         <div className="min-w-0">
           <p className="truncate text-[1.0625rem] font-medium">{ligne.nom}</p>
           {details.length > 0 && (

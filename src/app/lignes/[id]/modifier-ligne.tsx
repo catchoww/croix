@@ -10,7 +10,7 @@ type Etat = EtatFormulaire & { saisie?: ValeursLigne };
 type Proprietes = {
   ligne: ValeursLigne & { id: string; discipline: Discipline };
   secteurs: { id: string; nom: string }[];
-  cotationRequise: boolean;
+  enSalle: boolean;
 };
 
 export function ModifierLigne(proprietes: Proprietes) {
@@ -53,7 +53,7 @@ export function ModifierLigne(proprietes: Proprietes) {
 function Edition({
   ligne,
   secteurs,
-  cotationRequise,
+  enSalle,
   onFermer,
 }: Proprietes & { onFermer: (enregistree: boolean) => void }) {
   const [etat, envoyer, enCours] = useActionState(
@@ -71,7 +71,7 @@ function Edition({
       <ChampsLigne
         discipline={ligne.discipline}
         secteurs={secteurs}
-        cotationRequise={cotationRequise}
+        enSalle={enSalle}
         valeurs={etat.saisie ?? ligne}
       />
       {etat.erreur && (
