@@ -28,5 +28,9 @@ test('une séance partagée se lit sans compte, sans ses notes, jusqu’à l’a
   await expect(page.getByRole('button', { name: 'Partager la séance' })).toBeVisible();
   await vue.goto(adresse!);
   await expect(vue.getByRole('heading', { name: 'Rien ici' })).toBeVisible();
+  await expect(vue.getByRole('link', { name: 'Découvrir Croix' })).toHaveAttribute(
+    'href',
+    '/connexion',
+  );
   await visiteur.close();
 });
