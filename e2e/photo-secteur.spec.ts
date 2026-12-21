@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import sharp from 'sharp';
 import { prisma } from '@/lib/prisma';
-import { nomSiteE2e } from './compte';
+import { nomSiteE2e, photographier } from './compte';
 import { emailE2e } from './comptes';
 import { expect, test } from './test';
 
@@ -101,4 +101,25 @@ test('le site prend une photo, puis la remplace sans en garder deux', async ({ p
     .not.toEqual([premiere.id]);
   expect(await photos()).toHaveLength(1);
   await expect(page.getByRole('img', { name: `Photo de ${nomSiteE2e}` })).toBeVisible();
+});
+
+test('un site s’ouvre sur le secteur qui a sa photo', async ({ page }) => {
+  const { id: siteId } = await prisma.site.findFirstOrThrow({
+    where: { nom: nomSiteE2e, utilisateur: { email: emailE2e } },
+    select: { id: true },
+  });
+  const secteur = await prisma.secteur.create({
+    data: { id: randomUUID(), siteId, nom: 'La Dalle Nord' },
+  });
+  await photographier(secteur.id);
+
+  await page.goto(`/sites/${siteId}`);
+  await expect(page.getByRole('img', { name: 'Photo de La Dalle Nord' })).toBeVisible();
+  await page
+    .getByRole('navigation', { name: 'Secteurs' })
+    .getByRole('link', { name: /Général/ })
+    .click();
+  await expect(page.getByRole('link', { name: /La Fissure/ })).toBeVisible();
+
+  await prisma.secteur.delete({ where: { id: secteur.id } });
 });

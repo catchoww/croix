@@ -88,14 +88,14 @@ async function ContenuSite({
   const onglets = vues.filter((vue) => !salle || vue.valeur !== 'infos');
   const vue: Vue =
     salle && vueSchema.parse(demandee) === 'infos' ? 'lignes' : vueSchema.parse(demandee);
-  // un secteur à la fois, le premier tant qu'on n'en a pas choisi un autre
-  const secteur =
-    site.secteurs.find((candidat) => candidat.id === secteurDemande) ?? site.secteurs[0];
+  // un secteur à la fois ; tant qu'on n'en a pas choisi un, le premier qui a sa photo
+  const parDefaut =
+    site.secteurs.find((candidat) => candidat.photos.length > 0) ?? site.secteurs[0];
+  const secteur = site.secteurs.find((candidat) => candidat.id === secteurDemande) ?? parDefaut;
   const filtre = filtreSchema.parse(filtreDemande);
   const adresse = (choix: { secteur?: string; filtre?: Filtre }) => {
     const recherche = new URLSearchParams();
-    if (choix.secteur && choix.secteur !== site.secteurs[0]?.id)
-      recherche.set('secteur', choix.secteur);
+    if (choix.secteur && choix.secteur !== parDefaut?.id) recherche.set('secteur', choix.secteur);
     if (choix.filtre && choix.filtre !== 'toutes') recherche.set('filtre', choix.filtre);
     return `/sites/${site.id}${recherche.size > 0 ? `?${recherche}` : ''}`;
   };

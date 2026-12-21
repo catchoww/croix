@@ -1,6 +1,7 @@
 // Remplit le compte démo : huit mois de grimpe en salle, en bloc et en falaise, jusqu'à hier.
 // Relancer le script efface les données du compte et les recrée avec des dates à jour.
 import 'dotenv/config';
+import { readFile } from 'node:fs/promises';
 import { laPlusDure, rang, type Discipline } from '@/domaine/cotations';
 import {
   nomSecteurGeneral,
@@ -10,7 +11,9 @@ import {
   type Style,
 } from '@/domaine/schemas';
 import { emailDemo } from '@/lib/demo';
+import type { Trace } from '@/domaine/photos';
 import { prisma } from '@/lib/prisma';
+import { preparerPhoto } from '@/serveur/photos';
 
 const JOURS = 240;
 const JOUR = 24 * 60 * 60 * 1000;
@@ -52,6 +55,8 @@ type Ligne = {
   longueurs: string[];
   lat: number | null;
   lng: number | null;
+  photoX: number | null;
+  photoY: number | null;
   creeLe: Date;
   retireeLe: Date | null;
 };
@@ -105,6 +110,8 @@ function ligne(
     longueurs: [],
     lat: null,
     lng: null,
+    photoX: null,
+    photoY: null,
     creeLe: ilYA(JOURS + 1),
     retireeLe: null,
     ...details,
@@ -302,6 +309,99 @@ for (const lieu of sites) {
   });
 }
 
+// Deux secteurs ont leur topo, un dessin plutôt qu’une photo : la démo ne montre le rocher de
+// personne. Chaque ligne y a sa place, quelques-unes leur tracé.
+type Topo = {
+  fichier: string;
+  places: Record<string, [number, number]>;
+  traces: Record<string, Trace>;
+};
+const topos: Record<string, Topo> = {
+  'Le Cirque': {
+    fichier: 'cirque.svg',
+    places: {
+      'La Baleine': [0.21, 0.63],
+      'Coup de Pouce': [0.3, 0.7],
+      'Le Pilier Rond': [0.83, 0.5],
+      'Petit Prince': [0.08, 0.74],
+      'L’Arête Sud': [0.44, 0.45],
+      'Le Grattoir': [0.51, 0.56],
+      'Mains Sales': [0.54, 0.33],
+      'Le Surplomb': [0.65, 0.49],
+      'Tire-Bouchon': [0.92, 0.6],
+      'Bras de Fer': [0.62, 0.72],
+    },
+    traces: {
+      'L’Arête Sud': [
+        [0.43, 0.84],
+        [0.44, 0.7],
+        [0.455, 0.58],
+        [0.465, 0.45],
+        [0.455, 0.36],
+        [0.49, 0.26],
+      ],
+      'Le Surplomb': [
+        [0.59, 0.84],
+        [0.575, 0.72],
+        [0.565, 0.61],
+        [0.6, 0.53],
+        [0.66, 0.46],
+        [0.7, 0.41],
+        [0.69, 0.33],
+        [0.65, 0.24],
+      ],
+    },
+  },
+  'Le Pilier': {
+    fichier: 'pilier.svg',
+    places: {
+      'Chant du Merle': [0.06, 0.58],
+      'Soleil Couchant': [0.18, 0.34],
+      'Les Colonnettes': [0.43, 0.5],
+      'Vent Debout': [0.325, 0.48],
+      'Pas de Panique': [0.22, 0.6],
+      'Le Grand Dièdre': [0.65, 0.42],
+      'Ciel de Traîne': [0.53, 0.24],
+      'Fil Rouge': [0.55, 0.55],
+      'Les Trous du Gruyère': [0.77, 0.58],
+    },
+    traces: {
+      'Fil Rouge': [
+        [0.53, 0.9],
+        [0.545, 0.76],
+        [0.54, 0.62],
+        [0.555, 0.5],
+        [0.55, 0.39],
+        [0.535, 0.3],
+        [0.55, 0.18],
+        [0.54, 0.08],
+      ],
+    },
+  },
+};
+for (const dans of secteurs) {
+  const topo = topos[dans.nom];
+  if (!topo) continue;
+  for (const placee of lignes.filter((candidate) => candidate.secteurId === dans.id)) {
+    [placee.photoX, placee.photoY] = topo.places[placee.nom] ?? [null, null];
+  }
+}
+
+async function photosDesTopos() {
+  const photos = [];
+  for (const dans of secteurs) {
+    const topo = topos[dans.nom];
+    if (!topo) continue;
+    const photo = await preparerPhoto(await readFile(`prisma/dessins/${topo.fichier}`));
+    photos.push({ ...photo, id: crypto.randomUUID(), secteurId: dans.id });
+    for (const tracee of lignes.filter((candidate) => candidate.secteurId === dans.id)) {
+      const trace = topo.traces[tracee.nom];
+      if (trace) photos.push({ ...photo, id: crypto.randomUUID(), ligneId: tracee.id, trace });
+    }
+  }
+  return photos;
+}
+
 // Le niveau monte avec le temps : de 6A+ à 7A en bloc, de 6a à 6c+ en voie
 function niveau(discipline: Discipline, jour: number) {
   const progres = 1 - jour / JOURS;
@@ -457,6 +557,7 @@ async function main() {
     update: { lectureSeule: true },
   });
   const utilisateurId = utilisateur.id;
+  const photos = await photosDesTopos();
 
   await prisma.$transaction([
     // les tentatives et les séances bloquent la suppression des lignes et des sites
@@ -470,6 +571,7 @@ async function main() {
       data: secteurs.map((dans) => ({ ...dans, creeLe: ilYA(JOURS + 1) })),
     }),
     prisma.ligne.createMany({ data: lignes }),
+    prisma.photo.createMany({ data: photos }),
     prisma.seance.createMany({
       data: seances.map((seance) => ({ ...seance, utilisateurId, modifieLe: seance.creeLe })),
     }),
