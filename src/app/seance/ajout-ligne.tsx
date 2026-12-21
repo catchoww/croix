@@ -5,9 +5,11 @@ import { rang } from '@/domaine/cotations';
 import type { LigneLocale, NouvelleLigne, SecteurLocal, SiteLocal } from '@/hors-ligne/base';
 import { dateCourte } from '../dates';
 import { libellesDiscipline } from '../libelles';
+import { Segments } from '../segments';
 import { TuileCotation } from '../tuile-cotation';
 import { CreationLigne, retenirDiscipline } from './creation-ligne';
 import type { Passage } from './passages';
+import { PhotoAToucher, secteursEnPhoto, useGarderPhotos } from './photo-a-toucher';
 
 const LIMITE = 40;
 
@@ -37,6 +39,7 @@ export function AjoutLigne({
   site,
   secteurs,
   lignes,
+  notees,
   passages,
   ouvertAuDepart,
   onChoisir,
@@ -44,7 +47,9 @@ export function AjoutLigne({
 }: {
   site: SiteLocal;
   secteurs: SecteurLocal[];
+  // celles qu'on peut encore ajouter, et celles déjà dans la séance
   lignes: LigneLocale[];
+  notees: LigneLocale[];
   passages: Map<string, Passage[]>;
   ouvertAuDepart: boolean;
   onChoisir: (ligne: LigneLocale) => void;
@@ -54,6 +59,10 @@ export function AjoutLigne({
   const [focus, setFocus] = useState(false);
   const [recherche, setRecherche] = useState('');
   const [creation, setCreation] = useState(false);
+  // le choix tient toute la séance : qui ajoute une ligne depuis la photo y revient ensuite
+  const [vue, setVue] = useState<'liste' | 'photo'>('liste');
+  const enPhoto = secteursEnPhoto(secteurs, lignes);
+  useGarderPhotos(enPhoto);
 
   function fermer() {
     setOuvert(false);
@@ -93,6 +102,12 @@ export function AjoutLigne({
     );
   }
 
+  function choisir(ligne: LigneLocale) {
+    retenirDiscipline(site.type, ligne.discipline);
+    onChoisir(ligne);
+    fermer();
+  }
+
   const trouvees = chercher(lignes, recherche);
   const nomsSecteurs = new Map(secteurs.map((secteur) => [secteur.id, secteur.nom]));
 
@@ -116,50 +131,64 @@ export function AjoutLigne({
   return (
     <section className="flex flex-col gap-3">
       <h2 className="text-lg font-medium">Ajouter une ligne</h2>
-      <input
-        type="search"
-        value={recherche}
-        onChange={(event) => setRecherche(event.target.value)}
-        autoFocus={focus}
-        aria-label="Chercher une ligne"
-        placeholder="Nom, cotation ou circuit"
-        className="h-14 champ text-lg"
-      />
-      {trouvees.length === 0 ? (
-        <p className="text-gris">Aucune ligne ne correspond.</p>
-      ) : (
-        <ul className="divide-y divide-trait groupe">
-          {trouvees.slice(0, LIMITE).map((ligne) => {
-            const texte = details(ligne);
-            return (
-              <li key={ligne.id}>
-                <button
-                  type="button"
-                  onClick={() => {
-                    retenirDiscipline(site.type, ligne.discipline);
-                    onChoisir(ligne);
-                    fermer();
-                  }}
-                  className="flex w-full items-center gap-4 px-4 py-3 text-left active:bg-releve"
-                >
-                  <TuileCotation cotation={ligne.cotation} />
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate">{ligne.nom}</span>
-                    {texte && <span className="block truncate text-sm text-gris">{texte}</span>}
-                  </span>
-                  <span aria-hidden="true" className="px-2 font-chiffres text-3xl text-accent">
-                    +
-                  </span>
-                </button>
-              </li>
-            );
-          })}
-        </ul>
+      {enPhoto.length > 0 && (
+        <Segments
+          nom="vue-ajout"
+          legende="Choisir dans la liste ou sur la photo"
+          options={[
+            { valeur: 'liste', libelle: 'Liste' },
+            { valeur: 'photo', libelle: 'Photo' },
+          ]}
+          valeur={vue}
+          onChange={setVue}
+        />
       )}
-      {trouvees.length > LIMITE && (
-        <p className="text-sm text-gris">
-          Encore {trouvees.length - LIMITE} lignes : précise la recherche.
-        </p>
+      {vue === 'photo' && enPhoto.length > 0 ? (
+        <PhotoAToucher secteurs={enPhoto} notees={notees} onChoisir={choisir} />
+      ) : (
+        <>
+          <input
+            type="search"
+            value={recherche}
+            onChange={(event) => setRecherche(event.target.value)}
+            autoFocus={focus}
+            aria-label="Chercher une ligne"
+            placeholder="Nom, cotation ou circuit"
+            className="h-14 champ text-lg"
+          />
+          {trouvees.length === 0 ? (
+            <p className="text-gris">Aucune ligne ne correspond.</p>
+          ) : (
+            <ul className="divide-y divide-trait groupe">
+              {trouvees.slice(0, LIMITE).map((ligne) => {
+                const texte = details(ligne);
+                return (
+                  <li key={ligne.id}>
+                    <button
+                      type="button"
+                      onClick={() => choisir(ligne)}
+                      className="flex w-full items-center gap-4 px-4 py-3 text-left active:bg-releve"
+                    >
+                      <TuileCotation cotation={ligne.cotation} />
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate">{ligne.nom}</span>
+                        {texte && <span className="block truncate text-sm text-gris">{texte}</span>}
+                      </span>
+                      <span aria-hidden="true" className="px-2 font-chiffres text-3xl text-accent">
+                        +
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+          {trouvees.length > LIMITE && (
+            <p className="text-sm text-gris">
+              Encore {trouvees.length - LIMITE} lignes : précise la recherche.
+            </p>
+          )}
+        </>
       )}
       <button
         type="button"

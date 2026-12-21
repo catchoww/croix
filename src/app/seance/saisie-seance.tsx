@@ -261,6 +261,7 @@ export function SaisieSeance({ id, synchro }: { id: string; synchro: Synchro }) 
               secteurs={lue.secteurs}
               // une ligne retirée (salle démontée, bloc cassé) n'est plus proposée
               lignes={lue.lignes.filter((ligne) => !dansLaSeance.has(ligne.id) && !ligne.retireeLe)}
+              notees={notees.map(({ ligne }) => ligne)}
               passages={passages}
               ouvertAuDepart={notees.length === 0}
               onChoisir={(ligne) => noter(ligne)}
