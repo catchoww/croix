@@ -1,6 +1,6 @@
 'use client';
 
-import { useId } from 'react';
+import { useId, useState } from 'react';
 import { modes, ressentis } from '@/domaine/schemas';
 import { stylesPossibles } from '@/domaine/styles';
 import type { LigneLocale, TentativeLocale } from '@/hors-ligne/base';
@@ -31,7 +31,6 @@ export function CarteTentative({
   onBasculer,
   onModifier,
   onRetirer,
-  lectureSeule,
 }: {
   tentative: TentativeLocale;
   ligne: LigneLocale;
@@ -40,12 +39,13 @@ export function CarteTentative({
   onBasculer: () => void;
   onModifier: (tentative: TentativeLocale) => void;
   onRetirer: () => void;
-  lectureSeule: boolean;
 }) {
   const idRessenti = useId();
   const dejaEssayee = avant.length > 0;
   const croix = avant.find((passage) => passage.enchainee);
   const styles = stylesPossibles(ligne.discipline, tentative.essais, dejaEssayee);
+  // la croix ne se trace qu'au moment où on la fait, pas chaque fois que la carte se rouvre
+  const [vientDePasser, setVientDePasser] = useState(false);
 
   // le style suit les essais : il se recalcule à chaque changement, et s'efface quand la ligne
   // n'est plus enchaînée
@@ -55,6 +55,16 @@ export function CarteTentative({
     const style =
       suivante.style && possibles.includes(suivante.style) ? suivante.style : possibles[0];
     onModifier({ ...suivante, style: suivante.enchainee ? style : null });
+  }
+
+  function basculerEnchainee() {
+    const enchainee = !tentative.enchainee;
+    changer({ enchainee });
+    // une répétition n'est pas une croix de plus
+    const nouvelleCroix = enchainee && !croix;
+    setVientDePasser(nouvelleCroix);
+    // au rythme des deux traits, sur les téléphones qui vibrent
+    if (nouvelleCroix) navigator.vibrate?.([20, 130, 30]);
   }
 
   const resume = [
@@ -72,7 +82,10 @@ export function CarteTentative({
     <li className="rounded-2xl bg-surface">
       <button
         type="button"
-        onClick={onBasculer}
+        onClick={() => {
+          setVientDePasser(false);
+          onBasculer();
+        }}
         aria-expanded={ouverte}
         className="flex w-full items-center gap-4 rounded-2xl p-3 text-left outline-accent focus-visible:outline-2"
       >
@@ -87,11 +100,7 @@ export function CarteTentative({
       </button>
 
       {ouverte && (
-        // en lecture seule, le détail se lit mais aucun bouton ne répond
-        <fieldset
-          disabled={lectureSeule}
-          className="flex min-w-0 flex-col gap-4 border-t border-trait p-4"
-        >
+        <div className="flex flex-col gap-4 border-t border-trait p-4">
           <p className="text-sm text-gris">{historique(avant, croix)}</p>
 
           <div className="flex items-center gap-2">
@@ -122,10 +131,12 @@ export function CarteTentative({
           <button
             type="button"
             aria-pressed={tentative.enchainee}
-            onClick={() => changer({ enchainee: !tentative.enchainee })}
+            onClick={basculerEnchainee}
             className="bouton h-16 rounded-2xl bg-releve text-xl active:bg-gris-clair/50 aria-pressed:bg-accent aria-pressed:text-sur-accent"
           >
-            {tentative.enchainee && <CroixStylo className="size-6" />}
+            {tentative.enchainee && (
+              <CroixStylo className={`size-7 ${vientDePasser ? 'croix-tracee' : ''}`} />
+            )}
             Enchaînée
           </button>
 
@@ -180,15 +191,13 @@ export function CarteTentative({
             </div>
           </div>
 
-          {!lectureSeule && (
-            <Confirmation
-              libelle="Retirer de la séance"
-              question={`${ligne.nom} et ses essais du jour seront retirés de la séance.`}
-              confirmer="Retirer"
-              onConfirmer={onRetirer}
-            />
-          )}
-        </fieldset>
+          <Confirmation
+            libelle="Retirer de la séance"
+            question={`${ligne.nom} et ses essais du jour seront retirés de la séance.`}
+            confirmer="Retirer"
+            onConfirmer={onRetirer}
+          />
+        </div>
       )}
     </li>
   );

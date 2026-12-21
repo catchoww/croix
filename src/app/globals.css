@@ -90,6 +90,35 @@
   @apply font-chiffres text-5xl leading-[0.92] font-bold tracking-tight text-balance lg:text-7xl;
 }
 
+/* La croix se trace en deux coups de stylo, un trait puis l'autre, quand une ligne passe */
+@media (prefers-reduced-motion: no-preference) {
+  .croix-tracee path {
+    animation: trait-de-gauche 140ms ease-out both;
+  }
+
+  .croix-tracee path:last-child {
+    animation: trait-de-droite 140ms ease-out 170ms both;
+  }
+}
+
+@keyframes trait-de-gauche {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes trait-de-droite {
+  from {
+    clip-path: inset(0 0 0 100%);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
 /* Leaflet arrive avec ses propres couleurs : on les aligne sur le thème */
 .leaflet-container {
   background: var(--color-releve);
