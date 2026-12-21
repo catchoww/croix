@@ -24,6 +24,7 @@ Pitch pour le portfolio, une fois le projet en ligne :
 | Styles d’enchaînement | flash, après travail                                                            | à vue, flash, après travail                                                          |
 | Mode                  | sans objet                                                                      | en tête, en moulinette                                                               |
 | Infos utiles          | hauteur, départ assis, circuit (couleur et numéro, comme à Bleau)               | hauteur, nombre de dégaines                                                          |
+| En salle              | couleur des prises                                                              | couleur des prises                                                                   |
 
 - **À vue** : réussie au premier essai, sans aucune information préalable (voie seulement : en bloc, on regroupe à vue et flash sous « flash »).
 - **Flash** : réussie au premier essai, en ayant vu quelqu’un la grimper ou avec des conseils.
@@ -57,7 +58,7 @@ Lieux : un site (falaise, site de bloc ou salle) contient des secteurs, qui cont
 
 **Carnet** : toutes mes croix et répétitions, filtrables par discipline, site, plage de cotations, style et période.
 
-**Carnet en CSV** : depuis les réglages, tout le carnet s’exporte en un fichier, une ligne par passage (date, site, secteur, ligne, cotation, longueurs d’une grande voie, essais, style…), séparé par des points-virgules pour s’ouvrir tel quel dans un tableur réglé en français. Le même format s’importe : sites, secteurs, lignes et séances manquants sont créés, un passage déjà noté n’est pas ajouté deux fois, et chaque ligne fautive est signalée avec son numéro sans bloquer les autres. L’import passe par les opérations de la synchro, donc par les mêmes règles : un flash sur une ligne déjà essayée redevient après travail.
+**Carnet en CSV** : depuis les réglages, tout le carnet s’exporte en un fichier, une ligne par passage (date, site, secteur, ligne, cotation, longueurs d’une grande voie, couleur des prises, essais, style…), séparé par des points-virgules pour s’ouvrir tel quel dans un tableur réglé en français. Le même format s’importe : sites, secteurs, lignes et séances manquants sont créés, un passage déjà noté n’est pas ajouté deux fois, et chaque ligne fautive est signalée avec son numéro sans bloquer les autres. L’import passe par les opérations de la synchro, donc par les mêmes règles : un flash sur une ligne déjà essayée redevient après travail.
 
 **Partage d’une séance** : depuis une séance, un lien public en lecture seule, à envoyer à ceux qui grimpaient avec soi. Il montre le site, la date, les lignes, les essais, les croix et les répétitions, mais ni les notes, ni l’adresse du site, ni le compte. Le lien ne s’ouvre que si on le connaît, n’est pas indexé, et cesse de marcher dès qu’on arrête le partage ; repartager en crée un nouveau.
 
@@ -81,6 +82,7 @@ La moulinette est exclue par défaut des vues voie, avec une case pour l’inclu
 | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
 | La cotation appartient à l’échelle de la discipline (6A+ pour un bloc, 6a+ pour une voie)                                                                                         | schéma Zod partagé client et serveur                                                        |
 | La cotation est obligatoire, sauf pour une ligne de salle                                                                                                                         | Zod                                                                                         |
+| La couleur des prises ne se note qu’en salle                                                                                                                                      | Zod, construit selon le type du site                                                        |
 | Une grande voie a au moins deux longueurs et prend la cotation de la plus dure                                                                                                    | Zod                                                                                         |
 | Une ligne est placée sur la photo de son secteur en entier ou pas du tout, entre 0 et 1, et perd cette place en changeant de secteur                                              | Zod, contrainte CHECK en base, et la synchro pour le changement de secteur                  |
 | À vue n’existe qu’en voie                                                                                                                                                         | schéma Zod de la tentative, construit selon la discipline de la ligne                       |
@@ -147,6 +149,7 @@ erDiagram
         boolean departAssis "bloc"
         string circuitCouleur "bloc"
         string circuitNumero "bloc, 12 ou 12bis"
+        enum couleurPrises "en salle : JAUNE, ORANGE, ROUGE… facultative"
         int degaines "voie"
         string[] longueurs "grande voie : la cotation de chaque longueur"
         float lat "le pied, sur la carte du site, facultatif"
@@ -263,6 +266,7 @@ Pensée comme un topo d’escalade, à lire dehors et à utiliser d’une main, 
 
 - des pages blanches, des zones en gris pierre (`#f3f4f1`) et l’encre (`#15171a`) pour le texte et les actions ; la nuit, les mêmes rôles passent en graphite (`#101214`) avec une encre claire. Par défaut l’app suit le réglage du téléphone, et les réglages permettent de forcer l’un ou l’autre ;
 - la couleur vient des cotations, comme les circuits peints de Bleau : jaune jusqu’au 5, orange pour le 6a, bleu pour le 6b, rouge pour le 6c, noir à partir du 7, en bloc comme en voie (`bandeDe` dans `src/domaine/cotations.ts`). Les tuiles de cotation, les repères sur les photos et les cartes, le tracé d’une ligne, la pyramide et les croix du mois en prennent la teinte ; une cotation de salle sans échelle reste en gris ;
+- en salle, un anneau à la couleur des prises entoure la tuile : la tuile dit la difficulté, l’anneau dit quoi chercher sur le mur. La couleur est aussi écrite à côté du nom, et la recherche la comprend ;
 - la croix de la marque est tracée comme au stylo, deux traits effilés : c’est elle qui marque une ligne faite, toujours accompagnée de sa date ou d’un libellé pour ne pas être prise pour un bouton de fermeture. Pendant la séance, elle se trace sous le doigt en deux coups de stylo au moment où la ligne passe, avec une brève vibration sur les téléphones qui le permettent, sauf si le système demande moins d’animations ;
 - Instrument Sans pour le texte, Barlow Condensed en gras pour les titres et tous les chiffres (cotations, dates, compteurs) ;
 - des listes ouvertes, séparées par des filets, plutôt que des blocs arrondis ; les chiffres d’en-tête ne sont pas encadrés, glissés dans une phrase ou alignés sur une ligne ;
@@ -340,6 +344,7 @@ npm start
   - placer un bloc sur la carte du site d’un toucher, vérifier l’itinéraire, puis le retirer de la carte ;
   - ajouter la photo d’un site puis la remplacer, sans en garder deux, et vérifier qu’elle ne se montre qu’à son propriétaire ;
   - créer une salle, vérifier qu’elle n’a ni carte ni onglet Infos et que sa ligne demande une photo ;
+  - donner une couleur de prises à une ligne de salle, la changer, et retrouver la ligne en cherchant cette couleur pendant une séance ;
   - mettre un site en favori, le renommer sans perdre l’étoile, puis la retirer ;
   - ouvrir une ligne depuis sa pastille sur la photo du site, posée à sa place ;
   - ajouter deux lignes à une séance depuis la photo du secteur, réseau coupé ;
