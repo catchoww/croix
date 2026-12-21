@@ -2,9 +2,8 @@ import { randomUUID } from 'node:crypto';
 import { rang } from '@/domaine/cotations';
 import { nomSecteurGeneral } from '@/domaine/schemas';
 import { prisma } from '@/lib/prisma';
+import { emailE2e } from './comptes';
 
-// Un compte réservé aux tests de bout en bout, recréé à chaque lancement
-export const emailE2e = 'e2e@croix.test';
 export const prenomE2e = 'Grimpeur e2e';
 export const nomSiteE2e = 'Rocher d’essai';
 export const lignesE2e = [
@@ -16,10 +15,10 @@ async function utilisateurE2e() {
   return prisma.utilisateur.findUniqueOrThrow({ where: { email: emailE2e } });
 }
 
-export async function preparerCompte() {
+export async function preparerCompte(email: string) {
   const utilisateur = await prisma.utilisateur.upsert({
-    where: { email: emailE2e },
-    create: { id: randomUUID(), name: prenomE2e, email: emailE2e, emailVerified: true },
+    where: { email },
+    create: { id: randomUUID(), name: prenomE2e, email, emailVerified: true },
     // un test peut changer le prénom : il revient à chaque lancement
     update: { name: prenomE2e },
   });

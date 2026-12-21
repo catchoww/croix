@@ -1,5 +1,5 @@
-import { expect, test } from '@playwright/test';
 import { lignesE2e, nomSiteE2e } from './compte';
+import { expect, test } from './test';
 
 test('un bloc se place sur la carte du site, puis la quitte', async ({ page }) => {
   const [bloc] = lignesE2e;

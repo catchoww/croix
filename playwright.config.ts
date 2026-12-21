@@ -1,4 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
+import { nombreDeComptes, sessionE2e } from './e2e/comptes';
 
 const port = 3100;
 const baseURL = `http://localhost:${port}`;
@@ -7,8 +8,7 @@ const baseURL = `http://localhost:${port}`;
 // n'existe pas avec next dev.
 export default defineConfig({
   testDir: 'e2e',
-  // tous les tests écrivent dans le même compte
-  workers: 1,
+  workers: nombreDeComptes,
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : 'list',
@@ -16,7 +16,7 @@ export default defineConfig({
   use: {
     ...devices['Pixel 7'],
     baseURL,
-    storageState: 'playwright/.auth/session.json',
+    storageState: sessionE2e,
     trace: 'retain-on-failure',
   },
   webServer: {

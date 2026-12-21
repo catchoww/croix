@@ -1,7 +1,4 @@
-import { expect, test } from '@playwright/test';
-import { remettreLesLieux } from './compte';
-
-test.afterEach(remettreLesLieux);
+import { expect, test } from './test';
 
 test('une salle se passe de carte, et ses lignes demandent une photo', async ({ page }) => {
   await page.goto('/sites');

@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import type { ComponentType } from 'react';
-import { IconeCarnet, IconePlus, IconeProfil, IconeProgression, IconeSites } from './icones';
+import { BoutonSeance } from './bouton-seance';
+import { IconeCarnet, IconeProfil, IconeProgression, IconeSites } from './icones';
 import { Marque } from './marque';
 
 type Ecran = 'profil' | 'carnet' | 'seance' | 'lieux' | 'progres';
@@ -14,9 +15,11 @@ type Ecran = 'profil' | 'carnet' | 'seance' | 'lieux' | 'progres';
 export function BarreNavigation({
   ecran,
   bureauSeulement = false,
+  versionDonnees,
 }: {
   ecran: Ecran;
   bureauSeulement?: boolean;
+  versionDonnees?: number;
 }) {
   return (
     <nav
@@ -31,15 +34,7 @@ export function BarreNavigation({
         <Onglet href="/" libelle="Profil" Icone={IconeProfil} actif={ecran === 'profil'} />
         <Onglet href="/carnet" libelle="Carnet" Icone={IconeCarnet} actif={ecran === 'carnet'} />
         <li className="flex justify-center lg:order-last lg:mt-auto">
-          <Link
-            href="/seance"
-            aria-current={ecran === 'seance' ? 'page' : undefined}
-            aria-label="Nouvelle séance"
-            className="flex h-12 w-16 items-center justify-center gap-2 rounded-2xl bg-accent text-sur-accent outline-accent focus-visible:outline-2 focus-visible:outline-offset-2 active:bg-accent-presse lg:h-13 lg:w-full lg:hover:bg-accent-presse"
-          >
-            <IconePlus className="size-6" />
-            <span className="hidden font-semibold lg:inline">Nouvelle séance</span>
-          </Link>
+          <BoutonSeance surLaPage={ecran === 'seance'} versionDonnees={versionDonnees} />
         </li>
         <Onglet href="/sites" libelle="Lieux" Icone={IconeSites} actif={ecran === 'lieux'} />
         <Onglet

@@ -1,9 +1,7 @@
 import { readFile } from 'node:fs/promises';
-import { expect, test, type Page } from '@playwright/test';
-import { nomSiteE2e, remettreLesLieux, tentativesEnBase } from './compte';
-
-test.beforeEach(remettreLesLieux);
-test.afterAll(remettreLesLieux);
+import type { Page } from '@playwright/test';
+import { nomSiteE2e, tentativesEnBase } from './compte';
+import { expect, test } from './test';
 
 // Un carnet tenu dans un tableur : un essai raté puis un flash sur la même ligne, que l'app
 // doit requalifier, et une falaise que le compte ne connaît pas encore

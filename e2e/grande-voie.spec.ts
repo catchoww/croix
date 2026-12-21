@@ -1,7 +1,4 @@
-import { expect, test } from '@playwright/test';
-import { remettreLesLieux } from './compte';
-
-test.afterEach(remettreLesLieux);
+import { expect, test } from './test';
 
 test('une grande voie se note longueur par longueur et prend la cotation de la plus dure', async ({
   page,

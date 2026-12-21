@@ -1,5 +1,5 @@
-import { expect, test } from '@playwright/test';
 import { prenomE2e } from './compte';
+import { expect, test } from './test';
 
 test('le prénom choisi dans les réglages devient le titre du profil', async ({ page }) => {
   await page.goto('/');

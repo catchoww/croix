@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useState, type FormEvent } from 'react';
 import { typesSite, type TypeSite } from '@/domaine/schemas';
+import { derniereSeance, seanceEnCours } from '@/domaine/seances';
 import {
   creerSeance,
   creerSite,
@@ -87,7 +88,13 @@ export function ListeSeances({
     };
   }, [versionDonnees]);
 
-  const siteId = sites.some((site) => site.id === siteChoisi) ? siteChoisi : (sites[0]?.id ?? '');
+  // sans choix, le site de la dernière séance : on retourne souvent grimper au même endroit
+  const derniere = derniereSeance(seances);
+  const siteId =
+    [siteChoisi, derniere?.siteId].find((id) => sites.some((site) => site.id === id)) ??
+    sites[0]?.id ??
+    '';
+  const enCours = seanceEnCours(seances, aujourdhui(), siteId);
 
   async function ajouterSite(event: FormEvent) {
     event.preventDefault();
@@ -101,6 +108,10 @@ export function ListeSeances({
 
   async function commencer(event: FormEvent) {
     event.preventDefault();
+    if (enCours) {
+      allerA(`/seance?id=${enCours.id}`);
+      return;
+    }
     const seance = { id: crypto.randomUUID(), siteId, date: aujourdhui() };
     await creerSeance(seance);
     synchroniser();
@@ -109,9 +120,16 @@ export function ListeSeances({
 
   const nomDuSite = (id: string) => sites.find((site) => site.id === id)?.nom ?? 'Site inconnu';
 
+  function titre() {
+    if (enCours) return 'Séance en cours';
+    if (!siteChoisi && siteId && derniere?.siteId === siteId)
+      return `Encore à ${nomDuSite(siteId)} ?`;
+    return 'Commencer une séance';
+  }
+
   return (
     <>
-      <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-10 px-5 pt-8 pb-32 lg:grid lg:max-w-6xl lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-start lg:gap-x-12 lg:gap-y-8 lg:px-12 lg:pt-10 lg:pb-16">
+      <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-10 px-5 pt-8 pb-32 lg:grid lg:max-w-6xl lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:content-start lg:items-start lg:gap-x-12 lg:gap-y-8 lg:px-12 lg:pt-10 lg:pb-16">
         <header className="flex flex-col gap-4 lg:col-span-2">
           <h1 className="titre-page">Séance</h1>
           <EtatSynchro synchro={synchro} />
@@ -126,8 +144,13 @@ export function ListeSeances({
             <>
               <form onSubmit={commencer} className="flex flex-col gap-3">
                 <h2 className="font-chiffres text-[1.625rem] leading-none font-semibold">
-                  Commencer une séance
+                  {titre()}
                 </h2>
+                {enCours && (
+                  <p className="text-gris first-letter:uppercase">
+                    {contenu(comptes.get(enCours.id))}
+                  </p>
+                )}
                 {sites.length === 0 ? (
                   <p className="text-gris">Ajoute d’abord un site.</p>
                 ) : (
@@ -151,7 +174,7 @@ export function ListeSeances({
                   disabled={!siteId}
                   className="bouton h-16 rounded-2xl bg-accent text-xl text-sur-accent active:bg-accent-presse"
                 >
-                  Commencer
+                  {enCours ? 'Reprendre' : 'Commencer'}
                 </button>
               </form>
 
@@ -252,7 +275,7 @@ export function ListeSeances({
           )}
         </section>
       </main>
-      <BarreNavigation ecran="seance" />
+      <BarreNavigation ecran="seance" versionDonnees={versionDonnees} />
     </>
   );
 }
