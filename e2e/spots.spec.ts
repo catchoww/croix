@@ -91,6 +91,23 @@ test('les spots se cherchent aussi près d’une commune', async ({ page, contex
   await expect(page.getByText('Placé sur la carte par OpenStreetMap')).toHaveCount(0);
 });
 
+test('une commune inconnue et une recherche en panne ne disent pas la même chose', async ({
+  page,
+  context,
+}) => {
+  let panne = false;
+  await context.route('https://nominatim.openstreetmap.org/**', (route) =>
+    panne ? route.abort() : route.fulfill({ json: [] }),
+  );
+  await page.goto('/sites');
+  await page.getByRole('textbox', { name: 'Chercher un spot connu près de' }).fill('Nulle-Part');
+  await page.getByRole('button', { name: 'Chercher' }).click();
+  await expect(page.getByText('Lieu introuvable.')).toBeVisible();
+  panne = true;
+  await page.getByRole('button', { name: 'Chercher' }).click();
+  await expect(page.getByText('OpenStreetMap ne répond pas.')).toBeVisible();
+});
+
 test('sans réponse d’OpenStreetMap, le site se note à la main', async ({ page, context }) => {
   enPanne = true;
   await context.grantPermissions(['geolocation']);
