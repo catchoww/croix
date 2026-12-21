@@ -201,6 +201,7 @@ La saisie de séance est local-first : elle écrit toujours d’abord sur le té
 ### Sur le téléphone
 
 - Le service worker (Serwist) met en cache l’application, dont la page de saisie de séance. C’est un Client Component qui lit l’identifiant dans l’URL et les données dans IndexedDB : une séance créée hors ligne n’existe pas encore sur le serveur, un Server Component ne pourrait pas l’afficher.
+- Rien de `/api/` n’est gardé en cache, sauf les photos. Une ancienne réponse de `/api/sync`, rejouée quand le réseau lâche juste après un envoi, effacerait du téléphone la séance qui vient de partir : cette lecture vient du réseau ou échoue, et IndexedDB garde la main.
 - Au lancement, avec du réseau, l’app copie dans IndexedDB toutes les données de l’utilisateur : sites, secteurs, lignes et tentatives. Un carnet personnel pèse peu. On peut donc partir sur un site jamais ouvert, chercher une ligne, et savoir si on l’a déjà essayée.
 - L’app demande un stockage persistant (`navigator.storage.persist()`), pour que le navigateur ne vide pas une file pas encore envoyée.
 
@@ -340,6 +341,7 @@ npm start
 - **Playwright**, contre un build de production, car le service worker ne tourne pas en dev :
   - passer hors ligne, créer une séance avec deux tentatives, revenir en ligne, vérifier que le carnet contient les deux croix et aucune en double ;
   - laisser un envoi à `/api/sync` arriver au serveur mais couper sa réponse, laisser l’app renvoyer le lot, vérifier qu’il n’y a toujours aucun doublon ;
+  - couper le réseau entre l’envoi et la relecture, vérifier que la séance envoyée reste sur le téléphone ;
   - importer un carnet en CSV, vérifier la requalification d’un flash, l’exporter puis le réimporter sans qu’aucun passage ne s’ajoute ;
   - importer un fichier avec des fautes et vérifier que seules les lignes valides entrent ;
   - noter une grande voie en trois longueurs, vérifier qu’elle prend la cotation de la plus dure et que le formulaire repart à vide ;
