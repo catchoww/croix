@@ -567,6 +567,7 @@ export async function donneesDe(utilisateur: { id: string; lectureSeule: boolean
         departAssis: true,
         circuitCouleur: true,
         circuitNumero: true,
+        couleurPrises: true,
         degaines: true,
         longueurs: true,
         photoX: true,

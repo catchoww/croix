@@ -29,7 +29,9 @@ export const seancePartagee = cache(async (jeton: string) => {
               enchainee: true,
               style: true,
               mode: true,
-              ligne: { select: { nom: true, discipline: true, cotation: true } },
+              ligne: {
+                select: { nom: true, discipline: true, cotation: true, couleurPrises: true },
+              },
             },
           },
         },
