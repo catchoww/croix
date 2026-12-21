@@ -110,7 +110,8 @@ model Ligne {
   @@index([secteurId])
 }
 
-// Pas de synchro vers le téléphone : trop lourd pour IndexedDB, les photos se regardent en ligne
+// Pas de synchro vers le téléphone : trop lourd pour IndexedDB. Le service worker garde celles
+// qui ont été affichées.
 // La photo d'une ligne, ou celle d'un secteur où placer ses lignes : jamais les deux (contrainte
 // posée dans la migration, Prisma ne sait pas l'écrire)
 model Photo {

@@ -19,7 +19,9 @@ import type { Operation } from '@/domaine/synchro';
 import type { Donnees } from '@/serveur/synchro';
 
 export type SiteLocal = z.infer<typeof siteSchema>;
-export type SecteurLocal = z.infer<typeof secteurSchema>;
+type NouveauSecteur = z.infer<typeof secteurSchema>;
+// la photo manque sur un secteur créé pendant la séance, ou gardé d'une ancienne version
+export type SecteurLocal = NouveauSecteur & Partial<Pick<Donnees['secteurs'][number], 'photo'>>;
 export type LigneLocale = Donnees['lignes'][number];
 export type NouvelleLigne = z.infer<ReturnType<typeof ligneSchema>>;
 export type NouvelleSeance = z.infer<typeof seanceSchema>;
@@ -115,6 +117,8 @@ export function versLigneLocale(ligne: NouvelleLigne): LigneLocale {
     circuitNumero: null,
     degaines: null,
     longueurs: [],
+    photoX: null,
+    photoY: null,
     retireeLe: null,
     ...ligne,
   };

@@ -53,7 +53,7 @@ Lieux : un site (falaise, site de bloc ou salle) contient des secteurs, qui cont
 
 **Grandes voies** : une voie peut se découper en longueurs, chacune avec sa cotation, du bas vers le haut. Elle prend la cotation de sa longueur la plus dure, celle qui compte dans la pyramide et le niveau max. Les essais et la croix se notent sur la voie entière.
 
-**Séance** : je choisis le site (le dernier fréquenté est proposé d’office), puis j’ajoute les lignes tentées (recherche ou création à la volée). Une séance peut mélanger bloc et voie, comme souvent en salle : la discipline se choisit par ligne, et l’app propose celle du type de site (bloc pour un site de bloc, voie pour une falaise, la dernière utilisée en salle). En choisissant une ligne, je vois si je l’ai déjà essayée. Pour chaque ligne : nombre d’essais, enchaînée ou non, style, mode en voie, ressenti de cotation (plus facile, juste, plus dur).
+**Séance** : je choisis le site (le dernier fréquenté est proposé d’office), puis j’ajoute les lignes tentées (recherche, pastille sur la photo du secteur ou création à la volée). Une séance peut mélanger bloc et voie, comme souvent en salle : la discipline se choisit par ligne, et l’app propose celle du type de site (bloc pour un site de bloc, voie pour une falaise, la dernière utilisée en salle). En choisissant une ligne, je vois si je l’ai déjà essayée. Pour chaque ligne : nombre d’essais, enchaînée ou non, style, mode en voie, ressenti de cotation (plus facile, juste, plus dur).
 
 **Carnet** : toutes mes croix et répétitions, filtrables par discipline, site, plage de cotations, style et période.
 
@@ -185,7 +185,7 @@ erDiagram
 - En voie, le mode enregistré est celui de l’essai réussi, ou du dernier essai si la ligne n’est pas enchaînée.
 - Un départ assis et un départ debout sont deux lignes, chacune avec sa cotation.
 - Le lien public d’une séance vit dans sa propre table : l’arrêter ou le créer ne touche pas à la séance, donc pas à sa date de modification, qui départage la synchro.
-- Les photos ne passent pas par la synchro : trop lourdes pour IndexedDB, elles se regardent en ligne. Elles sont rangées dans PostgreSQL, avec leur miniature : un carnet personnel en compte peu, et la sauvegarde de la base les emporte.
+- Les photos ne passent pas par la synchro : trop lourdes pour IndexedDB. Le téléphone reçoit seulement l’adresse de la photo de chaque secteur et la place des lignes dessus ; l’image est gardée par le service worker la première fois qu’elle s’affiche, ou dès l’ouverture d’une séance sur le site. Elles sont rangées dans PostgreSQL, avec leur miniature : un carnet personnel en compte peu, et la sauvegarde de la base les emporte.
 
 Base PostgreSQL, schéma et migrations avec Prisma. Les identifiants sont des UUID générés côté client : une séance créée hors ligne a déjà son identifiant définitif, il n’y a rien à renuméroter à la synchro.
 
@@ -341,6 +341,7 @@ npm start
   - créer une salle, vérifier qu’elle n’a ni carte ni onglet Infos et que sa ligne demande une photo ;
   - mettre un site en favori, le renommer sans perdre l’étoile, puis la retirer ;
   - ouvrir une ligne depuis sa pastille sur la photo du site, posée à sa place ;
+  - ajouter deux lignes à une séance depuis la photo du secteur, réseau coupé ;
   - placer une ligne sur la photo du site d’un toucher, la faire glisser, la retirer, puis la reposer au clavier ;
   - placer une ligne sur la photo par la synchro, la renvoyer sans sa place sans la perdre, la changer de secteur, et vérifier que la base refuse une place à moitié ou hors de la photo ;
   - vérifier que la navigation passe en colonne à gauche du contenu sur ordinateur et reste en bas sur téléphone ;

@@ -1,8 +1,7 @@
 import { randomUUID } from 'node:crypto';
-import sharp from 'sharp';
 import { VERSION_SYNCHRO } from '@/domaine/synchro';
 import { prisma } from '@/lib/prisma';
-import { nomSiteE2e } from './compte';
+import { nomSiteE2e, photographier } from './compte';
 import { emailE2e } from './comptes';
 import { expect, test } from './test';
 
@@ -23,18 +22,6 @@ async function laFissure() {
       photoY: true,
       secteur: { select: { siteId: true } },
     },
-  });
-}
-
-// une photo unie de 400 × 300 pour le secteur
-async function photographier(secteurId: string) {
-  const image = await sharp({
-    create: { width: 400, height: 300, channels: 3, background: '#7a6a58' },
-  })
-    .jpeg()
-    .toBuffer();
-  await prisma.photo.create({
-    data: { id: randomUUID(), secteurId, image, miniature: image, largeur: 400, hauteur: 300 },
   });
 }
 
