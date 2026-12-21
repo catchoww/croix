@@ -53,7 +53,7 @@ Lieux : un site (falaise, site de bloc ou salle) contient des secteurs, qui cont
 
 **Grandes voies** : une voie peut se découper en longueurs, chacune avec sa cotation, du bas vers le haut. Elle prend la cotation de sa longueur la plus dure, celle qui compte dans la pyramide et le niveau max. Les essais et la croix se notent sur la voie entière.
 
-**Séance** : je choisis le site, puis j’ajoute les lignes tentées (recherche ou création à la volée). Une séance peut mélanger bloc et voie, comme souvent en salle : la discipline se choisit par ligne, et l’app propose celle du type de site (bloc pour un site de bloc, voie pour une falaise, la dernière utilisée en salle). En choisissant une ligne, je vois si je l’ai déjà essayée. Pour chaque ligne : nombre d’essais, enchaînée ou non, style, mode en voie, ressenti de cotation (plus facile, juste, plus dur).
+**Séance** : je choisis le site (le dernier fréquenté est proposé d’office), puis j’ajoute les lignes tentées (recherche ou création à la volée). Une séance peut mélanger bloc et voie, comme souvent en salle : la discipline se choisit par ligne, et l’app propose celle du type de site (bloc pour un site de bloc, voie pour une falaise, la dernière utilisée en salle). En choisissant une ligne, je vois si je l’ai déjà essayée. Pour chaque ligne : nombre d’essais, enchaînée ou non, style, mode en voie, ressenti de cotation (plus facile, juste, plus dur).
 
 **Carnet** : toutes mes croix et répétitions, filtrables par discipline, site, plage de cotations, style et période.
 
@@ -269,7 +269,7 @@ Pensée comme un topo d’escalade, à lire dehors et à utiliser d’une main, 
 - les parties d’une page sont des onglets soulignés ; un choix entre deux vues de la même chose (bloc ou voie, toutes, à faire ou faites, croix ou répétitions) prend la forme de segments avec leurs comptes. Le choix vit dans l’adresse : il se partage et le retour arrière le retrouve ;
 - un site se parcourt secteur par secteur : sa photo porte des pastilles numérotées dans la couleur de chaque ligne, et la liste à côté suit les mêmes numéros ;
 - cibles d’au moins 44 px, les actions principales en bas de l’écran, sous le pouce ;
-- sur téléphone, une barre posée en bas : Profil, Carnet, Lieux, Progression, et au centre le bouton + qui ouvre une séance ; les photos et les cartes vont d’un bord à l’autre ;
+- sur téléphone, une barre posée en bas : Profil, Carnet, Lieux, Progression, et au centre le bouton + qui ouvre une séance. Tant qu’une séance porte la date du jour, il la reprend et affiche un point ; les photos et les cartes vont d’un bord à l’autre ;
 - sur ordinateur, à partir de 1024 px, la barre devient une colonne en gris pierre, la marque en tête et « Nouvelle séance » en bas, présente aussi pendant la saisie. Les pages passent sur deux colonnes : la photo d’un secteur ou d’une ligne reste à gauche pendant qu’on parcourt la liste, le carnet devient un tableau, la saisie d’une séance met l’ajout de lignes à droite des lignes notées ;
 - en tête de la progression, les croix du mois sur un panneau à l’encre, chacune un peu penchée ; tant que le mois commence sans croix, le précédent garde la place ;
 - les cartes gardent les tuiles d’OpenStreetMap, adoucies le jour et inversées par un filtre CSS la nuit.
@@ -349,7 +349,7 @@ npm start
 - **Connexion dans les tests** : une session créée directement en base, son cookie posé par Playwright. Aucun mode de connexion de test n’existe en production.
 - **GitHub Actions** sur chaque push : lint, formatage, `tsc --noEmit`, Vitest, build, puis Playwright contre ce build avec un PostgreSQL en service.
 
-Les tests Playwright se lancent après un build, sur le port 3100 pour ne pas gêner `npm run dev`. Ils recréent à chaque fois le compte `e2e@croix.test` et ses données.
+Les tests Playwright se lancent après un build, sur le port 3100 pour ne pas gêner `npm run dev`. Les fichiers de tests tournent en parallèle, chaque worker avec son propre compte (`e2e-1@croix.test`, `e2e-2@croix.test`…), recréé à chaque lancement et remis en état avant chaque test.
 
 ```bash
 npx playwright install chromium   # une seule fois
