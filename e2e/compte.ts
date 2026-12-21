@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import sharp from 'sharp';
 import { rang } from '@/domaine/cotations';
 import { nomSecteurGeneral } from '@/domaine/schemas';
 import { prisma } from '@/lib/prisma';
@@ -75,7 +76,7 @@ export async function seancesEnBase() {
   });
 }
 
-// Retire les sites et les lignes qu'un test a ajoutés, pour que les suivants retrouvent le compte
+// Retire les sites, les lignes et les photos qu'un test a ajoutés, pour que les suivants retrouvent le compte
 // tel que preparerCompte l'a laissé
 export async function remettreLesLieux() {
   const utilisateur = await utilisateurE2e();
@@ -90,7 +91,24 @@ export async function remettreLesLieux() {
         nom: { notIn: lignesE2e.map((ligne) => ligne.nom) },
       },
     }),
+    prisma.photo.deleteMany({ where: { secteur: { site: { utilisateurId: utilisateur.id } } } }),
+    prisma.ligne.updateMany({
+      where: { secteur: { site: { utilisateurId: utilisateur.id } } },
+      data: { photoX: null, photoY: null },
+    }),
   ]);
+}
+
+// une photo unie de 400 × 300 pour le secteur
+export async function photographier(secteurId: string) {
+  const image = await sharp({
+    create: { width: 400, height: 300, channels: 3, background: '#7a6a58' },
+  })
+    .jpeg()
+    .toBuffer();
+  await prisma.photo.create({
+    data: { id: randomUUID(), secteurId, image, miniature: image, largeur: 400, hauteur: 300 },
+  });
 }
 
 export async function tentativesEnBase() {
