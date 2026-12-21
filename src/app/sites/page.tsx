@@ -60,7 +60,7 @@ async function ListeSites() {
       {!utilisateur.lectureSeule && (
         <section className="flex flex-col gap-3 lg:col-start-1">
           <h2 className="font-chiffres text-[1.625rem] leading-none font-semibold">Nouveau site</h2>
-          <FormulaireSite />
+          <FormulaireSite dejaLa={sites.map((site) => site.nom)} />
         </section>
       )}
     </div>

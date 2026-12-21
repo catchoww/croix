@@ -7,11 +7,17 @@ import { ligneSchema, nomSecteurGeneral, secteurSchema, siteSchema } from '@/dom
 import type { Resultat } from '@/domaine/synchro';
 import { prisma } from '@/lib/prisma';
 import { refusLectureSeule, utilisateurQuiEcrit } from '@/serveur/session';
+import { spotsAutour } from '@/serveur/spots';
 import { creerLigne, creerSecteur, traiter } from '@/serveur/synchro';
 
 export type EtatFormulaire = { erreur?: string; ajoute?: string; enregistre?: boolean };
 
 const maintenant = () => new Date().toISOString();
+
+const pointSchema = z.object({
+  lat: z.number().min(-90).max(90),
+  lng: z.number().min(-180).max(180),
+});
 
 function idDe(formData: FormData) {
   const id = z.uuid().safeParse(formData.get('id'));
@@ -36,6 +42,8 @@ export async function ajouterSite(
     id: crypto.randomUUID(),
     nom: formData.get('nom'),
     type: formData.get('type'),
+    lat: nombre(formData.get('lat')),
+    lng: nombre(formData.get('lng')),
   });
   if (!site.success) return { erreur: site.error.issues[0].message };
 
@@ -47,6 +55,13 @@ export async function ajouterSite(
     },
   });
   redirect(`/sites/${site.data.id}`);
+}
+
+// Les spots connus d'OpenStreetMap autour d'un point, null s'il ne répond pas
+export async function chercherSpots(point: { lat: number; lng: number }) {
+  const utilisateur = await utilisateurQuiEcrit();
+  const lu = pointSchema.safeParse(point);
+  return utilisateur && lu.success ? spotsAutour(lu.data) : null;
 }
 
 export async function renommerSite(

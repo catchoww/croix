@@ -97,3 +97,14 @@ export function IconePlus({ className }: { className?: string }) {
     </Icone>
   );
 }
+
+// la position du téléphone
+export function IconeCible({ className }: { className?: string }) {
+  return (
+    <Icone className={className}>
+      <circle cx="12" cy="12" r="6.5" />
+      <path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3" />
+      <circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none" />
+    </Icone>
+  );
+}
