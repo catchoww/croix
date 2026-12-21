@@ -547,7 +547,13 @@ export async function donneesDe(utilisateur: { id: string; lectureSeule: boolean
     }),
     prisma.secteur.findMany({
       where: { supprimeLe: null, site: siteActif },
-      select: { id: true, siteId: true, nom: true },
+      select: {
+        id: true,
+        siteId: true,
+        nom: true,
+        // l'image reste à part, chargée quand on ouvre la photo
+        photos: { select: { id: true, largeur: true, hauteur: true }, take: 1 },
+      },
     }),
     prisma.ligne.findMany({
       where: { supprimeLe: null, secteur: { supprimeLe: null, site: siteActif } },
@@ -563,6 +569,8 @@ export async function donneesDe(utilisateur: { id: string; lectureSeule: boolean
         circuitNumero: true,
         degaines: true,
         longueurs: true,
+        photoX: true,
+        photoY: true,
         retireeLe: true,
       },
     }),
@@ -589,7 +597,7 @@ export async function donneesDe(utilisateur: { id: string; lectureSeule: boolean
   return {
     compte: { id: utilisateur.id, lectureSeule: utilisateur.lectureSeule },
     sites,
-    secteurs,
+    secteurs: secteurs.map(({ photos, ...secteur }) => ({ ...secteur, photo: photos[0] ?? null })),
     // une ligne retirée reste sur le téléphone : les anciennes séances l'affichent toujours,
     // la recherche de la saisie l'écarte
     lignes: lignes.map((ligne) => ({
