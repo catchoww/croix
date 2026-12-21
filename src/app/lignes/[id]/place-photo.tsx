@@ -45,7 +45,7 @@ export function PlacePhoto(proprietes: Proprietes) {
     return (
       <Link
         href={`/sites/${siteId}`}
-        className="flex items-center gap-3 rounded-2xl border border-dashed border-gris-clair px-4 py-3 text-gris active:bg-releve"
+        className="flex items-center gap-3 rounded-2xl border border-dashed border-gris px-4 py-3 text-gris active:bg-releve"
       >
         <IconePhoto className="size-5 shrink-0" />
         Ajoute une photo du {lieu} depuis sa page pour y placer {quoi}.
@@ -63,7 +63,7 @@ export function PlacePhoto(proprietes: Proprietes) {
       <button
         type="button"
         onClick={() => setOuvert(true)}
-        className="bouton h-14 justify-start rounded-2xl border border-dashed border-gris-clair px-4 font-normal text-gris active:bg-releve"
+        className="bouton h-14 justify-start rounded-2xl border border-dashed border-gris px-4 font-normal text-gris active:bg-releve"
       >
         <IconePhoto className="size-5" />
         Placer {quoi} sur la photo du {lieu}
