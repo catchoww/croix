@@ -5,6 +5,20 @@ export const typesSite = ['FALAISE', 'BLOC', 'SALLE'] as const;
 export const styles = ['A_VUE', 'FLASH', 'APRES_TRAVAIL'] as const;
 export const modes = ['TETE', 'MOULINETTE'] as const;
 export const ressentis = ['PLUS_FACILE', 'JUSTE', 'PLUS_DUR'] as const;
+// En salle, une ligne se suit à la couleur de ses prises
+export const couleursPrises = [
+  'JAUNE',
+  'ORANGE',
+  'ROUGE',
+  'ROSE',
+  'VIOLET',
+  'BLEU',
+  'VERT',
+  'MARRON',
+  'GRIS',
+  'NOIR',
+  'BLANC',
+] as const;
 
 export const nomSecteurGeneral = 'Général';
 
@@ -12,6 +26,7 @@ export type TypeSite = (typeof typesSite)[number];
 export type Style = (typeof styles)[number];
 export type Mode = (typeof modes)[number];
 export type Ressenti = (typeof ressentis)[number];
+export type CouleurPrises = (typeof couleursPrises)[number];
 
 export const siteSchema = z
   .object({
@@ -59,11 +74,17 @@ export function ligneSchema(typeSite: TypeSite) {
     typeSite === 'SALLE'
       ? z.enum(valeurs, 'Choisis une cotation').nullable()
       : z.enum(valeurs, 'Choisis une cotation');
+  // absente : la ligne garde la sienne
+  const couleurPrises =
+    typeSite === 'SALLE'
+      ? z.enum(couleursPrises, 'Couleur de prises inconnue').nullish()
+      : z.null('La couleur des prises ne se note qu’en salle').optional();
 
   return z.discriminatedUnion('discipline', [
     z
       .object({
         ...champsLigne,
+        couleurPrises,
         discipline: z.literal('BLOC'),
         cotation: cotation(cotationsBloc),
         departAssis: z.boolean().default(false),
@@ -75,6 +96,7 @@ export function ligneSchema(typeSite: TypeSite) {
     z
       .object({
         ...champsLigne,
+        couleurPrises,
         discipline: z.literal('VOIE'),
         cotation: cotation(cotationsVoie),
         degaines: z.int().positive().max(200).nullish(),

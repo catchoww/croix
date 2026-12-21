@@ -2,9 +2,15 @@
 
 import { useState, type FormEvent } from 'react';
 import type { Discipline } from '@/domaine/cotations';
-import { ligneSchema, nomSecteurGeneral, type TypeSite } from '@/domaine/schemas';
+import {
+  ligneSchema,
+  nomSecteurGeneral,
+  type CouleurPrises,
+  type TypeSite,
+} from '@/domaine/schemas';
 import type { NouvelleLigne, SecteurLocal, SiteLocal } from '@/hors-ligne/base';
 import { Chevron } from '../chevron';
+import { ChoixPrises } from '../choix-prises';
 import { GrilleCotations } from '../grille-cotations';
 import { libellesDiscipline } from '../libelles';
 import { Segments } from '../segments';
@@ -53,6 +59,7 @@ export function CreationLigne({
   const [discipline, setDiscipline] = useState(() => disciplineProposee(site.type));
   const [nom, setNom] = useState(nomPropose);
   const [cotation, setCotation] = useState<string | null>(null);
+  const [prises, setPrises] = useState<CouleurPrises | null>(null);
   const [secteurId, setSecteurId] = useState(secteurs[0]?.id ?? '');
   const [erreur, setErreur] = useState<string>();
 
@@ -69,6 +76,7 @@ export function CreationLigne({
       discipline,
       nom,
       cotation,
+      couleurPrises: prises,
     });
     if (!ligne.success) {
       setErreur(ligne.error.issues[0].message);
@@ -124,6 +132,9 @@ export function CreationLigne({
         valeur={cotation}
         onChange={setCotation}
       />
+      {site.type === 'SALLE' && (
+        <ChoixPrises nom="prises-nouvelle-ligne" valeur={prises} onChange={setPrises} />
+      )}
       {erreur && (
         <p role="alert" className="text-sm text-erreur">
           {erreur}

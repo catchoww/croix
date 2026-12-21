@@ -20,6 +20,7 @@ const passage: Passage = {
   discipline: 'BLOC',
   cotation: '5+',
   longueurs: [],
+  prises: null,
   essais: 1,
   enchainee: true,
   style: 'FLASH',
@@ -31,7 +32,7 @@ describe('exporterCarnet', () => {
   it('écrit une ligne par passage, avec des mots lisibles dans un tableur', () => {
     const csv = exporterCarnet([passage]);
     expect(csv.split('\r\n')[1]).toBe(
-      '2026-11-22;Rochers des Granges;bloc;Le Cirque;La Baleine;bloc;5+;;1;oui;flash;;juste',
+      '2026-11-22;Rochers des Granges;bloc;Le Cirque;La Baleine;bloc;5+;;;1;oui;flash;;juste',
     );
   });
 
@@ -48,12 +49,14 @@ describe('exporterCarnet', () => {
       ressenti: null,
     };
     const grandeVoie: Passage = { ...voie, cotation: '6b', longueurs: ['6a', '6b', '5c'] };
-    const analyse = analyserImport(exporterCarnet([passage, voie, grandeVoie]), limite);
+    const enSalle: Passage = { ...passage, typeSite: 'SALLE', prises: 'VIOLET' };
+    const analyse = analyserImport(exporterCarnet([passage, voie, grandeVoie, enSalle]), limite);
     expect(analyse).toEqual({
       passages: [
         { ...passage, numero: 2 },
         { ...voie, numero: 3 },
         { ...grandeVoie, numero: 4 },
+        { ...enSalle, numero: 5 },
       ],
       erreurs: [],
     });
@@ -78,6 +81,7 @@ describe('analyserImport', () => {
           discipline: 'BLOC',
           cotation: null,
           longueurs: [],
+          prises: null,
           essais: 1,
           enchainee: true,
           style: 'APRES_TRAVAIL',
@@ -118,6 +122,21 @@ describe('analyserImport', () => {
       style: 'APRES_TRAVAIL',
       mode: 'TETE',
       ressenti: 'PLUS_DUR',
+    });
+  });
+
+  it('lit la couleur des prises, et signale celle qu’il ne connaît pas', () => {
+    const analyse = analyserImport(
+      [
+        'date;site;type de site;ligne;discipline;prises',
+        '2026-11-22;Le Canal;salle;Moustache;bloc;Violet',
+        '2026-11-22;Le Canal;salle;La Pince;bloc;kaki',
+      ].join('\n'),
+      limite,
+    );
+    expect(analyse).toMatchObject({
+      passages: [{ ligne: 'Moustache', prises: 'VIOLET' }],
+      erreurs: [{ ligne: 3, message: 'couleur de prises inconnue « kaki »' }],
     });
   });
 

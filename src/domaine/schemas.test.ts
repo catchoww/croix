@@ -63,6 +63,22 @@ describe('ligneSchema', () => {
     expect(ligneSchema('SALLE').safeParse({ ...bloc, cotation: null }).success).toBe(true);
   });
 
+  it('ne note la couleur des prises qu’en salle', () => {
+    const jaune = { ...bloc, cotation: '6A', couleurPrises: 'JAUNE' };
+    expect(ligneSchema('SALLE').parse(jaune).couleurPrises).toBe('JAUNE');
+    expect(ligneSchema('BLOC').safeParse(jaune).error?.issues[0].message).toBe(
+      'La couleur des prises ne se note qu’en salle',
+    );
+    expect(ligneSchema('BLOC').safeParse({ ...jaune, couleurPrises: null }).success).toBe(true);
+    expect(ligneSchema('SALLE').safeParse({ ...jaune, couleurPrises: 'KAKI' }).success).toBe(false);
+  });
+
+  it('laisse la couleur des prises absente quand le téléphone ne l’envoie pas', () => {
+    expect(ligneSchema('SALLE').parse({ ...bloc, cotation: '6A' })).not.toHaveProperty(
+      'couleurPrises',
+    );
+  });
+
   it('dit ce qui manque', () => {
     const resultat = ligneSchema('BLOC').safeParse({ ...bloc, nom: ' ', cotation: null });
     expect(resultat.error?.issues.map((issue) => issue.message)).toEqual([

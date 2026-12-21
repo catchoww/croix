@@ -38,7 +38,6 @@ export function FormulaireLigne({
   const [discipline, setDiscipline] = useState<Discipline>(
     typeSite === 'FALAISE' ? 'VOIE' : 'BLOC',
   );
-  const cotationFacultative = typeSite === 'SALLE';
 
   if (!ouvert) {
     return (
@@ -64,7 +63,7 @@ export function FormulaireLigne({
       <ChampsLigne
         discipline={discipline}
         secteurs={secteurs}
-        cotationRequise={!cotationFacultative}
+        enSalle={typeSite === 'SALLE'}
         valeurs={etat.saisie}
         secteurParDefaut={secteurId}
       />

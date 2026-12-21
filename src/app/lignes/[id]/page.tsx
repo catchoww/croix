@@ -92,7 +92,7 @@ async function ContenuLigne({
     <>
       <Retour href={`/sites/${secteur.site.id}`}>{secteur.site.nom}</Retour>
       <header className="flex items-start gap-4 lg:gap-6">
-        <TuileCotation cotation={ligne.cotation} grande />
+        <TuileCotation cotation={ligne.cotation} prises={ligne.couleurPrises} grande />
         <div className="flex min-w-0 flex-col gap-3">
           <h1 className="titre-page">{ligne.nom}</h1>
           <p className="flex flex-wrap gap-x-5 gap-y-1 text-gris">
@@ -278,12 +278,13 @@ async function ContenuLigne({
                       hauteur: ligne.hauteur,
                       departAssis: ligne.departAssis,
                       circuitCouleur: ligne.circuitCouleur,
+                      couleurPrises: ligne.couleurPrises,
                       circuitNumero: ligne.circuitNumero,
                       degaines: ligne.degaines,
                       longueurs: ligne.longueurs,
                     }}
                     secteurs={secteur.site.secteurs.map(({ id, nom }) => ({ id, nom }))}
-                    cotationRequise={secteur.site.type !== 'SALLE'}
+                    enSalle={secteur.site.type === 'SALLE'}
                   />
                   <form action={basculerRetrait} className="flex flex-col gap-2">
                     <input type="hidden" name="id" value={ligne.id} />

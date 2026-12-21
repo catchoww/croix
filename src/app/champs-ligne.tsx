@@ -1,6 +1,8 @@
 import type { Discipline } from '@/domaine/cotations';
+import { couleursPrises, type CouleurPrises } from '@/domaine/schemas';
 import { Chevron } from './chevron';
 import { ChoixLongueurs } from './choix-longueurs';
+import { ChoixPrises } from './choix-prises';
 import { GrilleCotations } from './grille-cotations';
 
 export type ValeursLigne = {
@@ -11,6 +13,7 @@ export type ValeursLigne = {
   departAssis: boolean;
   circuitCouleur: string | null;
   circuitNumero: string | null;
+  couleurPrises: CouleurPrises | null;
   degaines: number | null;
   longueurs: string[];
 };
@@ -30,6 +33,7 @@ export function valeursSaisies(formData: FormData): ValeursLigne {
     departAssis: formData.get('departAssis') === 'on',
     circuitCouleur: texte('circuitCouleur'),
     circuitNumero: texte('circuitNumero'),
+    couleurPrises: couleursPrises.find((couleur) => couleur === texte('couleurPrises')) ?? null,
     degaines: nombre('degaines'),
     longueurs: formData.getAll('longueurs').map(String).filter(Boolean),
   };
@@ -39,13 +43,14 @@ export function valeursSaisies(formData: FormData): ValeursLigne {
 export function ChampsLigne({
   discipline,
   secteurs,
-  cotationRequise,
+  enSalle,
   valeurs,
   secteurParDefaut,
 }: {
   discipline: Discipline;
   secteurs: { id: string; nom: string }[];
-  cotationRequise: boolean;
+  // une salle peut ne pas coter ses lignes, et les suit à la couleur des prises
+  enSalle: boolean;
   valeurs?: ValeursLigne;
   // le secteur ouvert sur la page du site, quand on ajoute une ligne
   secteurParDefaut?: string;
@@ -98,16 +103,18 @@ export function ChampsLigne({
         <GrilleCotations
           nom="cotation"
           discipline="BLOC"
-          requise={cotationRequise}
+          requise={!enSalle}
           defaut={valeurs?.cotation}
         />
       ) : (
         <ChoixLongueurs
           cotation={valeurs?.cotation}
           longueurs={valeurs?.longueurs}
-          requise={cotationRequise}
+          requise={!enSalle}
         />
       )}
+
+      {enSalle && <ChoixPrises nom="couleurPrises" defaut={valeurs?.couleurPrises} />}
 
       <details open={detailsRemplis} className="group rounded-3xl bg-surface">
         <summary className="flex h-12 cursor-pointer list-none items-center justify-between px-4 text-gris [&::-webkit-details-marker]:hidden">

@@ -26,6 +26,7 @@ export async function passagesDe(utilisateurId: string): Promise<Passage[]> {
           discipline: true,
           cotation: true,
           longueurs: true,
+          couleurPrises: true,
           secteur: { select: { nom: true, site: { select: { nom: true, type: true } } } },
         },
       },
@@ -42,6 +43,7 @@ export async function passagesDe(utilisateurId: string): Promise<Passage[]> {
     discipline: ligne.discipline,
     cotation: ligne.cotation,
     longueurs: ligne.longueurs,
+    prises: ligne.couleurPrises,
   }));
 }
 
@@ -140,6 +142,7 @@ export async function importerPassages(
         discipline: passage.discipline,
         cotation: passage.cotation,
         longueurs: passage.longueurs,
+        couleurPrises: passage.prises,
       };
       if (!(await creer(numero, 'ligne', ligne))) continue;
       ligneId = id;

@@ -180,6 +180,7 @@ function ligneDuFormulaire(formData: FormData, id: string, discipline: unknown) 
     departAssis: formData.get('departAssis') === 'on',
     circuitCouleur: texte(formData.get('circuitCouleur')),
     circuitNumero: texte(formData.get('circuitNumero')),
+    couleurPrises: texte(formData.get('couleurPrises')),
     degaines: nombre(formData.get('degaines')),
     // une case décochée ne laisse aucune longueur : la voie redevient d'une seule longueur
     longueurs: formData.getAll('longueurs').map(String),
@@ -203,6 +204,7 @@ function ligneEnregistree(utilisateurId: string, id: string) {
       departAssis: true,
       circuitCouleur: true,
       circuitNumero: true,
+      couleurPrises: true,
       degaines: true,
       longueurs: true,
       lat: true,

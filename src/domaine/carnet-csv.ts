@@ -3,6 +3,7 @@ import { ecrireCsv, lireCsv } from './csv';
 import {
   nomSecteurGeneral,
   tentativeSchema,
+  type CouleurPrises,
   type Mode,
   type Ressenti,
   type Style,
@@ -20,6 +21,7 @@ export type Passage = {
   cotation: string | null;
   // les cotations d'une grande voie, longueur par longueur ; vide sinon
   longueurs: string[];
+  prises: CouleurPrises | null;
   essais: number;
   enchainee: boolean;
   style: Style | null;
@@ -47,6 +49,7 @@ const colonnes = [
   'discipline',
   'cotation',
   'longueurs',
+  'prises',
   'essais',
   'enchaînée',
   'style',
@@ -65,6 +68,19 @@ const mots = {
   style: { A_VUE: 'à vue', FLASH: 'flash', APRES_TRAVAIL: 'après travail' },
   mode: { TETE: 'tête', MOULINETTE: 'moulinette' },
   ressenti: { PLUS_FACILE: 'plus facile', JUSTE: 'juste', PLUS_DUR: 'plus dur' },
+  prises: {
+    JAUNE: 'jaune',
+    ORANGE: 'orange',
+    ROUGE: 'rouge',
+    ROSE: 'rose',
+    VIOLET: 'violet',
+    BLEU: 'bleu',
+    VERT: 'vert',
+    MARRON: 'marron',
+    GRIS: 'gris',
+    NOIR: 'noir',
+    BLANC: 'blanc',
+  },
 } satisfies Record<string, Record<string, string>>;
 
 export function exporterCarnet(passages: Passage[]) {
@@ -79,6 +95,7 @@ export function exporterCarnet(passages: Passage[]) {
       mots.discipline[passage.discipline],
       passage.cotation,
       passage.longueurs.join(' '),
+      passage.prises && mots.prises[passage.prises],
       passage.essais,
       passage.enchainee ? 'oui' : 'non',
       passage.style && mots.style[passage.style],
@@ -181,6 +198,11 @@ function lirePassage(cellules: Map<Colonne, string>, numero: number, limite: str
   }
   const cotation = plusDure ?? cotationLue;
 
+  const prises = valeur('prises')
+    ? (motDe(mots.prises, valeur('prises')) ??
+      refuser(`couleur de prises inconnue « ${valeur('prises')} »`))
+    : null;
+
   const essais = valeur('essais') ? Number(valeur('essais')) : 1;
   if (!Number.isInteger(essais) || essais < 1 || essais > 999) {
     refuser(`nombre d’essais illisible « ${valeur('essais')} »`);
@@ -236,6 +258,7 @@ function lirePassage(cellules: Map<Colonne, string>, numero: number, limite: str
     discipline,
     cotation,
     longueurs,
+    prises,
     essais,
     enchainee,
     style,

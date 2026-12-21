@@ -52,7 +52,7 @@ export function ResumeSeance({
                 href={`/lignes/${ligne.id}`}
                 className={`-mx-2 grid items-center gap-3 rounded-xl px-2 py-3 outline-accent focus-visible:outline-2 active:bg-surface lg:hover:bg-surface ${colonnes}`}
               >
-                <TuileCotation cotation={ligne.cotation} />
+                <TuileCotation cotation={ligne.cotation} prises={ligne.couleurPrises} />
                 <span className="min-w-0">
                   <span className="block truncate font-medium">{ligne.nom}</span>
                   <span className="block text-sm text-gris lg:hidden">{details.join(', ')}</span>

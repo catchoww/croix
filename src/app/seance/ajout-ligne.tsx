@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { rang } from '@/domaine/cotations';
 import type { LigneLocale, NouvelleLigne, SecteurLocal, SiteLocal } from '@/hors-ligne/base';
 import { dateCourte } from '../dates';
-import { libellesDiscipline } from '../libelles';
+import { libellesDiscipline, libellesPrises } from '../libelles';
 import { Segments } from '../segments';
 import { TuileCotation } from '../tuile-cotation';
 import { CreationLigne, retenirDiscipline } from './creation-ligne';
@@ -22,13 +22,20 @@ const sansAccents = (texte: string) =>
 const ordre = (ligne: LigneLocale) =>
   (ligne.cotation && rang(ligne.discipline, ligne.cotation)) || Infinity;
 
-// chaque mot tapé doit se retrouver dans le nom, la cotation ou le circuit : « marie », « 6b », « orange 12 »
+// chaque mot tapé doit se retrouver dans le nom, la cotation, le circuit ou la couleur des prises :
+// « marie », « 6b », « orange 12 », « prises jaunes »
 function chercher(lignes: LigneLocale[], recherche: string) {
   const mots = sansAccents(recherche).split(/\s+/).filter(Boolean);
   return lignes
     .filter((ligne) => {
       const texte = sansAccents(
-        [ligne.nom, ligne.cotation, ligne.circuitCouleur, ligne.circuitNumero].join(' '),
+        [
+          ligne.nom,
+          ligne.cotation,
+          ligne.circuitCouleur,
+          ligne.circuitNumero,
+          ligne.couleurPrises && `prises ${libellesPrises[ligne.couleurPrises]}`,
+        ].join(' '),
       );
       return mots.every((mot) => texte.includes(mot));
     })
@@ -121,6 +128,7 @@ export function AjoutLigne({
         : derniere && `essayée le ${dateCourte(derniere.jour)}`,
       site.type === 'SALLE' && libellesDiscipline[ligne.discipline].toLowerCase(),
       nomsSecteurs.size > 1 && nomsSecteurs.get(ligne.secteurId),
+      ligne.couleurPrises && `prises ${libellesPrises[ligne.couleurPrises]}`,
       ligne.circuitCouleur && `circuit ${ligne.circuitCouleur} ${ligne.circuitNumero ?? ''}`.trim(),
       ligne.departAssis && 'départ assis',
     ]
@@ -153,7 +161,9 @@ export function AjoutLigne({
             onChange={(event) => setRecherche(event.target.value)}
             autoFocus={focus}
             aria-label="Chercher une ligne"
-            placeholder="Nom, cotation ou circuit"
+            placeholder={
+              site.type === 'SALLE' ? 'Nom, cotation ou couleur' : 'Nom, cotation ou circuit'
+            }
             className="h-14 champ text-lg"
           />
           {trouvees.length === 0 ? (
@@ -169,7 +179,7 @@ export function AjoutLigne({
                       onClick={() => choisir(ligne)}
                       className="flex w-full items-center gap-4 px-4 py-3 text-left active:bg-releve"
                     >
-                      <TuileCotation cotation={ligne.cotation} />
+                      <TuileCotation cotation={ligne.cotation} prises={ligne.couleurPrises} />
                       <span className="min-w-0 flex-1">
                         <span className="block truncate">{ligne.nom}</span>
                         {texte && <span className="block truncate text-sm text-gris">{texte}</span>}

@@ -4,8 +4,10 @@ import 'dotenv/config';
 import { readFile } from 'node:fs/promises';
 import { laPlusDure, rang, type Discipline } from '@/domaine/cotations';
 import {
+  couleursPrises,
   nomSecteurGeneral,
   tentativeSchema,
+  type CouleurPrises,
   type Mode,
   type Ressenti,
   type Style,
@@ -51,6 +53,7 @@ type Ligne = {
   departAssis: boolean;
   circuitCouleur: string | null;
   circuitNumero: string | null;
+  couleurPrises: CouleurPrises | null;
   degaines: number | null;
   longueurs: string[];
   lat: number | null;
@@ -106,6 +109,7 @@ function ligne(
     departAssis: false,
     circuitCouleur: null,
     circuitNumero: null,
+    couleurPrises: null,
     degaines: null,
     longueurs: [],
     lat: null,
@@ -121,13 +125,23 @@ function ligne(
 // La salle : deux ouvertures, la première démontée au milieu de la période
 const salle = site('La Salle du Canal', 'SALLE', null);
 const generalSalle = secteur(salle, nomSecteurGeneral);
-const couleurs: [string, string[]][] = [
-  ['jaune', ['4', '4+', '5']],
-  ['vert', ['5+', '6A', '6A']],
-  ['bleu', ['6A+', '6B', '6B+']],
-  ['rouge', ['6C', '6C+', '7A']],
-  ['noir', ['7A+', '7B']],
+const blocsSalle = [
+  '4',
+  '4+',
+  '5',
+  '5+',
+  '6A',
+  '6A',
+  '6A+',
+  '6B',
+  '6B+',
+  '6C',
+  '6C+',
+  '7A',
+  '7A+',
+  '7B',
 ];
+const voiesSalle = ['5c', '6a', '6a+', '6b', '6b+', '6c', '6c+', '7a'];
 const nomsSalle = [
   ['Coup de Jarnac', 'Petit Pois', 'Moustache', 'La Sieste', 'Pas Chassé', 'Grand Écart'],
   ['Mille-Pattes', 'Le Hamac', 'Tête Brûlée', 'La Pince', 'Volte-Face', 'Nougat'],
@@ -141,18 +155,18 @@ const ouvertures = [
 for (const ouverture of ouvertures) {
   const noms = ouverture.noms.flat();
   let numero = 0;
-  for (const [couleur, cotations] of couleurs) {
-    cotations.forEach((cotation, index) => {
-      ligne(generalSalle, 'BLOC', noms[numero++ % noms.length], cotation, {
-        circuitCouleur: couleur,
-        circuitNumero: String(index + 1),
-        creeLe: ouverture.creeLe,
-        retireeLe: ouverture.retireeLe,
-      });
+  // de pas en pas de quatre, deux lignes voisines n'ont jamais la même couleur
+  const prises = () => couleursPrises[(numero * 4) % couleursPrises.length];
+  for (const cotation of blocsSalle) {
+    ligne(generalSalle, 'BLOC', noms[numero++ % noms.length], cotation, {
+      couleurPrises: prises(),
+      creeLe: ouverture.creeLe,
+      retireeLe: ouverture.retireeLe,
     });
   }
-  for (const cotation of ['5c', '6a', '6a+', '6b', '6b+', '6c', '6c+', '7a']) {
+  for (const cotation of voiesSalle) {
     ligne(generalSalle, 'VOIE', noms[numero++ % noms.length], cotation, {
+      couleurPrises: prises(),
       degaines: entre(10, 13),
       hauteur: 15,
       creeLe: ouverture.creeLe,
