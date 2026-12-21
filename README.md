@@ -39,7 +39,7 @@ Lieux : un site (falaise, site de bloc ou salle) contient des secteurs, qui cont
 
 **Comptes** : connexion avec Better Auth, par code à usage unique envoyé par e-mail ou par GitHub. Le code se saisit dans l’app : sur iPhone, un lien magique s’ouvrirait dans Safari, qui ne partage pas ses cookies avec l’app installée. Les sessions durent 90 jours, on ne se reconnecte pas au pied d’un bloc. Chaque grimpeur ne voit que ses données.
 
-**Compte démo** : en lecture seule, avec des données réalistes, pour voir le carnet et la progression sans créer de compte.
+**Compte démo** : en lecture seule, avec des données réalistes, pour voir le carnet et la progression sans créer de compte. Deux secteurs y ont leur topo, dessiné en SVG (`prisma/dessins`) pour n’emprunter la photo de personne, avec des lignes placées et quelques tracés.
 
 **Profil** : l’accueil présente le grimpeur, son prénom et depuis quand il grimpe, puis ses croix et son niveau max en bloc et en voie, la carte de ses sites en extérieur (une salle n’en a pas besoin), ses lieux récents et ses derniers blocs et voies. Un compte vide affiche à la place les trois premiers pas : ajouter un site, commencer une séance, noter ses essais. Les réglages (prénom, thème, carnet en CSV, compte) ont leur propre page.
 
