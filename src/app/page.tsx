@@ -192,7 +192,7 @@ function LieuxRecents({ lieux }: { lieux: Accueil['recents'] }) {
   return (
     <section aria-labelledby="lieux-recents" className="flex flex-col gap-3 lg:col-span-2">
       <EnTete id="lieux-recents" titre="Lieux récents" />
-      <ul className="-mx-5 flex snap-x [scrollbar-width:none] gap-3 overflow-x-auto px-5 pb-1 lg:mx-0 lg:grid lg:grid-cols-3 lg:overflow-visible lg:px-0">
+      <ul className="-mx-5 flex snap-x scroll-px-5 [scrollbar-width:none] gap-3 overflow-x-auto px-5 pb-1 lg:mx-0 lg:grid lg:grid-cols-3 lg:overflow-visible lg:px-0">
         {lieux.map((lieu) => (
           <li key={lieu.id} className="w-40 shrink-0 snap-start lg:w-auto">
             <Link
