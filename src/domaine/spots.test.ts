@@ -35,6 +35,7 @@ describe('spotsDe', () => {
     const types = (tags: Record<string, string>) => lire(point({ name: 'X', ...tags }))[0].type;
     expect(types({ leisure: 'sports_centre' })).toBe('SALLE');
     expect(types({ building: 'yes' })).toBe('SALLE');
+    expect(types({ club: 'sport', 'addr:street': 'Rue du Mur' })).toBe('SALLE');
     expect(types({ climbing: 'boulder' })).toBe('BLOC');
     expect(types({ climbing: 'area', 'climbing:boulder': 'yes' })).toBe('BLOC');
     expect(types({ climbing: 'crag', 'climbing:boulder': 'yes', 'climbing:sport': 'yes' })).toBe(
@@ -47,6 +48,17 @@ describe('spotsDe', () => {
     expect(
       lire(point({ name: 'La Directe', climbing: 'route_bottom' }), point({ climbing: 'crag' }, 2)),
     ).toEqual([]);
+  });
+
+  it('laisse de côté les blocs d’un circuit, mais pas un rocher connu', () => {
+    const spots = lire(
+      point({ name: 'La Croisée', climbing: 'boulder', 'climbing:grade:french': '3c' }),
+      point({ name: '39', climbing: 'crag', 'climbing:boulder': 'yes' }, 2),
+      point({ name: '12 bis', climbing: 'crag' }, 3),
+      point({ name: 'Rocher de l’Éléphant', climbing: 'boulder' }, 4),
+      point({ name: '95.2 Ouest', climbing: 'crag', 'climbing:boulder': 'yes' }, 5),
+    );
+    expect(spots.map(({ nom }) => nom)).toEqual(['Rocher de l’Éléphant', '95.2 Ouest']);
   });
 
   it('prend le milieu d’une zone, et ne garde qu’un site dessiné deux fois', () => {
