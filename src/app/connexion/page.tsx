@@ -1,5 +1,7 @@
+import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import { Marque } from '../marque';
+import { AvisInscriptions } from './avis-inscriptions';
 import { FormulaireConnexion } from './formulaire-connexion';
 import { TopoAnime } from './topo-anime';
 
@@ -16,7 +18,13 @@ export default function Connexion() {
           </h1>
           <p className="text-lg text-gris">Ton carnet de bloc et de voie.</p>
         </div>
-        <FormulaireConnexion />
+        <FormulaireConnexion
+          avis={
+            <Suspense>
+              <AvisInscriptions />
+            </Suspense>
+          }
+        />
       </div>
     </main>
   );

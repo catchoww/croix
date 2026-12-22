@@ -1,11 +1,11 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useState, type FormEvent } from 'react';
+import { useState, type FormEvent, type ReactNode } from 'react';
 import { arriverSurLeCompte } from '@/hors-ligne/compte';
 import { authClient } from '@/lib/auth-client';
 
-export function FormulaireConnexion() {
+export function FormulaireConnexion({ avis }: { avis: ReactNode }) {
   const router = useRouter();
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
@@ -62,6 +62,7 @@ export function FormulaireConnexion() {
       <p className="text-gris">
         Code envoyé à <span className="text-encre">{email}</span>
       </p>
+      {avis}
       <label className="flex flex-col gap-2 text-sm text-gris">
         Code à 6 chiffres
         <input
@@ -110,6 +111,7 @@ export function FormulaireConnexion() {
             className="h-14 champ text-lg"
           />
         </label>
+        {avis}
         {erreur && (
           <p role="alert" className="text-sm text-erreur">
             {erreur}
