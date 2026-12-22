@@ -51,7 +51,7 @@ Lieux : un site (falaise, site de bloc ou salle) contient des secteurs, qui cont
 
 ### Version 1
 
-**Comptes** : connexion avec Better Auth, par code à usage unique envoyé par e-mail. Le code se saisit dans l’app : sur iPhone, un lien magique s’ouvrirait dans Safari, qui ne partage pas ses cookies avec l’app installée. Les sessions durent 90 jours, on ne se reconnecte pas au pied d’un bloc. Chaque grimpeur ne voit que ses données.
+**Comptes** : connexion avec Better Auth, par code à usage unique envoyé par e-mail. Le code se saisit dans l’app : sur iPhone, un lien magique s’ouvrirait dans Safari, qui ne partage pas ses cookies avec l’app installée. Les sessions durent 90 jours, on ne se reconnecte pas au pied d’un bloc. Chaque grimpeur ne voit que ses données. Un serveur personnel peut fermer les inscriptions : les comptes existants se connectent, une adresse inconnue ne reçoit aucun e-mail, et la page l’annonce sans dire qui a un compte.
 
 **Compte démo** : en lecture seule, avec des données réalistes, pour voir le carnet et la progression sans créer de compte. Deux secteurs y ont leur topo, dessiné en SVG (`public/topos`) pour n’emprunter la photo de personne, avec des lignes placées et quelques tracés.
 
@@ -370,7 +370,8 @@ npm start
   - placer une ligne sur la photo par la synchro, la renvoyer sans sa place sans la perdre, la changer de secteur, et vérifier que la base refuse une place à moitié ou hors de la photo ;
   - vérifier que la navigation passe en colonne à gauche du contenu sur ordinateur et reste en bas sur téléphone ;
   - choisir un prénom dans les réglages, le retrouver en titre du profil, puis l’effacer ;
-  - partager une séance, l’ouvrir sans compte sans y trouver ses notes, arrêter le partage et vérifier que le lien ne mène plus nulle part.
+  - partager une séance, l’ouvrir sans compte sans y trouver ses notes, arrêter le partage et vérifier que le lien ne mène plus nulle part ;
+  - fermer les inscriptions, demander un code avec une adresse inconnue, vérifier que rien n’est créé et que la page ne dit pas si le compte existe (un second serveur, sur le port 3102, sert le même build avec ce réglage).
 - **Connexion dans les tests** : une session créée directement en base, son cookie posé par Playwright. Aucun mode de connexion de test n’existe en production.
 - **GitHub Actions** sur chaque push : lint, formatage, `tsc --noEmit`, Vitest, build, puis Playwright contre ce build avec un PostgreSQL en service.
 
@@ -391,7 +392,7 @@ Image Docker en sortie standalone de Next.js, PostgreSQL dans un second conteneu
 - Les e-mails partent par un fournisseur SMTP transactionnel : envoyés depuis l’IP du homelab, ils finiraient en spam.
 - `pg_dump` chaque nuit, copié hors du serveur.
 
-Sur le serveur, `.env.production` reprend `.env.example` avec les valeurs de production : `POSTGRES_PASSWORD`, `DATABASE_URL` vers l’hôte `postgres`, `BETTER_AUTH_URL` à l’adresse publique en HTTPS, `SMTP_URL` du fournisseur transactionnel.
+Sur le serveur, `.env.production` reprend `.env.example` avec les valeurs de production : `POSTGRES_PASSWORD`, `DATABASE_URL` vers l’hôte `postgres`, `BETTER_AUTH_URL` à l’adresse publique en HTTPS, `SMTP_URL` du fournisseur transactionnel. Une fois son compte créé, `INSCRIPTIONS_FERMEES="1"` empêche d’en créer d’autres : les visiteurs gardent le compte démo.
 
 ```bash
 docker compose -f compose.prod.yaml up -d --build   # base, migration, puis app sur 127.0.0.1:3000
