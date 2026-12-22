@@ -14,7 +14,7 @@ Carnet de grimpe en Next.js. On y note ses séances de bloc et de voie, même sa
   <img src="docs/telephone-clair.webp" alt="Quatre écrans sur téléphone : le profil, une falaise, le carnet et la progression">
 </picture>
 
-Le texte de présentation pour le portfolio, en français et en anglais, est dans [docs/portfolio.md](docs/portfolio.md).
+Le dossier de projet, avec l’analyse et les choix techniques, est dans [docs/dossier-croix.pdf](docs/dossier-croix.pdf). Le texte de présentation pour le portfolio, en français et en anglais, est dans [docs/portfolio.md](docs/portfolio.md).
 
 ## Pourquoi
 
