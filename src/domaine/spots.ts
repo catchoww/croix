@@ -44,6 +44,8 @@ function typeDe(tags: Tags): TypeSite {
   const batiment = tags.building && tags.building !== 'no';
   if (tags.leisure === 'sports_centre' || tags.leisure === 'sports_hall') return 'SALLE';
   if (tags.indoor === 'yes' || tags['climbing:indoor'] === 'yes' || batiment) return 'SALLE';
+  // un rocher n'a pas d'adresse
+  if (tags.club || tags['addr:street']) return 'SALLE';
   if (tags.climbing === 'boulder' || tags.natural === 'stone' || tags.natural === 'rock') {
     return 'BLOC';
   }
@@ -55,8 +57,11 @@ function typeDe(tags: Tags): TypeSite {
   return bloc && !cordes ? 'BLOC' : 'FALAISE';
 }
 
-// Une voie ou un relais dessinés un par un ne sont pas des sites
-const estUneVoie = ({ climbing = '' }: Tags) => climbing.startsWith('route');
+// Une voie, un bloc coté ou un rocher numéroté, dessinés un par un, ne sont pas des sites
+const estDansUnSite = ({ climbing = '', name = '', ...tags }: Tags) =>
+  climbing.startsWith('route') ||
+  (climbing === 'boulder' && 'climbing:grade:french' in tags) ||
+  /^\d+ ?(bis|ter|[a-z])?$/i.test(name.trim());
 
 // OpenStreetMap peut dessiner un site deux fois, par un point et par son contour
 const MEME_ENDROIT = 1000;
@@ -66,7 +71,7 @@ export function spotsDe({ elements }: z.infer<typeof reponseOverpass>): Spot[] {
   for (const { type, id, lat, lon, center, tags } of elements) {
     const nom = tags.name?.trim();
     const position = center ?? (lat !== undefined && lon !== undefined ? { lat, lon } : null);
-    if (!nom || nom.length > 100 || !position || estUneVoie(tags)) continue;
+    if (!nom || nom.length > 100 || !position || estDansUnSite(tags)) continue;
     const spot = {
       id: `${type}/${id}`,
       nom,

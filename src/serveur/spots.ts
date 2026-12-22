@@ -2,18 +2,24 @@ import { cacheLife } from 'next/cache';
 import type { Point } from '@/domaine/distance';
 import { arrondir, reponseOverpass, spotsDe, zoneAutour, type Spot } from '@/domaine/spots';
 
-// Des serveurs publics et gratuits, souvent saturés : si le premier ne répond pas, on essaie
-// l'autre
+// Des serveurs publics et gratuits, souvent en panne : si le premier ne répond pas, on essaie
+// l'autre. overpass-api.de, le plus connu, demande aux apps de ne pas s'en servir.
 const serveurs = process.env.OVERPASS_URL
   ? [process.env.OVERPASS_URL]
-  : ['https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter'];
+  : [
+      'https://overpass.private.coffee/api/interpreter',
+      'https://overpass.openstreetmap.fr/api/interpreter',
+    ];
 
 // Une même zone n'est demandée qu'une fois par jour : un rocher ne bouge pas
 async function spotsEnCache(zone: string): Promise<Spot[]> {
   'use cache';
   cacheLife('days');
 
-  const requete = `[out:json][timeout:8];nwr["sport"~"climbing"]["name"](${zone});out center tags 500;`;
+  // « climbing » en entier, sinon les accrobranches (climbing_adventure) viennent avec ; sans les
+  // voies, qui prendraient toute la place autour de Fontainebleau
+  const filtres = '["sport"~"(^|;) *climbing *(;|$)"]["climbing"!~"^route"]["name"]';
+  const requete = `[out:json][timeout:8];nwr${filtres}(${zone});out center tags 2000;`;
   let derniere: unknown;
   for (const serveur of serveurs) {
     try {
