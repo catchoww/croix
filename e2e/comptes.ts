@@ -8,6 +8,9 @@ export const sessionDuCompte = (compte: number) => `playwright/.auth/session-${c
 // un faux Overpass, tenu par spots.spec.ts : les tests ne sollicitent pas les serveurs publics
 export const portOverpass = 3101;
 
+// le même build, lancé avec les inscriptions fermées
+export const portFerme = 3102;
+
 const compteDuWorker = Number(process.env.TEST_PARALLEL_INDEX ?? 0);
 export const emailE2e = emailDuCompte(compteDuWorker);
 export const sessionE2e = sessionDuCompte(compteDuWorker);
